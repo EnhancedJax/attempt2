@@ -4,6 +4,9 @@ var routes = preload('res://tables/routes/routes.tres')
 var history: Array[Route] = []
 var scene_stack: Array[Node] = []
 
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("dev_reload"):
 		# Find and reload the "game" route

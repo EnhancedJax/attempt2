@@ -155,9 +155,13 @@ func spawn_node(node : Node, position_global : Vector2, layer: int = 0) -> void:
 	control.get_child(layer).add_child(node)
 # /* ------------ Internals ------------ */
 
+func set_paused(paused: bool) -> void:
+	is_paused = paused
+	if is_inside_tree():
+		get_tree().paused = paused
+
 func _toggle_pause() -> void:
-	is_paused = !is_paused
-	control.process_mode = Node.PROCESS_MODE_DISABLED if is_paused else PROCESS_MODE_INHERIT
+	set_paused(!is_paused)
 
 func _update_player_autoaim_target() -> void:
 	if player:
