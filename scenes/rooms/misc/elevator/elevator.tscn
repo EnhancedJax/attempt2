@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/rooms/misc/elevator/elevator.gd" id="1_lift"]
+
+[sub_resource type="CanvasItemMaterial" id="Metal"]
+light_mode = 1
+
+[sub_resource type="RectangleShape2D" id="Side"]
+size = Vector2(8, 46)
+
+[sub_resource type="RectangleShape2D" id="Back"]
+size = Vector2(32, 16)
+
+[sub_resource type="RectangleShape2D" id="Gate"]
+size = Vector2(32, 8)
+
+[sub_resource type="RectangleShape2D" id="Sensor"]
+size = Vector2(22, 8)
+
+[node name="Elevator" type="Node2D" node_paths=PackedStringArray("doors", "gate", "sensor")]
+script = ExtResource("1_lift")
+doors = NodePath("Doors")
+gate = NodePath("Housing/Gate")
+sensor = NodePath("Boarding")
+
+[node name="Doors" type="Node2D" parent="."]
+material = SubResource("Metal")
+
+[node name="Housing" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Left" type="CollisionShape2D" parent="Housing"]
+position = Vector2(4, 23)
+shape = SubResource("Side")
+
+[node name="Right" type="CollisionShape2D" parent="Housing"]
+position = Vector2(44, 23)
+shape = SubResource("Side")
+
+[node name="Back" type="CollisionShape2D" parent="Housing"]
+position = Vector2(24, 8)
+shape = SubResource("Back")
+
+[node name="Gate" type="CollisionShape2D" parent="Housing"]
+position = Vector2(24, 42)
+shape = SubResource("Gate")
+
+[node name="Boarding" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitoring = false
+
+[node name="Sensor" type="CollisionShape2D" parent="Boarding"]
+position = Vector2(24, 31)
+shape = SubResource("Sensor")

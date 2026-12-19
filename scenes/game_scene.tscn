@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3 uid="uid://5crhgeqe0yf4"]
+[gd_scene load_steps=26 format=3 uid="uid://5crhgeqe0yf4"]
 
 [ext_resource type="Script" uid="uid://des01au6sttgm" path="res://scenes/game.gd" id="1_i7woi"]
 [ext_resource type="PackedScene" uid="uid://o4gnxfkwntm" path="res://scenes/dungeon/tile_layer.tscn" id="2_7g524"]
@@ -15,6 +15,10 @@
 [ext_resource type="AudioStream" uid="uid://ddycwf13cbu3i" path="res://shared_assets/music/boss.wav" id="12_liy57"]
 [ext_resource type="AudioStream" uid="uid://esvwfc2na14l" path="res://shared_assets/sound/door_close.wav" id="13_liy57"]
 [ext_resource type="AudioStream" uid="uid://dui5wopmx3f1l" path="res://shared_assets/sound/door_open.wav" id="14_mwyo0"]
+
+[ext_resource type="Script" path="res://scenes/dungeon/dungeon_floor.gd" id="floor"]
+[ext_resource type="Resource" path="res://scenes/rooms/level1/depths.tres" id="depths"]
+[ext_resource type="Script" path="res://hud/floor_transition.gd" id="fade"]
 
 [sub_resource type="Environment" id="Environment_y3j0m"]
 background_mode = 3
@@ -72,7 +76,7 @@ pitch = 1.0
 streams = Array[AudioStream]([ExtResource("14_mwyo0")])
 metadata/_custom_type_script = "uid://d3sjvr8ju7j8h"
 
-[node name="GameLevel" type="Control" node_paths=PackedStringArray("hud", "tile_layer")]
+[node name="GameLevel" type="Control" node_paths=PackedStringArray("hud", "tile_layer", "transition", "enemy_layer", "crosshair_layer", "player_states")]
 y_sort_enabled = true
 layout_mode = 3
 anchors_preset = 15
@@ -83,6 +87,11 @@ grow_vertical = 2
 script = ExtResource("1_i7woi")
 hud = NodePath("Viewport/HUD")
 tile_layer = NodePath("TileLayer")
+floors = Array[ExtResource("floor")]([ExtResource("depths")])
+transition = NodePath("Transition/Blackout")
+enemy_layer = NodePath("EnemyLayer")
+crosshair_layer = NodePath("CrosshairLayer")
+player_states = NodePath("Player/StateMachine")
 
 [node name="TileLayer" parent="." instance=ExtResource("2_7g524")]
 
@@ -130,3 +139,16 @@ script = ExtResource("11_5ay1a")
 label = "game"
 events = Array[ExtResource("12_ldkr4")]([SubResource("Resource_s76x2"), SubResource("Resource_77hjl")])
 metadata/_custom_type_script = "uid://b7r334bhuu4yk"
+
+[node name="Transition" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Blackout" type="ColorRect" parent="Transition"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("fade")

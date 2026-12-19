@@ -4,6 +4,7 @@ extends Node2D
 signal signal_room_cleared()
 signal signal_player_entered()
 
+@export var elevator: Elevator
 @export var id: String
 @export var dimension : Vector2i
 @export var entrances_top : Vector2i
@@ -70,6 +71,8 @@ func _ready() -> void:
 		door_config = [true, true, true, true]
 	_shuffled_used_cells = floor_tilemap.get_used_cells()
 	_shuffled_used_cells.shuffle()
+	if elevator:
+		elevator.fit_to_wall(wall_tilemap)
 	_cached_wall_cells = wall_tilemap.get_used_cells()
 
 	if fog_of_war != null:
@@ -143,7 +146,7 @@ func start_wave() -> void:
 					var splash = enemy_props.splash_scene.instantiate()
 					get_tree().root.add_child(splash)
 					splash.play()
-					Main.control.process_mode = Node.PROCESS_MODE_DISABLED
+					Main.control.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
 					await splash.signal_splash_finished
 					Main.control.process_mode = Node.PROCESS_MODE_INHERIT
 				
@@ -279,6 +282,7 @@ func _setup_doors_and_entrances() -> void:
 
 func _open_doors() -> void:
 	for d in _current_doors:
+		d.call_unlock_door()
 		d.call_open_door()
 
 func _close_doors() -> void:

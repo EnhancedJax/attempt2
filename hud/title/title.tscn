@@ -20,7 +20,7 @@ length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("..:modulate")
+tracks/0/path = NodePath(".:modulate")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -35,7 +35,7 @@ resource_name = "default"
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("..:modulate")
+tracks/0/path = NodePath(".:modulate")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -51,7 +51,7 @@ _data = {
 &"default": SubResource("Animation_kwtbp")
 }
 
-[node name="Title" type="Control"]
+[node name="Title" type="Control" node_paths=PackedStringArray("row", "label", "background")]
 layout_mode = 3
 anchor_left = 0.5
 anchor_top = 0.35
@@ -62,6 +62,9 @@ grow_vertical = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
 script = ExtResource("1_8u2lp")
+row = NodePath("Row")
+label = NodePath("Row/Label")
+background = NodePath("TextureRect3")
 
 [node name="TextureRect3" type="TextureRect" parent="."]
 layout_mode = 1
@@ -78,44 +81,28 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = SubResource("GradientTexture2D_ba3eo")
 
-[node name="Label" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -35.0
-offset_top = -10.0
-offset_right = 35.0
-offset_bottom = 10.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Row" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="Row"]
+layout_mode = 2
+texture = ExtResource("2_5nvo2")
+stretch_mode = 3
+
+[node name="Label" type="Label" parent="Row"]
+layout_mode = 2
 theme = SubResource("Theme_qo51m")
 theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
 
-[node name="TextureRect" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = -150.0
-offset_top = -10.3
-offset_right = -54.0
-offset_bottom = 11.7
+[node name="TextureRect2" type="TextureRect" parent="Row"]
+layout_mode = 2
 texture = ExtResource("2_5nvo2")
-stretch_mode = 2
-
-[node name="TextureRect2" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 54.0
-offset_top = -12.0
-offset_right = 150.0
-offset_bottom = 10.0
-texture = ExtResource("2_5nvo2")
-stretch_mode = 2
+stretch_mode = 3
 flip_h = true
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-root_node = NodePath("../Label")
 libraries = {
 &"": SubResource("AnimationLibrary_gwpu5")
 }

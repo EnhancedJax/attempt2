@@ -1,4 +1,7 @@
-extends Node2D
+class_name DungeonManager extends Node2D
+
+@export var floor_layer: TileMapLayer
+@export var wall_layer: TileMapLayer
 
 var rooms : Array[Dungen.Room] = []
 var room_scenes : Array[RoomBase] = []
@@ -6,36 +9,41 @@ var drawer : DungeonCorridorDrawer = null
 
 var _last_enabled_rooms : Array[RoomBase] = []
 
-func generate() -> void:
-	var graph_builder = DungeonGraphBuilder.new()
-	var placer = DungeonRoomPlacer.new(self, $FloorTileLayer.tile_set.tile_size.x, 20)
-	drawer = DungeonCorridorDrawer.new($FloorTileLayer, $WallTileLayer)
-
-	clear_all_signals()
-	rooms = graph_builder.generate()
-	graph_builder.print_dungeon()
-	room_scenes = placer.place_rooms(rooms) # all rooms are disabled by default.
-	Main.hud.draw_minimap(rooms)
-	# drawer.draw_corridors(rooms, room_scenes)
-
-	register_all_rooms()
+func _ready() -> void:
 	Main.signal_player_room_changed.connect(_on_player_room_changed)
+
+func clear_floor() -> void:
+	_last_enabled_rooms.clear()
+	room_scenes.clear()
+	rooms.clear()
+	floor_layer.clear()
+	wall_layer.clear()
+	# Main.spawn_node also parents projectiles directly to this layer.
+	for child: Node in get_children():
+		if child is Bullet:
+			child.signal_bullet_removed.emit()
+		if child is RoomBase or child is Bullet:
+			child.queue_free()
+
+func generate(floor_data: DungeonFloor) -> void:
+	floor_layer.tile_set = floor_data.tile_set
+	wall_layer.tile_set = floor_data.tile_set
+	drawer = DungeonCorridorDrawer.new(floor_layer, wall_layer)
+	rooms = DungeonGraphBuilder.new().generate()
+	await get_tree().process_frame
+	var placer: DungeonRoomPlacer = DungeonRoomPlacer.new(self, floor_data, 20)
+	room_scenes = await placer.place_rooms(rooms)
+	register_all_rooms()
+	Main.hud.draw_minimap(rooms)
 
 # Implement only showing neighbouring rooms
 func _on_player_room_changed(room_scene: RoomBase) -> void:
-	var room_data = room_scene.room_data
+	var room_data: Dungen.Room = room_scene.room_data
 	# Get all scenes to enable
 	var scenes_to_enable : Array[RoomBase]= [room_scene]
 	for i in room_data.get_tlbr_neighbours():
 		if i >= 0 and i < room_scenes.size():
 			scenes_to_enable.append(room_scenes[i])
-	
-	print('Last enabled room ids:')
-	for r in _last_enabled_rooms:
-		print(r.room_data.id)
-	print('Current enabled room ids:')
-	for r in scenes_to_enable:
-		print(r.room_data.id)
 
 	# Find scenes to disable
 	for r in _last_enabled_rooms:
@@ -53,35 +61,7 @@ func _on_player_room_changed(room_scene: RoomBase) -> void:
 
 func register_all_rooms() -> void:
 	for i in self.room_scenes.size():
-		var scene = self.room_scenes[i]
+		var scene: RoomBase = self.room_scenes[i]
 	
 		scene.signal_player_entered.connect(Main._on_player_room_entered.bind(i, scene))
 		scene.signal_room_cleared.connect(Main._on_player_room_cleared)
-
-func clear_all_signals() -> void:
-	for i in self.room_scenes.size():
-		var scene = self.room_scenes[i]
-	
-		scene.signal_player_entered.disconnect(Main._on_player_room_entered)
-		scene.signal_room_cleared.disconnect(Main._on_player_room_cleared)
-
-# /* -------------- Tests ------------- */
-
-func _draw_test(drawer: DungeonCorridorDrawer) -> void:
-	# Test: TLBR corridor skips
-	drawer._draw_straight_corridor(Vector2i(0,0), 10, [1,2,3,4], true)
-	drawer._draw_straight_corridor(Vector2i(10,0), -10, [1,2,3,4], true)
-
-	# Test: longer in y mis-alignment (negative y direction goes up)
-	drawer._draw_corridor_between_points(Vector2i(0,0), Vector2i(5,-10)) # quadrant 1
-	drawer._draw_corridor_between_points(Vector2i(0,0) + Vector2i(-10,0), Vector2i(-5,-10) + Vector2i(-10,0)) # quadrant 2
-	drawer._draw_corridor_between_points(Vector2i(0,0) + Vector2i(20,0), Vector2i(-5,10) + Vector2i(20,0)) # quadrant 3
-	drawer._draw_corridor_between_points(Vector2i(0,0) + Vector2i(30,0), Vector2i(5,10) + Vector2i(30,0)) # quadrant 4
-
-	# Test: longer in x mis-alignment
-	drawer._draw_corridor_between_points(Vector2i(0,0), Vector2i(10,-5)) # quadrant 1
-	drawer._draw_corridor_between_points(Vector2i(0,0) + Vector2i(-10,0), Vector2i(-10,-5) + Vector2i(-10,0)) # quadrant 2
-	drawer._draw_corridor_between_points(Vector2i(0,0) + Vector2i(20,0), Vector2i(-10,5) + Vector2i(20,0)) # quadrant 3
-	drawer._draw_corridor_between_points(Vector2i(0,0) + Vector2i(30,0), Vector2i(10,5) + Vector2i(30,0)) # quadrant 4
-
-# /* ------------ Interals ------------ */

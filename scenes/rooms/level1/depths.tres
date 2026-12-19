@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DungeonFloor" format=3]
+
+[ext_resource type="Script" path="res://scenes/dungeon/dungeon_floor.gd" id="1_floor"]
+[ext_resource type="TileSet" uid="uid://b3hq822pff26v" path="res://scenes/rooms/level1/tileset_level1.tres" id="2_tiles"]
+
+[resource]
+script = ExtResource("1_floor")
+floor_name = "The Depths"
+room_pool = "1"
+tile_set = ExtResource("2_tiles")

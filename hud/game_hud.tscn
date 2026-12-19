@@ -1,10 +1,9 @@
-[gd_scene load_steps=25 format=3 uid="uid://vo0xrja3uy5k"]
+[gd_scene load_steps=24 format=3 uid="uid://vo0xrja3uy5k"]
 
 [ext_resource type="Script" uid="uid://c78ubkjtmx3ea" path="res://hud/game_hud.gd" id="1_msi3a"]
 [ext_resource type="Script" uid="uid://wm2ubopvbppu" path="res://hud/minimap.gd" id="2_5l0xr"]
 [ext_resource type="Texture2D" uid="uid://g2j8odyvauwq" path="res://hud/heart_half_color.tres" id="3_4w0yt"]
 [ext_resource type="Shader" uid="uid://b4ndlpkl4rwho" path="res://entities/flash.tres" id="3_8ohwp"]
-[ext_resource type="PackedScene" uid="uid://hbscyswbcwmc" path="res://hud/title/title.tscn" id="5_iwsok"]
 [ext_resource type="PackedScene" uid="uid://dmr0fcamx7t56" path="res://addons/virtual_joystick/virtual_joystick_scene.tscn" id="8_8ohwp"]
 [ext_resource type="Texture2D" uid="uid://bwsl4umdq08xt" path="res://hud/shoot.png" id="8_yfofs"]
 [ext_resource type="PackedScene" uid="uid://ky07sq1b0bh3" path="res://hud/button.tscn" id="9_iqufn"]
@@ -511,10 +510,6 @@ libraries = {
 &"": SubResource("AnimationLibrary_yfofs")
 }
 autoplay = "RESET"
-
-[node name="Title" parent="." instance=ExtResource("5_iwsok")]
-layout_mode = 1
-metadata/_edit_lock_ = true
 
 [node name="CoinLabel" type="Label" parent="."]
 layout_mode = 0

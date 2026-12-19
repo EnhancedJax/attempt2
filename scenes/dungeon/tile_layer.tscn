@@ -3,9 +3,11 @@
 [ext_resource type="Script" uid="uid://c2w1rivqrb2eg" path="res://scenes/dungeon/manager.gd" id="1_tp6rh"]
 [ext_resource type="TileSet" uid="uid://b3hq822pff26v" path="res://scenes/rooms/level1/tileset_level1.tres" id="2_mnl1e"]
 
-[node name="TileLayer" type="Node2D"]
+[node name="TileLayer" type="Node2D" node_paths=PackedStringArray("floor_layer", "wall_layer")]
 y_sort_enabled = true
 script = ExtResource("1_tp6rh")
+floor_layer = NodePath("FloorTileLayer")
+wall_layer = NodePath("WallTileLayer")
 
 [node name="RoomNodes" type="Node2D" parent="."]
 y_sort_enabled = true

@@ -1,11 +1,14 @@
-[gd_scene load_steps=5 format=4 uid="uid://dxfg45jttklnt"]
+[gd_scene load_steps=6 format=4 uid="uid://dxfg45jttklnt"]
 
 [ext_resource type="PackedScene" uid="uid://oue2kr2eaavc" path="res://scenes/rooms/room_base.tscn" id="1_8q4ve"]
 [ext_resource type="PackedScene" uid="uid://bjxxktcqu5a4e" path="res://scenes/rooms/misc/box.tscn" id="2_x2sl8"]
 [ext_resource type="PackedScene" uid="uid://c6tvylyruu2ao" path="res://scenes/rooms/misc/fire/fire_pot.tscn" id="4_0c5ip"]
 [ext_resource type="PackedScene" uid="uid://c3f8flnplphu5" path="res://scenes/chest/chest.tscn" id="5_sugpw"]
 
-[node name="RoomBase2" instance=ExtResource("1_8q4ve")]
+[ext_resource type="PackedScene" path="res://scenes/rooms/misc/elevator/elevator.tscn" id="lift"]
+
+[node name="RoomBase2" node_paths=PackedStringArray("elevator") instance=ExtResource("1_8q4ve")]
+elevator = NodePath("LiftMount/Elevator")
 dimension = Vector2i(10, 10)
 entrances_top = Vector2i(4, 0)
 entrances_bottom = Vector2i(4, 9)
@@ -26,7 +29,7 @@ position = Vector2(24, 20)
 position = Vector2(40, 20)
 
 [node name="Box6" parent="." index="4" instance=ExtResource("2_x2sl8")]
-position = Vector2(56, 20)
+position = Vector2(40, 36)
 
 [node name="Box3" parent="." index="5" instance=ExtResource("2_x2sl8")]
 position = Vector2(24, 35)
@@ -59,3 +62,9 @@ metadata/_edit_lock_ = true
 [node name="Chest" parent="." index="14" instance=ExtResource("5_sugpw")]
 position = Vector2(129, 58)
 spawned_in_active_room = true
+
+[node name="LiftMount" type="Node2D" parent="."]
+position = Vector2(56, 16)
+
+[node name="Elevator" parent="LiftMount" instance=ExtResource("lift")]
+position = Vector2(0, -32)

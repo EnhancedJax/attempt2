@@ -43,6 +43,17 @@ var current_tween: Tween
 # PUBLIC FUNCTIONS TO INITIALIZE / UPDATE THE MINIMAP
 # ─────────────────────────────────────────────────────────────────────────────
 
+func clear_floor() -> void:
+	if current_tween:
+		current_tween.kill()
+	minimap_nodes.clear()
+	minimap_nodes_positions.clear()
+	minimap_unvisited_neighbors.clear()
+	minimap_visited.clear()
+	minimap_current = -1
+	for child: Node in positioner.get_children():
+		child.queue_free()
+
 # Call this function once after generating the dungeon.
 func draw_minimap(rooms: Array[Dungen.Room]) -> void:
 	# Store the dungeon data for the minimap.
@@ -64,19 +75,11 @@ func draw_minimap(rooms: Array[Dungen.Room]) -> void:
 		# You can also add a constant margin if you wish.
 		var room_grid_position : Vector2 = Vector2(room.grid_position.x, room.grid_position.y)
 		minimap_nodes_positions[ room.id ] = (room_grid_position + offset) * MINIMAP_SCALE + Vector2(MINIMAP_MARGIN, MINIMAP_MARGIN)
-	
-	# Set initial state: assume the starting room is room ID 0.
-	minimap_current = 0
-	minimap_visited.clear()
-	minimap_visited[0] = true
-	
-	# Force the minimap to redraw.
-	update_minimap(0)
-
 
 # Call this whenever the player moves to a new room.
 # current_room_index is the room.id of the room that the player is in.
 func update_minimap(current_room_index: int) -> void:
+	var is_arrival: bool = minimap_current == -1
 	# Update the current room.
 	minimap_current = current_room_index
 	# Mark the current room as visited.
@@ -86,7 +89,7 @@ func update_minimap(current_room_index: int) -> void:
 	var current_room = minimap_nodes[current_room_index]
 	for neighbor in current_room.get_tlbr_neighbours():
 		print('The room ' + str(current_room_index) + ' has a neighbor ' + str(neighbor))
-		if not minimap_unvisited_neighbors.has(neighbor):
+		if neighbor >= 0 and not minimap_unvisited_neighbors.has(neighbor):
 			minimap_unvisited_neighbors.append(neighbor)
 	
 	redraw_minimap()
@@ -95,6 +98,10 @@ func update_minimap(current_room_index: int) -> void:
 	var current_room_center = minimap_nodes_positions[minimap_current] + Vector2(ROOM_SIZE_MINIMAP/2, ROOM_SIZE_MINIMAP/2)
 	var target_position = self.size / 2 - current_room_center
 	
+	if is_arrival:
+		positioner.position = target_position
+		return
+
 	# Kill any existing tween
 	if current_tween:
 		current_tween.kill()
@@ -151,6 +158,7 @@ func redraw_minimap() -> void:
 			continue
 		
 		var tile_instance = MINIMAP_TILE.instantiate()
+		tile_instance.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		tile_instance.position = minimap_nodes_positions[room_id]
 		tile_instance.size = Vector2(ROOM_SIZE_MINIMAP, ROOM_SIZE_MINIMAP)
 		if room_id == minimap_current:

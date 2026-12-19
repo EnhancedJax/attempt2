@@ -34,6 +34,11 @@ func _ready():
 	shoot_timer.timeout.connect(_on_shoot_timer_timeout)
 	bullet_timer.timeout.connect(_on_bullet_timer_timeout)
 
+func cancel_pending_shots() -> void:
+	shot_queue.clear()
+	if bullet_timer:
+		bullet_timer.stop()
+
 ## Shot based on the rotation and position of the spawner.
 func shoot() -> bool:
 	if not can_shoot or not bullet_props or not bullet_pattern:
@@ -215,7 +220,10 @@ func _spawn_next_bullet() -> void:
 		
 		# Create a timer for this bullet to start moving
 		var move_timer = get_tree().create_timer(bullet_pattern.time_before_move)
-		move_timer.timeout.connect(func(): bullet_instance.velocity = final_velocity)
+		move_timer.timeout.connect(func() -> void:
+			if is_instance_valid(bullet_instance):
+				bullet_instance.velocity = final_velocity
+		)
 	else:
 		bullet_instance.velocity = final_velocity
 	

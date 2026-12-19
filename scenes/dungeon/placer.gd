@@ -1,5 +1,6 @@
 class_name DungeonRoomPlacer
 
+var _floor: DungeonFloor
 var tile_size : int
 var gap_size : int
 var room_parent : Node2D
@@ -10,16 +11,17 @@ var _shuffled_room_lists: Dictionary = {}
 var _current_indices: Dictionary = {}
 var _used_special_rooms: Array[PackedScene] = []
 
-func _init(_room_parent: Node2D, _tile_size: int, _gap_size: int) -> void:
+func _init(_room_parent: Node2D, floor_data: DungeonFloor, _gap_size: int) -> void:
 	room_parent = _room_parent
-	tile_size = _tile_size
+	_floor = floor_data
+	tile_size = _floor.tile_set.tile_size.x
 	gap_size = _gap_size * tile_size
 
 func place_rooms(rooms : Array[Dungen.Room]) -> Array[RoomBase]:
 	_rooms = rooms
 	_pick_room_scenes()
 	_calculate_positions()
-	_spawn_rooms()
+	await _spawn_rooms()
 	return room_scenes
 
 func _pick_room_scenes() -> void:
@@ -38,7 +40,7 @@ func _pick_room_scenes() -> void:
 		
 		# Initialize shuffled list if needed
 		if not _shuffled_room_lists.has(room_type):
-			var room_scenes_list = Lookup.get_room_list(room_type)
+			var room_scenes_list = Lookup.get_room_list(room_type, _floor.room_pool)
 			_shuffled_room_lists[room_type] = room_scenes_list.duplicate()
 			_shuffled_room_lists[room_type].shuffle()
 			_current_indices[room_type] = 0
@@ -117,8 +119,10 @@ func _spawn_rooms() -> void:
 		# Disable and hide all rooms by default
 		scene_instance.disable()
 		
-		# Defer adding the scene instance as a child so that it gets properly added.
-		room_parent.call_deferred("add_child", scene_instance)
+		scene_instance.wall_tilemap.tile_set = _floor.tile_set
+		scene_instance.floor_tilemap.tile_set = _floor.tile_set
+		room_parent.add_child(scene_instance)
+		await room_parent.get_tree().process_frame
 	
 # Calculate room origin position for neighbor junction.
 # current_pos: current room's world origin (top-left corner) as Vector2.
@@ -139,7 +143,7 @@ func _get_tlbr_string(room: Dungen.Room) -> String:
 
 func _try_get_special_room(tlbr_string: String) -> PackedScene:
 	# Get all special enemy rooms
-	var special_rooms = Lookup.get_special_enemy_room_list()
+	var special_rooms = Lookup.get_room_pool(_floor.room_pool).special
 	
 	# Filter rooms that match the TLBR pattern and haven't been used yet
 	var matching_rooms: Array[Lookup.SpecialEnemyRoom] = []

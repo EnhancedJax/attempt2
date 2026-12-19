@@ -44,6 +44,10 @@ func _update_grid_position(new_room: int, base_room: int, dir: Dungen.Direction)
 	_rooms[new_room].grid_position = new_pos
 
 func _can_assign_direction(room1: int, room2: int, dir: Dungen.Direction) -> bool:
+	if dir == Dungen.Direction.TOP and _rooms[room1].room_type in [Dungen.RoomType.ENTRANCE, Dungen.RoomType.EXIT]:
+		return false
+	if dir == Dungen.Direction.BOTTOM and _rooms[room2].room_type in [Dungen.RoomType.ENTRANCE, Dungen.RoomType.EXIT]:
+		return false
 	var n1: Dungen.Neighbours = _rooms[room1].neighbours
 	var n2: Dungen.Neighbours = _rooms[room2].neighbours
 	
@@ -95,7 +99,13 @@ func _assign_direction(room1: int, room2: int, dir: Dungen.Direction) -> void:
 			_rooms[room2].neighbours.right = room1
 
 func generate() -> Array[Dungen.Room]:
-	print("[GraphBuilder] Starting dungeon generation")
+	while true:
+		_build_layout()
+		if not _flag_regenerate:
+			break
+	return _rooms
+
+func _build_layout() -> void:
 	_rooms.clear()
 	_flag_regenerate = false
 	
@@ -132,6 +142,9 @@ func generate() -> Array[Dungen.Room]:
 	var first_loop_room: int = loop_rooms[main_chain_connection]
 	_connect_rooms(last_room, first_loop_room)
 	
+	if _flag_regenerate:
+		return
+
 	# Determine the connection direction that was established
 	var established_direction: Dungen.Direction = -1
 	var first_room_pos := _rooms[first_loop_room].grid_position
@@ -202,12 +215,6 @@ func generate() -> Array[Dungen.Room]:
 	
 	var loot2 := _add_room(Dungen.RoomType.LOOT)
 	_connect_rooms(last_additional, loot2)
-	
-	if _flag_regenerate:
-		print("[GraphBuilder] Regeneration flag set, retrying dungeon generation")
-		return generate()
-	print("[GraphBuilder] Dungeon generation complete with %d total rooms" % _rooms.size())
-	return _rooms
 
 func get_last_result() -> Array[Dungen.Room]:
 	return _rooms

@@ -1,5 +1,15 @@
-[gd_scene load_steps=2 format=3 uid="uid://cg410dgppr8wa"]
+[gd_scene load_steps=3 format=3 uid="uid://cg410dgppr8wa"]
 
 [ext_resource type="PackedScene" uid="uid://oue2kr2eaavc" path="res://scenes/rooms/room_base.tscn" id="1_na5ba"]
 
-[node name="RoomBase" instance=ExtResource("1_na5ba")]
+[ext_resource type="PackedScene" path="res://scenes/rooms/misc/elevator/elevator.tscn" id="lift"]
+
+[node name="RoomBase" node_paths=PackedStringArray("elevator") instance=ExtResource("1_na5ba")]
+elevator = NodePath("LiftMount/Elevator")
+is_peaceful_room = true
+
+[node name="LiftMount" type="Node2D" parent="."]
+position = Vector2(48, 16)
+
+[node name="Elevator" parent="LiftMount" instance=ExtResource("lift")]
+position = Vector2(0, -32)

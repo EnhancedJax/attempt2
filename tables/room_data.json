@@ -3,7 +3,7 @@
     "entrance": ["start"],
     "boss": ["boss"],
     "exit": ["exit"],
-    "boss_prep": ["exit"],
+    "boss_prep": ["boss_prep"],
     "enemy": [
       { "id": "enemy1", "tlbr": "1111" },
       { "id": "enemy2", "tlbr": "1111" },
