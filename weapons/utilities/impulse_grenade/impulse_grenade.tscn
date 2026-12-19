@@ -1,0 +1,47 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://weapons/utilities/impulse_grenade/impulse_grenade.gd" id="1_grenade_script"]
+[ext_resource type="PackedScene" path="res://weapons/utilities/impulse_grenade/impulse_projectile.tscn" id="2_projectile_scene"]
+[ext_resource type="Script" path="res://addons/resonate/sound_manager/sound_bank.gd" id="3_sound_bank"]
+[ext_resource type="Script" path="res://addons/resonate/sound_manager/sound_event_resource.gd" id="4_sound_event"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/impulse_grenade/throw.wav" id="5_throw_wav"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/impulse_grenade/blast.wav" id="6_blast_wav"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/impulse_grenade/phase.wav" id="7_phase_wav"]
+
+[sub_resource type="Resource" id="Resource_throw"]
+script = ExtResource("4_sound_event")
+name = "throw"
+bus = ""
+volume = -2.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("5_throw_wav")])
+
+[sub_resource type="Resource" id="Resource_blast"]
+script = ExtResource("4_sound_event")
+name = "blast"
+bus = ""
+volume = 0.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("6_blast_wav")])
+
+[sub_resource type="Resource" id="Resource_phase"]
+script = ExtResource("4_sound_event")
+name = "phase"
+bus = ""
+volume = -1.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("7_phase_wav")])
+
+[node name="ImpulseGrenade" type="Node2D"]
+script = ExtResource("1_grenade_script")
+projectile_scene = ExtResource("2_projectile_scene")
+utility_name = "Impulse Grenade"
+max_charges = 3
+refill_time = 10.0
+use_cooldown = 0.0
+max_throw_distance = 140.0
+
+[node name="SoundBank" type="Node" parent="."]
+script = ExtResource("3_sound_bank")
+label = "impulse_grenade"
+events = Array[ExtResource("4_sound_event")]([SubResource("Resource_throw"), SubResource("Resource_blast"), SubResource("Resource_phase")])

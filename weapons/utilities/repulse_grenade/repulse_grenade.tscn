@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://weapons/utilities/repulse_grenade/repulse_grenade.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://weapons/utilities/repulse_grenade/repulse_projectile.tscn" id="2_proj"]
+[ext_resource type="Script" path="res://addons/resonate/sound_manager/sound_bank.gd" id="3_bank"]
+[ext_resource type="Script" path="res://addons/resonate/sound_manager/sound_event_resource.gd" id="4_event"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/repulse_grenade/throw.wav" id="5_throw"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/repulse_grenade/charge.wav" id="6_charge"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/repulse_grenade/implode.wav" id="7_implode"]
+
+[sub_resource type="Resource" id="Resource_throw"]
+script = ExtResource("4_event")
+name = "throw"
+bus = ""
+volume = 0.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("5_throw")])
+
+[sub_resource type="Resource" id="Resource_charge"]
+script = ExtResource("4_event")
+name = "charge"
+bus = ""
+volume = -1.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("6_charge")])
+
+[sub_resource type="Resource" id="Resource_implode"]
+script = ExtResource("4_event")
+name = "implode"
+bus = ""
+volume = 1.5
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("7_implode")])
+
+[node name="RepulseGrenade" type="Node2D"]
+script = ExtResource("1_script")
+projectile_scene = ExtResource("2_proj")
+utility_name = "Repulse Grenade"
+max_charges = 3
+refill_time = 10.0
+use_cooldown = 0.0
+max_throw_distance = 140.0
+
+[node name="SoundBank" type="Node" parent="."]
+script = ExtResource("3_bank")
+label = "repulse_grenade"
+events = Array[ExtResource("4_event")]([SubResource("Resource_throw"), SubResource("Resource_charge"), SubResource("Resource_implode")])

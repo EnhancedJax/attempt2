@@ -5,6 +5,11 @@ var weapons : Array[int] = [0]
 var equipped_weapon_index : int = 0
 var max_weapons_count : int = 2
 
+@export_group("Utility")
+@export var initial_utility_id: int = 4
+var equipped_utility_id: int = -1
+var utility_node: UtilityBase = null
+
 var is_holding_down_fire : bool = false
 var is_just_pressed_fire : bool = false
 var _can_hold_down_fire : bool = true
@@ -14,7 +19,14 @@ var _can_hold_down_fire : bool = true
 @onready var invincibility_timer: Timer = $InvincibilityTimer
 @onready var reload_progress_bar: ProgressBar = $ReloadIndicator/ProgressBar
 @onready var shield_timer : Timer = $ShieldTimer
+@onready var aim_arrow: UtilityAimArrow = $UtilityAimArrow
+@onready var grapple_slide_state: PlayerGrappleSlide = $StateMachine/GrappleSlide
+@onready var _body_collider: CollisionShape2D = $CollisionShape2D
 var self_aim_setting : ggsSetting = preload("res://game_settings/self_aim.tres")
+
+var _is_impulse_phasing: bool = false
+var _impulse_phase_timer: float = 0.0
+var _impulse_phase_elapsed: float = 0.0
 
 # Changed: cache for weapon nodes as an array wherein each slot corresponds to an inventory slot.
 var weapon_nodes: Array[WeaponBase] = []
@@ -37,6 +49,10 @@ func _ready():
 	# Ensure there is a valid equipped weapon
 	if equipped_weapon_index < weapons.size():
 		equip_weapon(weapons[equipped_weapon_index])
+	if initial_utility_id >= 0:
+		var init_util: Lookup.UtilityType = Lookup.get_utility(initial_utility_id)
+		if init_util != null and init_util.scene != null:
+			equip_utility(initial_utility_id)
 	
 	invincibility_timer.timeout.connect(func(): is_invincible = false)
 	label.visible = false
@@ -45,14 +61,25 @@ func _ready():
 	reload_progress_bar.visible = false
 	
 	Main.signal_debug_mode_changed.connect(self._on_debug_mode_changed)
+	Main.signal_r_hud.connect(_sync_utility_ui)
 	_health.signal_health_healed.connect(_on_health_healed)
 	_on_debug_mode_changed()
 
 func _on_debug_mode_changed() -> void:
+	if _is_impulse_phasing:
+		return
 	if Main.IS_DEBUG_MODE:
 		self.set_collision_mask_value(1, false)
 	else:
 		self.set_collision_mask_value(1, true)
+
+func _physics_process(delta: float) -> void:
+	if _is_impulse_phasing:
+		_impulse_phase_timer -= delta
+		_impulse_phase_elapsed += delta
+		var speed_too_low: bool = _impulse_phase_elapsed > 0.14 and impulse_velocity.length() < 28.0
+		if _impulse_phase_timer <= 0.0 or speed_too_low:
+			_end_impulse_phase()
 
 func _process(delta: float) -> void:
 	if is_dead:
@@ -272,3 +299,144 @@ func _update_ui_ammo():
 
 func pickup_heart(is_full_heart: bool = true) -> void:
 	_health.heal(2 if is_full_heart else 1)
+
+# /* ------------ Utilities ----------- */
+
+func equip_utility(utility_id: int) -> Lookup.UtilityType:
+	var utility: Lookup.UtilityType = Lookup.get_utility(utility_id)
+	if utility == null or utility.scene == null:
+		return null
+
+	if utility_node != null:
+		utility_node.on_unequip()
+		utility_node.queue_free()
+		utility_node = null
+
+	equipped_utility_id = utility_id
+	utility_node = utility.scene.instantiate() as UtilityBase
+	utility_node.visible = false
+	utility_node.signal_charges_changed.connect(_on_utility_charges_changed)
+	utility_node.signal_secondary_mode_changed.connect(_on_utility_secondary_mode_changed)
+	utility_node.signal_cooldown_changed.connect(_on_utility_cooldown_changed)
+	add_child(utility_node)
+	utility_node.setup(self)
+
+	label.visible = true
+	label.text = utility.name
+	label_timeout.start()
+	Main.update_equipped_utility_ui(utility)
+	return utility
+
+func pickup_utility(utility_id: int) -> int:
+	var dropped_utility_id: int = equipped_utility_id
+	equip_utility(utility_id)
+	return dropped_utility_id
+
+func cancel_active_utility() -> void:
+	if aim_arrow != null:
+		aim_arrow.hide_aim()
+	if utility_node != null:
+		utility_node.cancel_active()
+	if _is_impulse_phasing:
+		_end_impulse_phase()
+
+func on_utility_aim_started() -> void:
+	if is_dead or utility_node == null:
+		return
+	utility_node.on_aim_started()
+
+func on_utility_aim_updated(aim_vector: Vector2) -> void:
+	if is_dead or utility_node == null:
+		if aim_arrow != null:
+			aim_arrow.hide_aim()
+		return
+	utility_node.on_aim_updated(aim_vector)
+	if aim_arrow != null:
+		if utility_node.can_use():
+			aim_arrow.show_aim(aim_vector, utility_node.aim_mode, utility_node.max_throw_distance)
+		else:
+			aim_arrow.hide_aim()
+
+func on_utility_aim_released(aim_vector: Vector2) -> void:
+	if aim_arrow != null:
+		aim_arrow.hide_aim()
+	if is_dead or utility_node == null:
+		return
+	utility_node.on_aim_released(aim_vector)
+
+func on_utility_secondary_pressed() -> void:
+	if is_dead or utility_node == null:
+		return
+	utility_node.on_secondary_pressed()
+
+func _sync_utility_ui() -> void:
+	if equipped_utility_id >= 0:
+		var utility: Lookup.UtilityType = Lookup.get_utility(equipped_utility_id)
+		if utility != null:
+			Main.update_equipped_utility_ui(utility)
+	if utility_node != null:
+		Main.update_utility_charges_ui(utility_node.charges, utility_node.max_charges, utility_node.get_refill_progress())
+		Main.update_utility_secondary_ui(utility_node.is_secondary_active, utility_node.secondary_action_label)
+		Main.update_utility_cooldown_ui(utility_node.cooldown_timer, utility_node.use_cooldown)
+
+func _on_utility_charges_changed(current: int, maximum: int, refill_progress: float) -> void:
+	Main.update_utility_charges_ui(current, maximum, refill_progress)
+
+func _on_utility_secondary_mode_changed(is_secondary: bool, action_label: String) -> void:
+	Main.update_utility_secondary_ui(is_secondary, action_label)
+
+func _on_utility_cooldown_changed(remaining: float, duration: float) -> void:
+	Main.update_utility_cooldown_ui(remaining, duration)
+
+# /* --------- Impulse Phasing -------- */
+
+func start_impulse_phase(duration: float = 0.42) -> void:
+	_is_impulse_phasing = true
+	_impulse_phase_timer = maxf(_impulse_phase_timer, duration)
+	_impulse_phase_elapsed = 0.0
+	# Collide only with layer 5 (Boundary + Doors), phasing through in-room walls (layer 1) & Boxes (layer 4).
+	collision_mask = 16
+	animatedSprite2D.modulate = Color(0.62, 0.88, 1.0, 0.65)
+
+func _end_impulse_phase() -> void:
+	_is_impulse_phasing = false
+	_impulse_phase_timer = 0.0
+	_impulse_phase_elapsed = 0.0
+	_depenetrate_from_in_room_obstacles()
+	animatedSprite2D.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	collision_mask = 8 if Main.IS_DEBUG_MODE else 9
+
+func _depenetrate_from_in_room_obstacles() -> void:
+	if _body_collider == null or _body_collider.shape == null:
+		return
+	var space_state: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	if not _is_overlapping_obstacles(space_state, global_position):
+		return
+
+	var origin: Vector2 = global_position
+	const STEP_PX: float = 4.0
+	const MAX_RADIUS: float = 72.0
+	const ANGLE_STEPS: int = 16
+
+	var radius: float = STEP_PX
+	while radius <= MAX_RADIUS:
+		for i: int in range(ANGLE_STEPS):
+			var angle: float = (float(i) / float(ANGLE_STEPS)) * TAU
+			var candidate: Vector2 = origin + Vector2(cos(angle), sin(angle)) * radius
+			# Never push through outer map boundary or doors (layer 5).
+			var ray_q: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(origin, candidate, 16)
+			if not space_state.intersect_ray(ray_q).is_empty():
+				continue
+			if not _is_overlapping_obstacles(space_state, candidate):
+				global_position = candidate
+				return
+		radius += STEP_PX
+
+func _is_overlapping_obstacles(space_state: PhysicsDirectSpaceState2D, test_pos: Vector2) -> bool:
+	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+	query.shape = _body_collider.shape
+	query.transform = Transform2D(0.0, test_pos + _body_collider.position)
+	query.collision_mask = 1 | 8 | 16
+	query.exclude = [get_rid()]
+	var hits: Array[Dictionary] = space_state.intersect_shape(query, 1)
+	return not hits.is_empty()

@@ -1,0 +1,66 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://weapons/utilities/grappling_hook/grappling_hook.gd" id="1_grapple_script"]
+[ext_resource type="PackedScene" path="res://weapons/utilities/grappling_hook/hook_projectile.tscn" id="2_hook_proj"]
+[ext_resource type="Script" path="res://addons/resonate/sound_manager/sound_bank.gd" id="3_sound_bank"]
+[ext_resource type="Script" path="res://addons/resonate/sound_manager/sound_event_resource.gd" id="4_sound_event"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/grappling_hook/launch.wav" id="5_sfx_launch"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/grappling_hook/latch_wall.wav" id="6_sfx_latch_wall"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/grappling_hook/latch_enemy.wav" id="7_sfx_latch_enemy"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/grappling_hook/reel.wav" id="8_sfx_reel"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/grappling_hook/detach.wav" id="9_sfx_detach"]
+
+[sub_resource type="Resource" id="Resource_launch"]
+script = ExtResource("4_sound_event")
+name = "launch"
+bus = ""
+volume = 0.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("5_sfx_launch")])
+
+[sub_resource type="Resource" id="Resource_latch_wall"]
+script = ExtResource("4_sound_event")
+name = "latch_wall"
+bus = ""
+volume = 0.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("6_sfx_latch_wall")])
+
+[sub_resource type="Resource" id="Resource_latch_enemy"]
+script = ExtResource("4_sound_event")
+name = "latch_enemy"
+bus = ""
+volume = 0.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("7_sfx_latch_enemy")])
+
+[sub_resource type="Resource" id="Resource_reel"]
+script = ExtResource("4_sound_event")
+name = "reel"
+bus = ""
+volume = 0.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("8_sfx_reel")])
+
+[sub_resource type="Resource" id="Resource_detach"]
+script = ExtResource("4_sound_event")
+name = "detach"
+bus = ""
+volume = 0.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("9_sfx_detach")])
+
+[node name="GrapplingHook" type="Node2D"]
+visible = false
+script = ExtResource("1_grapple_script")
+hook_projectile_scene = ExtResource("2_hook_proj")
+utility_name = "Grappling Hook"
+max_charges = 5
+refill_time = 10.0
+use_cooldown = 0.0
+aim_mode = 0
+
+[node name="SoundBank" type="Node" parent="."]
+script = ExtResource("3_sound_bank")
+label = "grappling_hook"
+events = Array[ExtResource("4_sound_event")]([SubResource("Resource_launch"), SubResource("Resource_latch_wall"), SubResource("Resource_latch_enemy"), SubResource("Resource_reel"), SubResource("Resource_detach")])

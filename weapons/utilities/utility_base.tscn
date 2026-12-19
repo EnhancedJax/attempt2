@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://weapons/utilities/utility_base.gd" id="1_util"]
+
+[node name="UtilityBase" type="Node2D"]
+visible = false
+script = ExtResource("1_util")

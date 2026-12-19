@@ -51,6 +51,37 @@ func _action_pickup_weapon(ref: InteractionSource, params: Array[int]) -> void:
 		Main.deregister_interaction(ref.i)
 		ref.queue_free()
 
+#region Utility pickup
+
+func spawn_utility(global_position: Vector2, utility_id: int = -1, have_price: bool = false) -> void:
+	var price: int = -1
+	if utility_id == -1:
+		var utilities: Array[int] = Lookup.get_droppable_utilities()
+		if utilities.is_empty():
+			return
+		utility_id = utilities[randi() % utilities.size()]
+	var utility: Lookup.UtilityType = Lookup.get_utility(utility_id)
+	if utility == null or utility.scene == null:
+		return
+	if have_price:
+		price = Lookup.get_utility_cost(utility_id)
+	var label_text: String = utility.name
+	var tex: Texture2D = Lookup.get_utility_texture(utility_id, utility)
+	_spawn_pickup(_action_pickup_utility, [utility_id], global_position, label_text, tex, price)
+
+func _action_pickup_utility(ref: InteractionSource, params: Array[int]) -> void:
+	var utility_id: int = params[0]
+	var dropped_utility_id: int = Main.player.pickup_utility(utility_id)
+	if dropped_utility_id != -1:
+		var dropped: Lookup.UtilityType = Lookup.get_utility(dropped_utility_id)
+		ref.i_params = [dropped_utility_id]
+		ref.update_item_meta(dropped.name, Lookup.get_utility_texture(dropped_utility_id, dropped))
+		ref.i.price = -1
+		Main.reregister_interaction(ref.i)
+	else:
+		Main.deregister_interaction(ref.i)
+		ref.queue_free()
+
 #region Internals
 
 func _spawn_pickup(callable: Callable, params : Array[int], _pos: Vector2, label: String, texture: Texture2D, price: int) -> void:

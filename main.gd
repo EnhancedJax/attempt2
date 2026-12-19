@@ -137,6 +137,22 @@ func update_equipped_weapon_ui(weapon: Lookup.WeaponType) -> void:
 	if player and weapon and hud:
 		hud.update_equipped_weapon(weapon)
 
+func update_equipped_utility_ui(utility: Lookup.UtilityType) -> void:
+	if player and utility and hud:
+		hud.update_equipped_utility(utility)
+
+func update_utility_charges_ui(current: int, maximum: int, refill_progress: float) -> void:
+	if hud:
+		hud.update_utility_charges(current, maximum, refill_progress)
+
+func update_utility_secondary_ui(is_secondary: bool, action_label: String) -> void:
+	if hud:
+		hud.update_utility_secondary(is_secondary, action_label)
+
+func update_utility_cooldown_ui(remaining: float, duration: float) -> void:
+	if hud:
+		hud.update_utility_cooldown(remaining, duration)
+
 func show_title_ui(str: String):
 	hud.show_title(str)
 
@@ -194,7 +210,8 @@ func impact_frame(duration: float):
 func spawn_node(node : Node, position_global : Vector2, layer: int = 0) -> void:
 	node.global_position = position_global
 	var parent_root: Node = world_root if is_instance_valid(world_root) else control
-	parent_root.get_child(layer).add_child(node)
+	var safe_layer: int = clampi(layer, 0, maxi(0, parent_root.get_child_count() - 1))
+	parent_root.get_child(safe_layer).add_child(node)
 
 func world_to_ui_position(world_pos: Vector2) -> Vector2:
 	if not is_instance_valid(player):

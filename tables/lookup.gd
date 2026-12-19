@@ -2,9 +2,11 @@ extends Node
 
 const ALLY_WEAPONS_DATA_PATH = "res://tables/player_weapon_data.json"
 const ENEMY_WEAPONS_DATA_PATH = "res://tables/enemy_weapon_data.json"
+const UTILITIES_DATA_PATH: String = "res://tables/utility_data.json"
 const ROOM_DATA_PATH = "res://tables/room_data.json"
 var _ally_weapons: Dictionary = {}
 var _enemy_weapons: Dictionary = {}
+var _utilities: Array[UtilityType] = []
 var _texture_cache: Dictionary = {}
 var _room_pools: Array[RoomScenesList] = []
 
@@ -23,6 +25,15 @@ class WeaponType:
 	var scene: PackedScene
 	var rarity: int
 	var static_image: String # we only create texture when needed
+
+class UtilityType:
+	var id: int
+	var name: String
+	var player_tooltip: String
+	var scene: PackedScene
+	var rarity: int
+	var static_image: String
+	var code_name: String
 
 class RoomScenesList:
 	var pool_id: String
@@ -43,6 +54,7 @@ enum PICKUPS {
 func _ready() -> void:
 	_load_ally_weapons()
 	_load_enemy_weapons()
+	_load_utilities()
 	_load_rooms()
 
 func _load_ally_weapons() -> void:
@@ -78,6 +90,29 @@ func _load_enemy_weapons() -> void:
 				print(scene_path)
 				new_weapon.scene = load(scene_path)
 				_enemy_weapons[int(key)] = new_weapon
+
+func _load_utilities() -> void:
+	_utilities.clear()
+	if not FileAccess.file_exists(UTILITIES_DATA_PATH):
+		return
+	var file: FileAccess = FileAccess.open(UTILITIES_DATA_PATH, FileAccess.READ)
+	var json_object: Variant = JSON.parse_string(file.get_as_text())
+	if json_object == null:
+		push_error("Failed to parse utility data JSON")
+		return
+	for key: String in json_object:
+		var utility_entry: Variant = json_object[key]
+		var new_utility: UtilityType = UtilityType.new()
+		new_utility.id = int(key)
+		new_utility.name = String(utility_entry["name"])
+		new_utility.player_tooltip = String(utility_entry["desc"])
+		new_utility.rarity = int(utility_entry["rarity"])
+		new_utility.code_name = String(utility_entry["code_name"])
+		var scene_path: String = "res://weapons/utilities/%s/%s.tscn" % [new_utility.code_name, new_utility.code_name]
+		if ResourceLoader.exists(scene_path):
+			new_utility.scene = load(scene_path) as PackedScene
+		new_utility.static_image = "res://weapons/utilities/%s/static.png" % [new_utility.code_name]
+		_utilities.append(new_utility)
 
 func _load_rooms():
 	if not FileAccess.file_exists(ROOM_DATA_PATH):
@@ -131,6 +166,44 @@ func get_room_pool(pool_id: String) -> RoomScenesList:
 
 func get_droppable_items() -> Array[Variant]:
 	return _ally_weapons.keys()
+
+func get_droppable_utilities() -> Array[int]:
+	var ids: Array[int] = []
+	for utility: UtilityType in _utilities:
+		if utility.scene != null:
+			ids.append(utility.id)
+	return ids
+
+func get_utility(id: int) -> UtilityType:
+	for utility: UtilityType in _utilities:
+		if utility.id == id:
+			return utility
+	push_error("Utility with id %d not found" % id)
+	return null
+
+func get_utility_texture(id: int, _utility: UtilityType = null) -> Texture2D:
+	var utility: UtilityType = _utility
+	if utility == null:
+		utility = get_utility(id)
+	if utility != null:
+		if utility.static_image in _texture_cache:
+			return _texture_cache[utility.static_image] as Texture2D
+		if ResourceLoader.exists(utility.static_image):
+			var texture: Texture2D = ResourceLoader.load(utility.static_image) as Texture2D
+			_texture_cache[utility.static_image] = texture
+			return texture
+	return null
+
+func get_utility_cost(utility_id: int, _rarity: int = -1, level: int = 1) -> int:
+	var rarity: int = _rarity
+	if rarity == -1:
+		var utility: UtilityType = get_utility(utility_id)
+		if utility != null:
+			rarity = utility.rarity
+		else:
+			rarity = 0
+	var price: int = int(15.0 * float(rarity + 1) * 1.1 * float(level))
+	return price
 
 func get_weapon(id: int, is_ally: bool = true) -> WeaponType:
 	var weapons_dict = _ally_weapons if is_ally else _enemy_weapons

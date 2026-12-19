@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://weapons/utilities/repulse_grenade/repulse_projectile.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://weapons/utilities/repulse_grenade/repulse_vfx.tscn" id="2_vfx"]
+[ext_resource type="Texture2D" path="res://weapons/utilities/repulse_grenade/projectile.png" id="3_tex"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f1"]
+atlas = ExtResource("3_tex")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f2"]
+atlas = ExtResource("3_tex")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f3"]
+atlas = ExtResource("3_tex")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f4"]
+atlas = ExtResource("3_tex")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_pulse"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f4")
+}],
+"loop": true,
+"name": &"pulse",
+"speed": 9.0
+}]
+
+[sub_resource type="Gradient" id="Gradient_trail"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 0.45, 0.58, 0.9, 0.92, 0.14, 0.3, 0.55, 0.5, 0.05, 0.14, 0)
+
+[node name="RepulseProjectile" type="Node2D" node_paths=PackedStringArray("visual_root", "shadow_node", "core_sprite", "trail_particles")]
+script = ExtResource("1_script")
+vfx_scene = ExtResource("2_vfx")
+blast_radius = 96.0
+min_pull_strength = 80.0
+max_pull_strength = 420.0
+pull_distance_multiplier = 5.5
+pull_damping = 7.5
+camera_shake_strength = 7.0
+core_sprite = NodePath("VisualRoot/AnimatedSprite2D")
+trail_particles = NodePath("VisualRoot/TrailParticles")
+visual_root = NodePath("VisualRoot")
+shadow_node = NodePath("Shadow")
+post_land_fuse = 0.16
+spin_speed = 13.0
+
+[node name="Shadow" type="Polygon2D" parent="."]
+position = Vector2(0, 3)
+color = Color(0.05, 0.04, 0.08, 0.42)
+polygon = PackedVector2Array(-6, 0, -4.2, -2.1, 0, -3, 4.2, -2.1, 6, 0, 4.2, 2.1, 0, 3, -4.2, 2.1)
+
+[node name="VisualRoot" type="Node2D" parent="."]
+
+[node name="TrailParticles" type="CPUParticles2D" parent="VisualRoot"]
+amount = 14
+lifetime = 0.22
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 16.0
+scale_amount_min = 1.2
+scale_amount_max = 2.4
+color_ramp = SubResource("Gradient_trail")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="VisualRoot"]
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_pulse")
+animation = &"pulse"
+autoplay = "pulse"

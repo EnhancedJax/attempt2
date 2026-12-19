@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://8pmga7oy0ofp"
+path="res://.godot/imported/trident.aseprite-2515fb699dec328763bbb5a86c2d4739.res"
+
+[deps]
+
+source_file="res://weapons/utilities/trident/trident.aseprite"
+dest_files=["res://.godot/imported/trident.aseprite-2515fb699dec328763bbb5a86c2d4739.res"]
+
+[params]
+

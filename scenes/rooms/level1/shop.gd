@@ -24,3 +24,11 @@ func spawn_items() -> void:
 	var weapon2_position = room_center + Vector2(item_gap, 0)
 	PickupManager.spawn_weapon(weapon1_position, weapon1, true)
 	PickupManager.spawn_weapon(weapon2_position, weapon2, true)
+
+	# Spawn a utility below the center item
+	var utilities: Array[int] = Lookup.get_droppable_utilities()
+	if not utilities.is_empty():
+		utilities.shuffle()
+		var utility_id: int = utilities[0]
+		var utility_position: Vector2 = room_center + Vector2(0, item_gap * 0.85)
+		PickupManager.spawn_utility(utility_position, utility_id, true)

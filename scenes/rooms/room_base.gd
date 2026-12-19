@@ -52,6 +52,7 @@ var _room_bosses : Array[EntityBase] = []
 var _shuffled_used_cells : Array[Vector2i] = []
 var _current_doors: Array[Door] = []
 var _cached_wall_cells : Array[Vector2i] = []
+var _boundary_body: StaticBody2D = null
 
 #region Values set by generator
 var room_state : int = 0 # 0: unvisited, 1: visited, 2: cleared
@@ -80,6 +81,7 @@ func _ready() -> void:
 	_setup_entrance_detection()
 	_calculate_total_enemies()
 	_setup_doors_and_entrances()
+	_build_outer_boundary_body()
 
 	Main.signal_debug_mode_changed.connect(_on_debug_mode_changed)
 	_on_debug_mode_changed()
@@ -188,6 +190,8 @@ func enable() -> void:
 	self.process_mode = Node2D.PROCESS_MODE_INHERIT
 	self.wall_tilemap.enabled = true
 	self.floor_tilemap.enabled = true
+	if _boundary_body != null:
+		_boundary_body.collision_layer = 16
 	if fog_of_war != null:
 		fog_of_war.set_active(true)
 
@@ -196,6 +200,8 @@ func disable() -> void:
 	self.process_mode = Node2D.PROCESS_MODE_DISABLED
 	self.wall_tilemap.enabled = false
 	self.floor_tilemap.enabled = false
+	if _boundary_body != null:
+		_boundary_body.collision_layer = 0
 	if fog_of_war != null:
 		fog_of_war.set_active(false)
 
@@ -254,6 +260,87 @@ func get_teleport_position() -> Vector2:
 
 	var chosen_cell: Vector2i = best_safe_cell if has_safe_cell else best_fallback_cell
 	return to_global((Vector2(chosen_cell) + Vector2(0.5, 0.5)) * float(tilemap_px))
+
+func _build_outer_boundary_body() -> void:
+	var used_walls: Array[Vector2i] = wall_tilemap.get_used_cells()
+	if used_walls.is_empty():
+		return
+
+	var min_x: int = used_walls[0].x
+	var max_x: int = used_walls[0].x
+	var min_y: int = used_walls[0].y
+	var max_y: int = used_walls[0].y
+	for cell: Vector2i in used_walls:
+		min_x = mini(min_x, cell.x)
+		max_x = maxi(max_x, cell.x)
+		min_y = mini(min_y, cell.y)
+		max_y = maxi(max_y, cell.y)
+	for cell: Vector2i in floor_tilemap.get_used_cells():
+		min_x = mini(min_x, cell.x)
+		max_x = maxi(max_x, cell.x)
+		min_y = mini(min_y, cell.y)
+		max_y = maxi(max_y, cell.y)
+
+	# Flood-fill exterior void from a 1-cell border around the room bounding box.
+	var pad_min_x: int = min_x - 1
+	var pad_max_x: int = max_x + 1
+	var pad_min_y: int = min_y - 1
+	var pad_max_y: int = max_y + 1
+	var width: int = pad_max_x - pad_min_x + 1
+	var height: int = pad_max_y - pad_min_y + 1
+	var visited: PackedByteArray = PackedByteArray()
+	visited.resize(width * height)
+
+	var queue: Array[Vector2i] = [Vector2i(pad_min_x, pad_min_y)]
+	visited[0] = 1
+	var head: int = 0
+	var dirs_4: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+
+	while head < queue.size():
+		var cur: Vector2i = queue[head]
+		head += 1
+		for d: Vector2i in dirs_4:
+			var nxt: Vector2i = cur + d
+			if nxt.x < pad_min_x or nxt.x > pad_max_x or nxt.y < pad_min_y or nxt.y > pad_max_y:
+				continue
+			var idx: int = (nxt.y - pad_min_y) * width + (nxt.x - pad_min_x)
+			if visited[idx] == 1:
+				continue
+			var is_occupied: bool = wall_tilemap.get_cell_source_id(nxt) != -1 or floor_tilemap.get_cell_source_id(nxt) != -1
+			if not is_occupied:
+				visited[idx] = 1
+				queue.append(nxt)
+
+	_boundary_body = StaticBody2D.new()
+	_boundary_body.name = "BoundaryBody"
+	_boundary_body.collision_layer = 16
+	_boundary_body.collision_mask = 0
+	add_child(_boundary_body)
+
+	var tile_shape: RectangleShape2D = RectangleShape2D.new()
+	tile_shape.size = Vector2(float(tilemap_px), float(tilemap_px))
+
+	var dirs_8: Array[Vector2i] = [
+		Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)
+	]
+	for cell: Vector2i in used_walls:
+		var touches_exterior: bool = false
+		for d: Vector2i in dirs_8:
+			var nb: Vector2i = cell + d
+			if nb.x < pad_min_x or nb.x > pad_max_x or nb.y < pad_min_y or nb.y > pad_max_y:
+				touches_exterior = true
+				break
+			var idx: int = (nb.y - pad_min_y) * width + (nb.x - pad_min_x)
+			if visited[idx] == 1:
+				touches_exterior = true
+				break
+		if touches_exterior:
+			var col: CollisionShape2D = CollisionShape2D.new()
+			col.shape = tile_shape
+			# Matches tileset_level1.tres wall polygon (-8,-12)..(8,4) relative to tile center (+8,+8) => offset (0,-4)
+			col.position = wall_tilemap.map_to_local(cell) + Vector2(0.0, -4.0)
+			_boundary_body.add_child(col)
 
 # /* ------------ Internals ----------- */
 

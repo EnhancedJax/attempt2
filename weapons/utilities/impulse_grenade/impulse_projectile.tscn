@@ -1,0 +1,64 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://weapons/utilities/impulse_grenade/impulse_projectile.gd" id="1_proj_script"]
+[ext_resource type="PackedScene" path="res://weapons/utilities/impulse_grenade/impulse_vfx.tscn" id="2_vfx_scene"]
+[ext_resource type="Texture2D" path="res://weapons/utilities/impulse_grenade/projectile.png" id="3_proj_tex"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+light_mode = 1
+
+[sub_resource type="Curve" id="Curve_trail_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_trail_color"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.72, 0.96, 1, 0.95, 0.16, 0.78, 1, 0.65, 0.06, 0.35, 0.95, 0)
+
+[node name="ImpulseGrenadeProjectile" type="Node2D" node_paths=PackedStringArray("sprite_node", "trail_particles", "fuse_ring", "visual_root", "shadow_node")]
+script = ExtResource("1_proj_script")
+vfx_scene = ExtResource("2_vfx_scene")
+blast_radius = 96.0
+max_push_strength = 480.0
+min_push_strength = 240.0
+impulse_damping = 6.5
+phase_duration = 0.45
+camera_shake_strength = 8.0
+sprite_node = NodePath("VisualRoot/Sprite2D")
+trail_particles = NodePath("VisualRoot/TrailParticles")
+fuse_ring = NodePath("FuseRing")
+visual_root = NodePath("VisualRoot")
+shadow_node = NodePath("Shadow")
+post_land_fuse = 0.14
+spin_speed = 14.0
+
+[node name="Shadow" type="Polygon2D" parent="."]
+position = Vector2(0, 5)
+color = Color(0.05, 0.08, 0.14, 0.42)
+polygon = PackedVector2Array(6, 0, 5.2, 1.8, 3, 3, 0, 3.4, -3, 3, -5.2, 1.8, -6, 0, -5.2, -1.8, -3, -3, 0, -3.4, 3, -3, 5.2, -1.8)
+
+[node name="FuseRing" type="Polygon2D" parent="."]
+visible = false
+material = SubResource("CanvasItemMaterial_add")
+color = Color(0.24, 0.85, 1, 0.35)
+polygon = PackedVector2Array(20, 0, 18.48, 7.65, 14.14, 14.14, 7.65, 18.48, 0, 20, -7.65, 18.48, -14.14, 14.14, -18.48, 7.65, -20, 0, -18.48, -7.65, -14.14, -14.14, -7.65, -18.48, 0, -20, 7.65, -18.48, 14.14, -14.14, 18.48, -7.65)
+
+[node name="VisualRoot" type="Node2D" parent="."]
+
+[node name="TrailParticles" type="CPUParticles2D" parent="VisualRoot"]
+material = SubResource("CanvasItemMaterial_add")
+amount = 14
+lifetime = 0.24
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 26.0
+scale_amount_min = 1.5
+scale_amount_max = 2.5
+scale_amount_curve = SubResource("Curve_trail_scale")
+color_ramp = SubResource("Gradient_trail_color")
+
+[node name="Sprite2D" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+texture = ExtResource("3_proj_tex")

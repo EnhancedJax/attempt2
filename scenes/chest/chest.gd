@@ -42,6 +42,15 @@ func interaction_action(_ref: InteractionSource, _params: Array[int]) -> void:
 		var spawn_position = $ItemSpawnPosition.global_position
 		spawn_position.x += start_x + (idx * item_spacing)
 		PickupManager.spawn_weapon(spawn_position, random_item)
+	
+	# Spawn a utility alongside chest loot (50% chance)
+	var available_utilities: Array[int] = Lookup.get_droppable_utilities()
+	if Main.player != null and Main.player.equipped_utility_id != -1:
+		available_utilities.erase(Main.player.equipped_utility_id)
+	if not available_utilities.is_empty() and randf() < 0.5:
+		available_utilities.shuffle()
+		var util_pos: Vector2 = $ItemSpawnPosition.global_position + Vector2(0.0, 22.0)
+		PickupManager.spawn_utility(util_pos, available_utilities[0], false)
 		
 	var coin = coin_scene.instantiate()
 	coin.count = 5

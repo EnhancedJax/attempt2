@@ -1,0 +1,66 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://weapons/utilities/impulse_grenade/impulse_vfx.gd" id="1_vfx_script"]
+[ext_resource type="Shader" path="res://weapons/utilities/impulse_grenade/impulse_ripple.gdshader" id="2_ripple_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ripple"]
+shader = ExtResource("2_ripple_shader")
+shader_parameter/progress = 0.0
+shader_parameter/primary_color = Color(0.18, 0.82, 1, 1)
+shader_parameter/secondary_color = Color(0.06, 0.44, 1, 1)
+shader_parameter/core_color = Color(0.9, 0.99, 1, 1)
+shader_parameter/ring_thickness = 0.065
+shader_parameter/secondary_offset = 0.14
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+light_mode = 1
+
+[sub_resource type="Curve" id="Curve_spark_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.65, 0.7), -0.6, -0.6, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_spark_color"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(0.92, 0.99, 1, 1, 0.24, 0.88, 1, 1, 0.08, 0.48, 1, 0.85, 0.04, 0.22, 0.9, 0)
+
+[node name="ImpulseVfx" type="Node2D" node_paths=PackedStringArray("ripple_quad", "core_flash", "spark_particles")]
+process_mode = 3
+z_index = 8
+script = ExtResource("1_vfx_script")
+ripple_quad = NodePath("RippleQuad")
+core_flash = NodePath("CoreFlash")
+spark_particles = NodePath("SparkParticles")
+
+[node name="RippleQuad" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_ripple")
+offset_left = -108.0
+offset_top = -108.0
+offset_right = 108.0
+offset_bottom = 108.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="CoreFlash" type="Polygon2D" parent="."]
+material = SubResource("CanvasItemMaterial_add")
+color = Color(0.75, 0.96, 1, 0.92)
+polygon = PackedVector2Array(26, 0, 24.02, 9.95, 18.38, 18.38, 9.95, 24.02, 0, 26, -9.95, 24.02, -18.38, 18.38, -24.02, 9.95, -26, 0, -24.02, -9.95, -18.38, -18.38, -9.95, -24.02, 0, -26, 9.95, -24.02, 18.38, -18.38, 24.02, -9.95)
+
+[node name="SparkParticles" type="CPUParticles2D" parent="."]
+material = SubResource("CanvasItemMaterial_add")
+emitting = false
+amount = 28
+lifetime = 0.44
+one_shot = true
+explosiveness = 0.94
+randomness = 0.25
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 120.0
+initial_velocity_max = 265.0
+damping_min = 190.0
+damping_max = 290.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+scale_amount_curve = SubResource("Curve_spark_scale")
+color_ramp = SubResource("Gradient_spark_color")

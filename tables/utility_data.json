@@ -1,0 +1,32 @@
+{
+  "0": {
+	"name": "Repulse Grenade",
+	"desc": "Pulls nearby entities toward the blast center",
+	"rarity": 1.0,
+	"code_name": "repulse_grenade"
+  },
+  "1": {
+	"name": "Impulse Grenade",
+	"desc": "Blasts entities away and lets you phase through room walls",
+	"rarity": 1.0,
+	"code_name": "impulse_grenade"
+  },
+  "2": {
+	"name": "Grenade",
+	"desc": "High-explosive frag grenade that scorches the ground",
+	"rarity": 1.0,
+	"code_name": "grenade"
+  },
+  "3": {
+	"name": "Trident",
+	"desc": "Piercing trident that can be thrown and recalled",
+	"rarity": 2.0,
+	"code_name": "trident"
+  },
+  "4": {
+	"name": "Grappling Hook",
+	"desc": "Latch onto walls to slide or pull enemies toward you",
+	"rarity": 2.0,
+	"code_name": "grappling_hook"
+  }
+}

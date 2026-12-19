@@ -5,6 +5,8 @@ class_name HUD extends Control
 @export var heart_container: HBoxContainer
 @export var heart : Control
 @export var weapon_texture: TextureRect
+@export var utility_static_icon: TextureRect
+@export var utility_joystick: UtilityJoystick
 @export var coin_label: Label
 @export var ammo_indicator : Label 
 @export var ammo_indicator_bar : ProgressBar
@@ -49,6 +51,11 @@ func _ready() -> void:
 	GGS.setting_applied.connect(_on_setting_updated)
 	if minimap_toggle_button != null:
 		minimap_toggle_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if utility_joystick != null:
+		utility_joystick.signal_aim_started.connect(_on_utility_aim_started)
+		utility_joystick.signal_aim_updated.connect(_on_utility_aim_updated)
+		utility_joystick.signal_aim_released.connect(_on_utility_aim_released)
+		utility_joystick.signal_secondary_pressed.connect(_on_utility_secondary_pressed)
 	_update_initial_settings()
 
 func _input(event: InputEvent) -> void:
@@ -181,6 +188,42 @@ func update_health(value: int = 1, max: int = 1):
 
 func update_equipped_weapon(weapon: Lookup.WeaponType):
 	weapon_texture.texture = Lookup.get_weapon_texture(-1, weapon)
+
+func update_equipped_utility(utility: Lookup.UtilityType) -> void:
+	var tex: Texture2D = Lookup.get_utility_texture(-1, utility) if utility != null else null
+	if utility_static_icon != null:
+		utility_static_icon.texture = tex
+		utility_static_icon.visible = tex != null
+	if utility_joystick != null:
+		utility_joystick.set_utility_equipped(utility != null, tex)
+
+func update_utility_charges(current: int, maximum: int, refill_progress: float) -> void:
+	if utility_joystick != null:
+		utility_joystick.set_charges(current, maximum, refill_progress)
+
+func update_utility_secondary(is_secondary: bool, action_label: String) -> void:
+	if utility_joystick != null:
+		utility_joystick.set_secondary_mode(is_secondary, action_label)
+
+func update_utility_cooldown(remaining: float, duration: float) -> void:
+	if utility_joystick != null:
+		utility_joystick.set_cooldown(remaining, duration)
+
+func _on_utility_aim_started() -> void:
+	if Main.player != null:
+		Main.player.on_utility_aim_started()
+
+func _on_utility_aim_updated(aim_vector: Vector2) -> void:
+	if Main.player != null:
+		Main.player.on_utility_aim_updated(aim_vector)
+
+func _on_utility_aim_released(aim_vector: Vector2) -> void:
+	if Main.player != null:
+		Main.player.on_utility_aim_released(aim_vector)
+
+func _on_utility_secondary_pressed() -> void:
+	if Main.player != null:
+		Main.player.on_utility_secondary_pressed()
 
 func show_title(str: String):
 	var scene = title.instantiate()

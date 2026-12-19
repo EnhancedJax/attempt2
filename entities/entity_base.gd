@@ -20,6 +20,10 @@ var weapon_node : Node2D
 
 const FRICTION: float = 40000.0
 var extra_velocity: Vector2 = Vector2.ZERO
+var impulse_velocity: Vector2 = Vector2.ZERO
+var impulse_damping: float = 8.0
+var pull_override_active: bool = false
+var pull_override_velocity: Vector2 = Vector2.ZERO
 var is_dead : bool = false
 
 func _ready() -> void:
@@ -36,13 +40,28 @@ func _process(_delta: float) -> void:
 		animatedSprite2D.flip_h = get_aim_position().x < global_position.x
 
 func physics_update(delta: float) -> void:
-	var extra_velocity_move_toward = Vector2.ZERO
-	if extra_velocity:
+	if pull_override_active:
+		velocity = pull_override_velocity
+		extra_velocity = Vector2.ZERO
+		impulse_velocity = Vector2.ZERO
+		move_and_slide()
+		return
+
+	var base_velocity: Vector2 = velocity
+	var extra_velocity_move_toward: Vector2 = Vector2.ZERO
+	if extra_velocity != Vector2.ZERO:
 		extra_velocity_move_toward = lerp(extra_velocity, Vector2.ZERO, 0.1)
 		extra_velocity = Vector2.ZERO
-	
-	velocity = velocity + extra_velocity_move_toward
+
+	velocity = base_velocity + extra_velocity_move_toward + impulse_velocity
 	move_and_slide()
+	velocity = base_velocity
+
+	if impulse_velocity != Vector2.ZERO:
+		var decay_step: float = impulse_velocity.length() * impulse_damping * delta
+		impulse_velocity = impulse_velocity.move_toward(Vector2.ZERO, maxf(decay_step, 120.0 * delta))
+		if impulse_velocity.length_squared() < 4.0:
+			impulse_velocity = Vector2.ZERO
 
 # /* ------------- Methods ------------ */
 
@@ -101,6 +120,14 @@ func equip_weapon(weapon_id: int) -> Lookup.WeaponType:
 
 func apply_force(force: Vector2) -> void:
 	extra_velocity += force
+
+func apply_impulse(impulse: Vector2, damping: float = 8.0) -> void:
+	impulse_velocity += impulse
+	impulse_damping = damping
+
+func set_pull_override(active: bool, pull_vel: Vector2 = Vector2.ZERO) -> void:
+	pull_override_active = active
+	pull_override_velocity = pull_vel
 
 func _show_damage_number(damage: int):
 	var damage_number = FLOATING_NUMBER.instantiate()

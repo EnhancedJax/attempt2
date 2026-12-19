@@ -1,0 +1,57 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://weapons/utilities/trident/trident.gd" id="1_trident"]
+[ext_resource type="PackedScene" path="res://weapons/utilities/trident/trident_projectile.tscn" id="2_proj"]
+[ext_resource type="Script" path="res://addons/resonate/sound_manager/sound_bank.gd" id="3_sbank"]
+[ext_resource type="Script" path="res://addons/resonate/sound_manager/sound_event_resource.gd" id="4_sevent"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/trident/throw.wav" id="5_throw"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/trident/pierce.wav" id="6_pierce"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/trident/embed.wav" id="7_embed"]
+[ext_resource type="AudioStream" path="res://weapons/utilities/trident/recall.wav" id="8_recall"]
+
+[sub_resource type="Resource" id="Resource_throw"]
+script = ExtResource("4_sevent")
+name = "throw"
+bus = ""
+volume = 0.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("5_throw")])
+
+[sub_resource type="Resource" id="Resource_pierce"]
+script = ExtResource("4_sevent")
+name = "pierce"
+bus = ""
+volume = 0.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("6_pierce")])
+
+[sub_resource type="Resource" id="Resource_embed"]
+script = ExtResource("4_sevent")
+name = "embed"
+bus = ""
+volume = 0.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("7_embed")])
+
+[sub_resource type="Resource" id="Resource_recall"]
+script = ExtResource("4_sevent")
+name = "recall"
+bus = ""
+volume = 0.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("8_recall")])
+
+[node name="Trident" type="Node2D"]
+visible = false
+script = ExtResource("1_trident")
+utility_name = "Trident"
+max_charges = 1
+refill_time = 0.0
+use_cooldown = 10.0
+aim_mode = 0
+projectile_scene = ExtResource("2_proj")
+
+[node name="SoundBank" type="Node" parent="."]
+script = ExtResource("3_sbank")
+label = "trident"
+events = Array[ExtResource("4_sevent")]([SubResource("Resource_throw"), SubResource("Resource_pierce"), SubResource("Resource_embed"), SubResource("Resource_recall")])

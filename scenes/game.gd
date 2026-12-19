@@ -42,6 +42,8 @@ func _lock_controls() -> void:
 	player.set_process(false)
 	player.velocity = Vector2.ZERO
 	player.extra_velocity = Vector2.ZERO
+	player.impulse_velocity = Vector2.ZERO
+	player.cancel_active_utility()
 	player.is_just_pressed_fire = false
 	player.is_holding_down_fire = false
 	for weapon: WeaponBase in player.weapon_nodes:
@@ -106,6 +108,10 @@ func _clear_floor() -> void:
 	Main.signal_interaction_changed.emit(null)
 	for child: Node in enemy_layer.get_children():
 		child.queue_free()
+	var ground_layer: Node = world_root.get_node_or_null("GroundLayer")
+	if ground_layer != null:
+		for child: Node in ground_layer.get_children():
+			child.queue_free()
 	tile_layer.clear_floor()
 
 func _setup_rooms(floor_data: DungeonFloor) -> void:

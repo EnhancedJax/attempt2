@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bavqdcqgn6acs"
+path="res://.godot/imported/grappling_hook.aseprite-6ec5a38949ef004433b0008ebed223c0.res"
+
+[deps]
+
+source_file="res://weapons/utilities/grappling_hook/grappling_hook.aseprite"
+dest_files=["res://.godot/imported/grappling_hook.aseprite-6ec5a38949ef004433b0008ebed223c0.res"]
+
+[params]
+

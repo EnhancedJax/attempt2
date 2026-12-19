@@ -1,0 +1,65 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://weapons/utilities/grappling_hook/hook_projectile.gd" id="1_hook_script"]
+[ext_resource type="Texture2D" path="res://weapons/utilities/grappling_hook/chain.png" id="2_chain_tex"]
+[ext_resource type="Texture2D" path="res://weapons/utilities/grappling_hook/hook_head.png" id="3_hook_tex"]
+
+[sub_resource type="Gradient" id="Gradient_sparks"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 0.976471, 0.839216, 1, 1, 0.721569, 0.219608, 1, 1, 0.333333, 0.133333, 0)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_enemy"]
+radius = 6.0
+
+[node name="HookProjectile" type="Node2D" node_paths=PackedStringArray("chain_line", "hook_sprite", "latch_sparks", "wall_raycast", "enemy_shapecast")]
+z_index = 2
+script = ExtResource("1_hook_script")
+chain_line = NodePath("ChainLine")
+hook_sprite = NodePath("HookSprite")
+latch_sparks = NodePath("LatchSparks")
+wall_raycast = NodePath("WallRayCast")
+enemy_shapecast = NodePath("EnemyShapeCast")
+
+[node name="ChainLine" type="Line2D" parent="."]
+texture_filter = 1
+texture_repeat = 2
+width = 4.0
+texture = ExtResource("2_chain_tex")
+texture_mode = 1
+joint_mode = 2
+begin_cap_mode = 1
+end_cap_mode = 1
+
+[node name="HookSprite" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("3_hook_tex")
+
+[node name="LatchSparks" type="CPUParticles2D" parent="."]
+process_mode = 3
+emitting = false
+amount = 14
+lifetime = 0.28
+one_shot = true
+explosiveness = 0.92
+spread = 110.0
+gravity = Vector2(0, 60)
+initial_velocity_min = 65.0
+initial_velocity_max = 165.0
+damping_min = 120.0
+damping_max = 190.0
+scale_amount_min = 1.5
+scale_amount_max = 2.6
+color_ramp = SubResource("Gradient_sparks")
+
+[node name="WallRayCast" type="RayCast2D" parent="."]
+enabled = false
+target_position = Vector2(0, 0)
+collision_mask = 25
+hit_from_inside = true
+
+[node name="EnemyShapeCast" type="ShapeCast2D" parent="."]
+enabled = false
+shape = SubResource("CircleShape2D_enemy")
+target_position = Vector2(0, 0)
+max_results = 4
+collision_mask = 4

@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://weapons/utilities/grenade/scorch_decal.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://weapons/utilities/grenade/scorch.png" id="2_tex"]
+
+[node name="ScorchDecal" type="Sprite2D"]
+z_index = 0
+texture_filter = 1
+texture = ExtResource("2_tex")
+script = ExtResource("1_script")
+min_scale = 0.92
+max_scale = 1.16

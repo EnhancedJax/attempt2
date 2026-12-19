@@ -15,6 +15,8 @@
 [ext_resource type="AudioStream" uid="uid://cuon08t2obd6e" path="res://entities/player/death.wav" id="12_afbqv"]
 [ext_resource type="AudioStream" uid="uid://3terwnd083db" path="res://entities/player/shield_crack.wav" id="13_afbqv"]
 [ext_resource type="AudioStream" uid="uid://d02as1rutrvwn" path="res://entities/player/shield_recharge.wav" id="14_gx6sm"]
+[ext_resource type="Script" path="res://entities/player/states/grapple_slide.gd" id="15_grapple_slide"]
+[ext_resource type="PackedScene" path="res://weapons/utilities/aim_arrow.tscn" id="16_aim_arrow"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_7rklg"]
 resource_local_to_scene = true
@@ -804,6 +806,10 @@ player_hurtbox = NodePath("../../HurtboxComponent")
 curve = SubResource("Curve_bectd")
 slide_dust = NodePath("../../SlideDust")
 
+[node name="GrappleSlide" type="Node" parent="StateMachine" index="6" node_paths=PackedStringArray("slide_dust")]
+script = ExtResource("15_grapple_slide")
+slide_dust = NodePath("../../SlideDust")
+
 [node name="Label" type="Label" parent="." index="7"]
 visible = false
 z_index = 1000
@@ -942,6 +948,8 @@ scale_amount_min = 1.5
 scale_amount_max = 5.0
 scale_amount_curve = SubResource("Curve_slide_dust")
 color_ramp = SubResource("Gradient_slide_dust")
+
+[node name="UtilityAimArrow" parent="." index="18" instance=ExtResource("16_aim_arrow")]
 
 [connection signal="signal_player_death" from="." to="StateMachine" method="_on_player_signal_player_death"]
 [connection signal="animation_finished" from="AnimatedSprite2D" to="StateMachine/Death" method="_on_animated_sprite_2d_animation_finished"]

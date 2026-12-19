@@ -1,0 +1,34 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://weapons/utilities/trident/trident_sparks.gd" id="1_sparks"]
+
+[sub_resource type="Curve" id="Curve_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.75), -0.6, -0.6, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_aqua_gold"]
+offsets = PackedFloat32Array(0, 0.35, 0.75, 1)
+colors = PackedColorArray(0.95, 1, 1, 1, 0.38, 0.96, 0.98, 1, 0.96, 0.76, 0.24, 0.85, 0.12, 0.78, 0.84, 0)
+
+[node name="TridentSparks" type="CPUParticles2D"]
+process_mode = 3
+z_index = 6
+emitting = false
+amount = 18
+lifetime = 0.24
+one_shot = true
+explosiveness = 0.95
+randomness = 0.35
+direction = Vector2(1, 0)
+spread = 70.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 65.0
+initial_velocity_max = 165.0
+damping_min = 180.0
+damping_max = 260.0
+scale_amount_min = 1.5
+scale_amount_max = 3.2
+scale_amount_curve = SubResource("Curve_scale")
+color = Color(0.58, 0.98, 1, 1)
+color_ramp = SubResource("Gradient_aqua_gold")
+script = ExtResource("1_sparks")

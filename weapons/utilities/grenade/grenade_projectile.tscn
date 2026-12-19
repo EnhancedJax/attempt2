@@ -1,0 +1,53 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://weapons/utilities/grenade/grenade_projectile.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://weapons/utilities/grenade/grenade_vfx.tscn" id="2_vfx"]
+[ext_resource type="PackedScene" path="res://weapons/utilities/grenade/scorch_decal.tscn" id="3_scorch"]
+[ext_resource type="Texture2D" path="res://weapons/utilities/grenade/projectile.png" id="4_tex"]
+
+[sub_resource type="Gradient" id="Gradient_fuse"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.96, 0.72, 1, 1, 0.62, 0.14, 0.9, 0.9, 0.22, 0.04, 0)
+
+[node name="GrenadeProjectile" type="Node2D" node_paths=PackedStringArray("sprite_node", "visual_root", "shadow_node")]
+z_index = 5
+script = ExtResource("1_script")
+blast_radius = 80.0
+point_blank_radius = 16.0
+max_damage = 20
+min_damage = 10
+knockback_strength = 260.0
+camera_shake_strength = 14.0
+impact_frame_duration = 0.03
+vfx_scene = ExtResource("2_vfx")
+scorch_decal_scene = ExtResource("3_scorch")
+sprite_node = NodePath("VisualRoot/Sprite2D")
+visual_root = NodePath("VisualRoot")
+shadow_node = NodePath("Shadow")
+post_land_fuse = 0.14
+spin_speed = 13.0
+wall_collision_mask = 1
+
+[node name="Shadow" type="Polygon2D" parent="."]
+position = Vector2(0, 5)
+color = Color(0.04, 0.04, 0.06, 0.42)
+polygon = PackedVector2Array(-6, 0, -4.2, -2.5, 0, -3.2, 4.2, -2.5, 6, 0, 4.2, 2.5, 0, 3.2, -4.2, 2.5)
+
+[node name="VisualRoot" type="Node2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="VisualRoot"]
+texture_filter = 1
+texture = ExtResource("4_tex")
+
+[node name="FuseSparks" type="CPUParticles2D" parent="VisualRoot"]
+position = Vector2(-2, -6)
+amount = 10
+lifetime = 0.22
+randomness = 0.4
+spread = 180.0
+gravity = Vector2(0, 35)
+initial_velocity_min = 12.0
+initial_velocity_max = 32.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color_ramp = SubResource("Gradient_fuse")
