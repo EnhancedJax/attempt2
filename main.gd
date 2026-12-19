@@ -16,6 +16,7 @@ var player_room_at: RoomBase = null
 
 var coins = 0
 var IS_DEBUG_MODE : bool = false
+var _base_viewport_size: Vector2i = Vector2i.ZERO
 
 signal signal_player_equipped_weapon(node: Node2D)
 signal signal_player_landed_hit()
@@ -29,6 +30,15 @@ signal signal_r_hud()
 
 signal signal_reactive_setting_updated(setting: ggsSetting, value: Variant)
 signal signal_debug_mode_changed(value: bool)
+
+func _ready() -> void:
+	_base_viewport_size = Vector2i(
+		int(ProjectSettings.get_setting("display/window/size/viewport_width")),
+		int(ProjectSettings.get_setting("display/window/size/viewport_height"))
+	)
+	var root_window: Window = get_tree().root
+	root_window.size_changed.connect(_on_window_size_changed)
+	_on_window_size_changed()
 
 func _process(_delta: float) -> void:
 	_update_player_autoaim_target()
@@ -154,6 +164,17 @@ func spawn_node(node : Node, position_global : Vector2, layer: int = 0) -> void:
 	node.global_position = position_global
 	control.get_child(layer).add_child(node)
 # /* ------------ Internals ------------ */
+
+func _on_window_size_changed() -> void:
+	var root_window: Window = get_tree().root
+	var window_size: Vector2i = root_window.size
+	if window_size.x <= 0 or window_size.y <= 0:
+		return
+	var target_size: Vector2i = _base_viewport_size
+	if window_size.y > window_size.x:
+		target_size = Vector2i(_base_viewport_size.y, _base_viewport_size.x)
+	if root_window.content_scale_size != target_size:
+		root_window.content_scale_size = target_size
 
 func set_paused(paused: bool) -> void:
 	is_paused = paused
