@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Route" load_steps=10 format=3 uid="uid://byvls7iq82eh1"]
+[gd_resource type="Resource" script_class="Route" format=3 uid="uid://byvls7iq82eh1"]
 
 [ext_resource type="PackedScene" uid="uid://cxlq1tiessvhr" path="res://root.tscn" id="1_mf2e3"]
 [ext_resource type="Script" uid="uid://c7lkjuweiyatv" path="res://managers/router/route.gd" id="2_12rsh"]
@@ -20,7 +20,6 @@ script = ExtResource("2_12rsh")
 name = "pause"
 scene = ExtResource("6_h4imu")
 subroutes = Array[ExtResource("2_12rsh")]([ExtResource("4_umo54")])
-is_root = false
 metadata/_custom_type_script = "uid://c7lkjuweiyatv"
 
 [sub_resource type="Resource" id="Resource_xbiis"]

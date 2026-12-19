@@ -13,7 +13,7 @@ class_name HUD extends Control
 @export var boss_bar : Control
 @export var boss_bar_progress : TextureProgressBar
 @export var action_button : PanelContainer
-@export var aim_stick : VirtualJoystick
+@export var aim_stick : TouchJoystick
 @export var display_margin : MarginContainer
 @export var control_margin : MarginContainer
 @export var stick_size : Vector2

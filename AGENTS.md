@@ -1,6 +1,6 @@
 # General Code Style & Formatting
 
-- Use the latest syntax and features of GDScript 4.4 when generating code.
+- Use the latest syntax and features of GDScript 4.7 when generating code.
 - Use explicit type hints.
 - Use typed arrays (e.g. `Array[int]` instead of `Array`)
 - Never use `:=` to infer a type.

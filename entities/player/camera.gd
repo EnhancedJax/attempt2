@@ -11,7 +11,6 @@ var self_aim_setting : ggsSetting = preload("res://game_settings/self_aim.tres")
 var focusing_boss : BossBase = null
 var rng = RandomNumberGenerator.new()
 var shake_strength: float = 0.0
-var max_dist_from_player: Vector2 = get_viewport_rect().size / 2
 var current_enemy_offset := Vector2.ZERO
 var focus_timer: float = 0.0
 

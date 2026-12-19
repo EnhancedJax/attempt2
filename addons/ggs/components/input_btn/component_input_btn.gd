@@ -2,7 +2,7 @@
 @icon("res://addons/ggs/plugin/assets/input.svg")
 extends ggsComponent
 
-enum State {NORMAL, LISTENING}
+enum InputButtonState {NORMAL, LISTENING}
 enum AcceptedTypes {
 	KEYBOARD = 1 << 0,
 	MOUSE = 1 << 1,
@@ -29,7 +29,7 @@ var _accepted_types: int = 1
 @export var _glyph: ggsGlyphDB
 
 var _input_helper: ggsInputHelper = ggsInputHelper.new()
-var _state: State = State.NORMAL: set = _set_state
+var _state: InputButtonState = InputButtonState.NORMAL: set = _set_state
 var _new_event: InputEvent
 var _tween: Tween
 var _anim_frame: int: set = _set_anim_frame
@@ -59,7 +59,7 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _state != State.LISTENING:
+	if _state != InputButtonState.LISTENING:
 		return
 
 	if not _event_is_acceptable(event):
@@ -70,15 +70,15 @@ func _input(event: InputEvent) -> void:
 	_AcceptDelay.start()
 
 
-func _set_state(value: State) -> void:
+func _set_state(value: InputButtonState) -> void:
 	_state = value
 
 	match value:
-		State.NORMAL:
+		InputButtonState.NORMAL:
 			_Btn.set_pressed_no_signal(false)
 			_tween.kill()
 			_update_btn_display()
-		State.LISTENING:
+		InputButtonState.LISTENING:
 			_Btn.icon = null
 			_tween = create_tween()
 			_tween.bind_node(self)
@@ -192,16 +192,16 @@ func _update_btn_display() -> void:
 func _on_Btn_toggled(toggled_on: bool) -> void:
 	if toggled_on:
 		GGS.Audio.Interact.play()
-		_state = State.LISTENING
+		_state = InputButtonState.LISTENING
 		_ListenTime.start()
 
 
 func _on_ListenTime_timeout() -> void:
-	_state = State.NORMAL
+	_state = InputButtonState.NORMAL
 
 
 func _on_AcceptDelay_timeout() -> void:
-	_state = State.NORMAL
+	_state = InputButtonState.NORMAL
 
 	value = _input_helper.serialize_event(_new_event)
 	if apply_on_changed:

@@ -18,14 +18,10 @@ const vec2[8] DIRECTIONS = {
 float gtz(float input) { return max(0, sign(input)); }
 // returns 1 if input > 0, else 0
 
-float check(sampler2D tex, vec2 from, vec2 size) {
+void fragment() {
 	float result = 0.0;
 	for (int i = 0; i < 4 * type; i++) {
-		result += texture(tex, from + DIRECTIONS[i] * size * thickness).a;
+		result += texture(TEXTURE, UV + DIRECTIONS[i] * TEXTURE_PIXEL_SIZE * thickness).a;
 	}
-	return gtz(result);
-}
-
-void fragment() {
-	COLOR = mix(COLOR, clr, check(TEXTURE, UV, TEXTURE_PIXEL_SIZE) - gtz(COLOR.a));
+	COLOR = mix(COLOR, clr, gtz(result) - gtz(COLOR.a));
 }

@@ -36,8 +36,8 @@ var value_hint_string: String = ""
 @export_storage var read_only_properties: PackedStringArray
 
 
-func _get_property_list() -> Array:
-	var properties: Array
+func _get_property_list() -> Array[Dictionary]:
+	var properties: Array[Dictionary]
 	properties.append_array([
 		{
 			"name": "default",

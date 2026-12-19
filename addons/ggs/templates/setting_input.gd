@@ -21,7 +21,7 @@ func _init() -> void:
 		"value_hint", "value_hint_string"]
 
 
-func _get_property_list() -> Array:
+func _get_property_list() -> Array[Dictionary]:
 	return [
 		{
 			"name": "action",

@@ -23,7 +23,8 @@ var extra_velocity: Vector2 = Vector2.ZERO
 var is_dead : bool = false
 
 func _ready() -> void:
-	animatedSprite2D.play("default")
+	if animatedSprite2D.sprite_frames.has_animation(&"default"):
+		animatedSprite2D.play(&"default")
 	_health.connect("signal_health_deducted", _on_health_deducted)
 	_health.connect("signal_health_depleted", _on_health_depleted)
 	_hurtbox.connect("signal_hit", _on_hitbox_hit)
