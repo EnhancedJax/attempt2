@@ -10,6 +10,22 @@
         "GODOT_PATH": "/Applications/Godot.app/Contents/MacOS/Godot",
         "DEBUG": "true"
       }
+    },
+    "aseprite": {
+      "type": "stdio",
+      "command": "/opt/homebrew/bin/uv",
+      "args": [
+        "--directory",
+        "/Users/jax/Documents/Github/aseprite-mcp",
+        "run",
+        "--locked",
+        "--no-dev",
+        "-m",
+        "aseprite_mcp"
+      ],
+      "env": {
+        "ASEPRITE_PATH": "/System/Volumes/Data/Applications/Aseprite.app/Contents/MacOS/aseprite"
+      }
     }
   }
 }
