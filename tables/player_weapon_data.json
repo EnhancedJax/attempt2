@@ -28,5 +28,11 @@
 	"desc": "Generic submachine gun",
 	"rarity": 1.0,
 	"code_name": "smg"
+  },
+  "5": {
+	"name": "Burst Rifle",
+	"desc": "3-round burst tactical rifle",
+	"rarity": 1.0,
+	"code_name": "burst_rifle"
   }
 }

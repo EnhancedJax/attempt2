@@ -1,0 +1,301 @@
+[gd_scene load_steps=32 format=3]
+
+[ext_resource type="Script" path="res://weapons/ally/burst_rifle/burst_rifle.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://weapons/ally/burst_rifle/burst_rifle.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://weapons/ally/burst_rifle/burst_rifle_bullet.png" id="3_bullet"]
+[ext_resource type="Shader" uid="uid://ctc7jwnjkk8is" path="res://weapons/ally/color_hand.gdshader" id="4_shader"]
+[ext_resource type="PackedScene" uid="uid://da0l8m01w4qxl" path="res://components/bullets/bullet_spawner.tscn" id="5_spawner"]
+[ext_resource type="Script" uid="uid://b7r334bhuu4yk" path="res://addons/resonate/sound_manager/sound_bank.gd" id="6_soundbank"]
+[ext_resource type="Script" uid="uid://d3sjvr8ju7j8h" path="res://addons/resonate/sound_manager/sound_event_resource.gd" id="7_soundevent"]
+[ext_resource type="AudioStream" uid="uid://cdore2781hk8c" path="res://weapons/ally/rifle/shot.wav" id="8_shot"]
+[ext_resource type="AudioStream" uid="uid://bcg5bvbknuelv" path="res://weapons/ally/rifle/reload_1.wav" id="9_reload1"]
+[ext_resource type="AudioStream" uid="uid://do8xf6v2ow800" path="res://weapons/ally/rifle/reload_2.wav" id="10_reload2"]
+[ext_resource type="AudioStream" uid="uid://cewvokry67pih" path="res://weapons/ally/rifle/equip.wav" id="11_equip"]
+[ext_resource type="Script" uid="uid://dyy3wgjoku8xv" path="res://components/bullets/variants/projectile/projectile_props.gd" id="12_projprops"]
+[ext_resource type="PackedScene" uid="uid://difktybkx5rre" path="res://components/bullets/shared_hit_particles/basic_sprite.tscn" id="13_hitparticle"]
+[ext_resource type="Script" uid="uid://d1ylqbvjqhtj8" path="res://components/bullets/patterns/pattern_points.gd" id="14_pattern"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hand"]
+shader = ExtResource("4_shader")
+shader_parameter/og_color_1 = Color(0.675, 0, 0.776, 1)
+shader_parameter/hand_color_1 = Color(0.914, 0.678, 0.49, 1)
+shader_parameter/og_color_2 = Color(0.87, 0, 1, 1)
+shader_parameter/hand_color_2 = Color(0.73, 0.43, 0.34, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f0"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 40, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f1"]
+atlas = ExtResource("2_sheet")
+region = Rect2(40, 0, 40, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f2"]
+atlas = ExtResource("2_sheet")
+region = Rect2(80, 0, 40, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f3"]
+atlas = ExtResource("2_sheet")
+region = Rect2(120, 0, 40, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f4"]
+atlas = ExtResource("2_sheet")
+region = Rect2(160, 0, 40, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f5"]
+atlas = ExtResource("2_sheet")
+region = Rect2(200, 0, 40, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f6"]
+atlas = ExtResource("2_sheet")
+region = Rect2(240, 0, 40, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f7"]
+atlas = ExtResource("2_sheet")
+region = Rect2(280, 0, 40, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f8"]
+atlas = ExtResource("2_sheet")
+region = Rect2(320, 0, 40, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f9"]
+atlas = ExtResource("2_sheet")
+region = Rect2(360, 0, 40, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_burst"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f0")
+}],
+"loop": false,
+"name": &"idle",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f9")
+}],
+"loop": false,
+"name": &"reload",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f3")
+}],
+"loop": false,
+"name": &"shot",
+"speed": 22.0
+}]
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0.85, 0.85)]
+}
+
+[sub_resource type="Animation" id="Animation_equip"]
+resource_name = "equip"
+length = 0.12
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.12),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.619592, 0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.12),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0.75, 0.75), Vector2(0.85, 0.85)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_burst"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"equip": SubResource("Animation_equip")
+}
+
+[sub_resource type="Resource" id="Resource_sound_shot"]
+script = ExtResource("7_soundevent")
+name = "shot"
+bus = ""
+volume = -5.0
+pitch = 1.15
+streams = Array[AudioStream]([ExtResource("8_shot")])
+metadata/_custom_type_script = "uid://d3sjvr8ju7j8h"
+
+[sub_resource type="Resource" id="Resource_sound_reload1"]
+script = ExtResource("7_soundevent")
+name = "reload_1"
+bus = ""
+volume = -10.0
+pitch = 1.05
+streams = Array[AudioStream]([ExtResource("9_reload1")])
+metadata/_custom_type_script = "uid://d3sjvr8ju7j8h"
+
+[sub_resource type="Resource" id="Resource_sound_reload2"]
+script = ExtResource("7_soundevent")
+name = "reload_2"
+bus = ""
+volume = -10.0
+pitch = 1.05
+streams = Array[AudioStream]([ExtResource("10_reload2")])
+metadata/_custom_type_script = "uid://d3sjvr8ju7j8h"
+
+[sub_resource type="Resource" id="Resource_sound_equip"]
+script = ExtResource("7_soundevent")
+name = "equip"
+bus = ""
+volume = -15.0
+pitch = 1.1
+streams = Array[AudioStream]([ExtResource("11_equip")])
+metadata/_custom_type_script = "uid://d3sjvr8ju7j8h"
+
+[sub_resource type="Resource" id="Resource_bullet_props"]
+script = ExtResource("12_projprops")
+sprite_texture = ExtResource("3_bullet")
+should_rotate = true
+has_shadow = true
+life_time = 30
+bullet_pierce_count = 0
+bullet_bounce_count = 0
+damage = 3.0
+knockback_magnitude = 160.0
+is_player_bullet = true
+bullet_modulate = Color(1.5, 1.5, 1.5, 1)
+hit_particle = ExtResource("13_hitparticle")
+metadata/_custom_type_script = "uid://dyy3wgjoku8xv"
+
+[sub_resource type="Resource" id="Resource_bullet_pattern"]
+script = ExtResource("14_pattern")
+points = Array[Vector2]([Vector2(0, 0)])
+randomized_angle_spread = 3.0
+speed = 850.0
+amount_of_bullets = 1
+time_between_bullets = 0.0
+time_before_move = 0.0
+time_between_bullets_before_move = 0.0
+time_between_fire = 0.0
+continous_shoot_position = false
+metadata/_custom_type_script = "uid://d1ylqbvjqhtj8"
+
+[node name="BurstRifle" type="Node2D" node_paths=PackedStringArray("animated_sprite", "animation_player", "burst_shot_timer", "burst_cooldown_timer", "reload_sound_timer", "bullet_spawner")]
+y_sort_enabled = true
+script = ExtResource("1_script")
+animated_sprite = NodePath("AnimatedSprite2D")
+animation_player = NodePath("AnimatedSprite2D/AnimationPlayer")
+burst_shot_timer = NodePath("BurstShotTimer")
+burst_cooldown_timer = NodePath("BurstCooldownTimer")
+reload_sound_timer = NodePath("ReloadSound2Timer")
+kickback = 80.0
+bullet_spawner = NodePath("BulletSpawner")
+mag_size = 24
+reload_time = 1.4
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+y_sort_enabled = true
+texture_filter = 1
+material = SubResource("ShaderMaterial_hand")
+position = Vector2(12, 6)
+scale = Vector2(0.85, 0.85)
+sprite_frames = SubResource("SpriteFrames_burst")
+animation = &"idle"
+offset = Vector2(5, -3)
+metadata/_aseprite_wizard_interface_config_ = {
+"layer_section": true,
+"pending_changes": {}
+}
+metadata/_aseprite_wizard_config_ = {
+"embed_tex": false,
+"layers": [],
+"o_ex_p": "",
+"o_folder": "",
+"o_name": "",
+"only_visible": false,
+"should_round_fps": true,
+"slice": "",
+"source": "res://weapons/ally/burst_rifle/burst_rifle.aseprite"
+}
+metadata/_aseprite_wizard_source_file_hash_ = "05b048bde29786ac648df7b77f2ddcf5"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="AnimatedSprite2D"]
+libraries = {
+&"": SubResource("AnimationLibrary_burst")
+}
+
+[node name="BurstShotTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="BurstCooldownTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="ReloadSound2Timer" type="Timer" parent="."]
+one_shot = true
+
+[node name="SoundBank" type="Node" parent="."]
+script = ExtResource("6_soundbank")
+label = "burst_rifle"
+events = Array[ExtResource("7_soundevent")]([SubResource("Resource_sound_shot"), SubResource("Resource_sound_reload1"), SubResource("Resource_sound_reload2"), SubResource("Resource_sound_equip")])
+metadata/_custom_type_script = "uid://b7r334bhuu4yk"
+
+[node name="BulletSpawner" parent="." instance=ExtResource("5_spawner")]
+position = Vector2(0, 2)
+target_position = Vector2(27, 0)
+bullet_props = SubResource("Resource_bullet_props")
+bullet_pattern = SubResource("Resource_bullet_pattern")
