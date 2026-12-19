@@ -2,6 +2,8 @@ extends Control
 
 @export_group("Dungeon")
 @export var hud: HUD
+@export var world_root: Node2D
+@export var game_viewport: SubViewport
 @export var tile_layer: DungeonManager
 @export var floors: Array[DungeonFloor]
 @export_group("Transition")
@@ -18,6 +20,7 @@ var is_transitioning: bool = false
 
 func _ready() -> void:
 	MusicManager.play("bgm", "bgm", 1.0, true)
+	Main.register_world_root(world_root)
 	Main.register_control(self)
 	Main.signal_teleport_requested.connect(_on_teleport_requested)
 	_lock_controls()

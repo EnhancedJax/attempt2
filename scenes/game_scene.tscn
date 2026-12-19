@@ -76,8 +76,7 @@ pitch = 1.0
 streams = Array[AudioStream]([ExtResource("14_mwyo0")])
 metadata/_custom_type_script = "uid://d3sjvr8ju7j8h"
 
-[node name="GameLevel" type="Control" node_paths=PackedStringArray("hud", "tile_layer", "transition", "enemy_layer", "crosshair_layer", "player_states")]
-y_sort_enabled = true
+[node name="GameLevel" type="Control" node_paths=PackedStringArray("hud", "world_root", "game_viewport", "tile_layer", "transition", "enemy_layer", "crosshair_layer", "player_states")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -86,28 +85,69 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_i7woi")
 hud = NodePath("Viewport/HUD")
-tile_layer = NodePath("TileLayer")
+world_root = NodePath("GameViewportContainer/GameViewport/World")
+game_viewport = NodePath("GameViewportContainer/GameViewport")
+tile_layer = NodePath("GameViewportContainer/GameViewport/World/TileLayer")
 floors = Array[ExtResource("floor")]([ExtResource("depths")])
 transition = NodePath("Transition/Blackout")
-enemy_layer = NodePath("EnemyLayer")
-crosshair_layer = NodePath("CrosshairLayer")
-player_states = NodePath("Player/StateMachine")
+enemy_layer = NodePath("GameViewportContainer/GameViewport/World/EnemyLayer")
+crosshair_layer = NodePath("GameViewportContainer/GameViewport/CrosshairLayer")
+player_states = NodePath("GameViewportContainer/GameViewport/World/Player/StateMachine")
 
-[node name="TileLayer" parent="." instance=ExtResource("2_7g524")]
+[node name="GameViewportContainer" type="SubViewportContainer" parent="."]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
 
-[node name="GroundLayer" type="Node2D" parent="."]
+[node name="GameViewport" type="SubViewport" parent="GameViewportContainer"]
+own_world_3d = true
+handle_input_locally = false
+snap_2d_transforms_to_pixel = true
+canvas_item_default_texture_filter = 0
+audio_listener_enable_2d = true
+use_hdr_2d = true
+size = Vector2i(448, 238)
+render_target_update_mode = 4
 
-[node name="Player" parent="." instance=ExtResource("2_n6q6o")]
-position = Vector2(-59, -34)
-
-[node name="EnemyLayer" type="Node2D" parent="."]
+[node name="World" type="Node2D" parent="GameViewportContainer/GameViewport"]
 y_sort_enabled = true
 
-[node name="CanvasModulate" type="CanvasModulate" parent="."]
+[node name="TileLayer" parent="GameViewportContainer/GameViewport/World" instance=ExtResource("2_7g524")]
+
+[node name="GroundLayer" type="Node2D" parent="GameViewportContainer/GameViewport/World"]
+
+[node name="Player" parent="GameViewportContainer/GameViewport/World" instance=ExtResource("2_n6q6o")]
+position = Vector2(-59, -34)
+
+[node name="EnemyLayer" type="Node2D" parent="GameViewportContainer/GameViewport/World"]
+y_sort_enabled = true
+
+[node name="CanvasModulate" type="CanvasModulate" parent="GameViewportContainer/GameViewport"]
 color = Color(0.550979, 0.521307, 0.660582, 1)
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="GameViewportContainer/GameViewport"]
 environment = SubResource("Environment_y3j0m")
+
+[node name="CrosshairLayer" type="CanvasLayer" parent="GameViewportContainer/GameViewport"]
+follow_viewport_enabled = true
+
+[node name="Crosshair" parent="GameViewportContainer/GameViewport/CrosshairLayer" instance=ExtResource("10_mw25s")]
+
+[node name="WorldOverlayLayer" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="InteractionLabel" parent="WorldOverlayLayer" instance=ExtResource("3_bfb72")]
+visible = false
+offset_left = -241.0
+offset_top = -136.0
+offset_right = -241.0
+offset_bottom = -136.0
 
 [node name="Viewport" type="CanvasLayer" parent="."]
 layer = 2
@@ -115,18 +155,6 @@ layer = 2
 [node name="HUD" parent="Viewport" instance=ExtResource("4_ujnmn")]
 process_mode = 3
 metadata/_edit_lock_ = true
-
-[node name="CrosshairLayer" type="CanvasLayer" parent="."]
-follow_viewport_enabled = true
-
-[node name="InteractionLabel" parent="CrosshairLayer" instance=ExtResource("3_bfb72")]
-visible = false
-offset_left = -241.0
-offset_top = -136.0
-offset_right = -241.0
-offset_bottom = -136.0
-
-[node name="Crosshair" parent="CrosshairLayer" instance=ExtResource("10_mw25s")]
 
 [node name="MusicBank" type="Node" parent="."]
 script = ExtResource("7_mw25s")

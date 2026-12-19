@@ -6,12 +6,19 @@ class_name InteractionLabel extends Control
 @export var price_group: Container
 @export var price_label : Label
 
+var _world_position: Vector2 = Vector2.ZERO
+
 func _ready() -> void:
 	Main.register_interaction_label(self)
 
+func _process(_delta: float) -> void:
+	if visible:
+		global_position = Main.world_to_ui_position(_world_position)
+
 func display(text: String, gp: Vector2, price: int = -1) -> void:
 	label.text = text
-	global_position = gp
+	_world_position = gp
+	global_position = Main.world_to_ui_position(_world_position)
 	visible = true
 	if price == -1:
 		price_group.visible = false

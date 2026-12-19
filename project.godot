@@ -50,7 +50,7 @@ window/size/viewport_width=448
 window/size/viewport_height=238
 window/size/window_width_override=2500
 window/size/window_height_override=1500
-window/stretch/mode="viewport"
+window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=6
 

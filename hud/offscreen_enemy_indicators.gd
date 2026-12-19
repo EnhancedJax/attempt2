@@ -37,9 +37,13 @@ func _process(_delta: float) -> void:
 
 	var viewport_rect: Rect2 = viewport.get_visible_rect()
 	var canvas_transform: Transform2D = viewport.get_canvas_transform()
-	var center: Vector2 = viewport_rect.get_center()
-	var half_w: float = maxf(1.0, viewport_rect.size.x * 0.5 - edge_margin)
-	var half_h: float = maxf(1.0, viewport_rect.size.y * 0.5 - edge_margin)
+	var ui_size: Vector2 = size
+	if ui_size.x <= 0.0 or ui_size.y <= 0.0 or viewport_rect.size.x <= 0.0 or viewport_rect.size.y <= 0.0:
+		return
+	var scale_to_ui: Vector2 = Vector2(ui_size.x / viewport_rect.size.x, ui_size.y / viewport_rect.size.y)
+	var center: Vector2 = ui_size * 0.5
+	var half_w: float = maxf(1.0, ui_size.x * 0.5 - edge_margin)
+	var half_h: float = maxf(1.0, ui_size.y * 0.5 - edge_margin)
 
 	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
 	for enemy: Node in enemies:
@@ -51,7 +55,8 @@ func _process(_delta: float) -> void:
 			if viewport_rect.has_point(screen_pos):
 				continue
 
-			var dir: Vector2 = screen_pos - center
+			var ui_pos: Vector2 = Vector2(screen_pos.x * scale_to_ui.x, screen_pos.y * scale_to_ui.y)
+			var dir: Vector2 = ui_pos - center
 			if dir.length_squared() < 0.0001:
 				continue
 

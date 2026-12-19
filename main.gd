@@ -5,6 +5,7 @@ var camera : PlayerCamera
 var hud : HUD
 var interaction_label : InteractionLabel
 var control : Control
+var world_root : Node2D = null
 
 var player_autoaim_target : Node2D = null
 var player_autoaim_previous_target : Node2D = null
@@ -75,6 +76,9 @@ func register_interaction_label(l : InteractionLabel) -> void:
 func register_control(c : Control) -> void:
 	control = c
 	signal_r_control.emit()
+
+func register_world_root(w : Node2D) -> void:
+	world_root = w
 
 func register_boss(boss: BossBase) -> void:
 	hud.register_boss(boss)
@@ -189,7 +193,22 @@ func impact_frame(duration: float):
 
 func spawn_node(node : Node, position_global : Vector2, layer: int = 0) -> void:
 	node.global_position = position_global
-	control.get_child(layer).add_child(node)
+	var parent_root: Node = world_root if is_instance_valid(world_root) else control
+	parent_root.get_child(layer).add_child(node)
+
+func world_to_ui_position(world_pos: Vector2) -> Vector2:
+	if not is_instance_valid(player):
+		return Vector2.ZERO
+	var game_vp: Viewport = player.get_viewport()
+	var root_vp: Viewport = get_viewport()
+	if game_vp == null or root_vp == null:
+		return Vector2.ZERO
+	var game_size: Vector2 = game_vp.get_visible_rect().size
+	if game_size.x <= 0.0 or game_size.y <= 0.0:
+		return Vector2.ZERO
+	var vp_pos: Vector2 = game_vp.get_canvas_transform() * world_pos
+	var ui_size: Vector2 = root_vp.get_visible_rect().size
+	return Vector2(vp_pos.x * (ui_size.x / game_size.x), vp_pos.y * (ui_size.y / game_size.y))
 # /* ------------ Internals ------------ */
 
 func _on_window_size_changed() -> void:
@@ -218,6 +237,7 @@ func reset_game_state() -> void:
 	hud = null
 	interaction_label = null
 	control = null
+	world_root = null
 	player_room_at = null
 	player_autoaim_target = null
 	player_autoaim_previous_target = null
@@ -251,7 +271,7 @@ func _update_player_autoaim_target() -> void:
 		var closest_los_distance: float = INF
 		var fallback_enemy: Node2D = null
 		var fallback_distance: float = INF
-		var space_state: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+		var space_state: PhysicsDirectSpaceState2D = player.get_world_2d().direct_space_state
 		var viewport: Viewport = player.get_viewport()
 		var viewport_rect: Rect2 = viewport.get_visible_rect()
 		var canvas_transform: Transform2D = viewport.get_canvas_transform()
