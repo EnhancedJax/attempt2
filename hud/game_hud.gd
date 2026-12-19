@@ -17,6 +17,8 @@ class_name HUD extends Control
 @export var display_margin : MarginContainer
 @export var control_margin : MarginContainer
 @export var stick_size : Vector2
+@export var full_map: FullMapOverlay
+@export var minimap_toggle_button: Button
 const heart_full_texture = preload('res://hud/heart_full_color.tres')
 const heart_half_texture = preload('res://hud/heart_half_color.tres')
 const heart_empty_texture = preload('res://hud/heart_empty_color.tres')
@@ -37,6 +39,7 @@ var _cache_player_max_health: int = 0
 var _cache_player_health: int = 0
 
 var _has_interactions : bool = false
+var _minimap_touch_index: int = -1
 
 func _ready() -> void:
 	Main.register_hud(self)
@@ -44,7 +47,25 @@ func _ready() -> void:
 	Main.signal_player_room_cleared.connect(_on_player_room_cleared)
 	Main.signal_player_room_changed.connect(_on_player_room_changed)
 	GGS.setting_applied.connect(_on_setting_updated)
+	if minimap_toggle_button != null:
+		minimap_toggle_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_update_initial_settings()
+
+func _input(event: InputEvent) -> void:
+	if minimap_toggle_button == null or full_map == null or full_map.is_open():
+		return
+	if event is InputEventScreenTouch:
+		var touch: InputEventScreenTouch = event as InputEventScreenTouch
+		var inside: bool = minimap_toggle_button.get_global_rect().has_point(touch.position)
+		if touch.pressed:
+			if inside and _minimap_touch_index == -1:
+				_minimap_touch_index = touch.index
+				get_viewport().set_input_as_handled()
+		elif touch.index == _minimap_touch_index:
+			_minimap_touch_index = -1
+			if inside:
+				_on_minimap_toggle_pressed()
+			get_viewport().set_input_as_handled()
 
 func _update_initial_settings():
 	_update_margins(display_margin, GGS.get_value_state(display_margin_setting))
@@ -185,9 +206,32 @@ func draw_minimap(n):
 
 func update_minimap(id):
 	minimap_generator.update_minimap(id)
+	if full_map != null:
+		full_map.on_room_entered(id)
+
+func setup_full_map(rooms: Array[Dungen.Room], room_scenes: Array[RoomBase], drawer: DungeonCorridorDrawer) -> void:
+	if full_map != null:
+		full_map.setup_floor(rooms, room_scenes, drawer)
+
+func clear_full_map() -> void:
+	if full_map != null:
+		full_map.clear_floor()
+
+func is_full_map_open() -> bool:
+	return full_map != null and full_map.is_open()
+
+func close_full_map() -> void:
+	if full_map != null:
+		full_map.close_map()
+
+func _on_minimap_toggle_pressed() -> void:
+	if full_map != null:
+		full_map.toggle_from_minimap()
 
 func _on_player_room_cleared():
 	$AnimationPlayer.play_backwards("room_enter")
+	if full_map != null:
+		full_map.on_room_cleared()
 
 func _on_player_room_changed(r: RoomBase):
 	if r.room_state != 2 and not r.is_peaceful_room:

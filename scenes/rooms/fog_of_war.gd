@@ -117,6 +117,13 @@ func set_debug_mode(is_debug: bool) -> void:
 func is_revealed() -> bool:
 	return _is_revealed
 
+func reveal_immediate() -> void:
+	if _reveal_tween != null and _reveal_tween.is_valid():
+		_reveal_tween.kill()
+	_is_revealed = true
+	visible = false
+	_restore_room_lights_immediate()
+
 # /* ------------ Internals ----------- */
 
 func _on_reveal_finished() -> void:

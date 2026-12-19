@@ -199,6 +199,62 @@ func disable() -> void:
 	if fog_of_war != null:
 		fog_of_war.set_active(false)
 
+func ensure_revealed_immediate() -> void:
+	if fog_of_war != null:
+		fog_of_war.reveal_immediate()
+
+func get_teleport_position() -> Vector2:
+	var used_floor: Array[Vector2i] = floor_tilemap.get_used_cells()
+	if used_floor.is_empty():
+		return _get_room_center()
+
+	var sum_tiles: Vector2 = Vector2.ZERO
+	for cell: Vector2i in used_floor:
+		sum_tiles += Vector2(cell) + Vector2(0.5, 0.5)
+	var target_tile: Vector2 = sum_tiles / float(used_floor.size())
+
+	if room_data != null and room_data.room_type == Dungen.RoomType.SHOP:
+		target_tile.y += 2.5
+
+	var space_state: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state if is_inside_tree() else null
+	var best_safe_cell: Vector2i = used_floor[0]
+	var best_safe_dist: float = INF
+	var has_safe_cell: bool = false
+
+	var best_fallback_cell: Vector2i = used_floor[0]
+	var best_fallback_dist: float = INF
+
+	for cell: Vector2i in used_floor:
+		if wall_tilemap.get_cell_source_id(cell) != -1:
+			continue
+		var cell_center_tile: Vector2 = Vector2(cell) + Vector2(0.5, 0.5)
+		var dist_sq: float = cell_center_tile.distance_squared_to(target_tile)
+		if dist_sq < best_fallback_dist:
+			best_fallback_dist = dist_sq
+			best_fallback_cell = cell
+
+		if _is_near_wall(cell):
+			continue
+
+		var candidate_world: Vector2 = to_global(cell_center_tile * float(tilemap_px))
+		if space_state != null:
+			var query: PhysicsPointQueryParameters2D = PhysicsPointQueryParameters2D.new()
+			query.position = candidate_world
+			query.collision_mask = 1 | 8
+			query.collide_with_bodies = true
+			query.collide_with_areas = false
+			var hits: Array[Dictionary] = space_state.intersect_point(query, 1)
+			if not hits.is_empty():
+				continue
+
+		if dist_sq < best_safe_dist:
+			best_safe_dist = dist_sq
+			best_safe_cell = cell
+			has_safe_cell = true
+
+	var chosen_cell: Vector2i = best_safe_cell if has_safe_cell else best_fallback_cell
+	return to_global((Vector2(chosen_cell) + Vector2(0.5, 0.5)) * float(tilemap_px))
+
 # /* ------------ Internals ----------- */
 
 func _pick_random_spawn_point() -> Vector2:

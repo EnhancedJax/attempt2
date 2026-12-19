@@ -35,6 +35,7 @@ func generate(floor_data: DungeonFloor) -> void:
 	room_scenes = await placer.place_rooms(rooms)
 	register_all_rooms()
 	Main.hud.draw_minimap(rooms)
+	Main.hud.setup_full_map(rooms, room_scenes, drawer)
 
 # Implement only showing neighbouring rooms
 func _on_player_room_changed(room_scene: RoomBase) -> void:

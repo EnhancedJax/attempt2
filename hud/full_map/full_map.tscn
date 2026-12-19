@@ -1,0 +1,101 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://hud/full_map/full_map.gd" id="1_full_map"]
+[ext_resource type="Script" uid="uid://cij3wb0xdpwi2" path="res://hud/minimap/icon_bank.gd" id="2_icon_bank"]
+[ext_resource type="Texture2D" uid="uid://ljujc21po7j3" path="res://hud/minimap/icons/icon_entrance.png" id="3_entrance"]
+[ext_resource type="Texture2D" uid="uid://c44yxw7nab5u8" path="res://hud/minimap/icons/icon_chest.png" id="4_loot"]
+[ext_resource type="Texture2D" uid="uid://d4jtc0wygmi7i" path="res://hud/minimap/icons/icon_smile.png" id="5_boss_prep"]
+[ext_resource type="Texture2D" uid="uid://ww43eqt8488a" path="res://hud/minimap/icons/icon_boss.png" id="6_boss"]
+[ext_resource type="Texture2D" uid="uid://cp3p5ema8lj4m" path="res://hud/minimap/icons/icon_finish.png" id="7_finish"]
+[ext_resource type="Texture2D" uid="uid://eh1xvqietn6u" path="res://hud/minimap/icons/Icon_52.png" id="8_shop"]
+
+[sub_resource type="Resource" id="Resource_icon_bank"]
+script = ExtResource("2_icon_bank")
+icon_beginning = ExtResource("3_entrance")
+icon_loot = ExtResource("4_loot")
+icon_boss_prep = ExtResource("5_boss_prep")
+icon_boss = ExtResource("6_boss")
+icon_finish = ExtResource("7_finish")
+icon_shop = ExtResource("8_shop")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_btn"]
+bg_color = Color(0.14, 0.15, 0.26, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.75, 0.75, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="FullMapOverlay" type="Control" node_paths=PackedStringArray("title_label", "status_label", "close_button")]
+visible = false
+z_index = 200
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_full_map")
+icon_bank = SubResource("Resource_icon_bank")
+title_label = NodePath("HeaderBar/TitleLabel")
+status_label = NodePath("FooterBar/StatusLabel")
+close_button = NodePath("HeaderBar/CloseButton")
+
+[node name="HeaderBar" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 6.0
+offset_right = -10.0
+offset_bottom = 22.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="HeaderBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+text = "DUNGEON MAP"
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="HeaderBar"]
+custom_minimum_size = Vector2(22, 18)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_close_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_close_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_close_btn")
+text = "X"
+
+[node name="FooterBar" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -18.0
+offset_right = -8.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="StatusLabel" type="Label" parent="FooterBar"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 6
+text = "CLICK A CLEARED ROOM TO TELEPORT"
+horizontal_alignment = 1
+vertical_alignment = 1

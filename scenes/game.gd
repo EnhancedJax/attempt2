@@ -10,16 +10,22 @@ extends Control
 @export var crosshair_layer: CanvasLayer
 @export var player_states: StateMachine
 
+const TELEPORT_BEAM_SCENE: PackedScene = preload("res://scenes/misc/teleport_beam.tscn")
+const TELEPORT_DIGITALIZE_SHADER: Shader = preload("res://entities/player/teleport_digitalize.gdshader")
+
 var floor_index: int = 0
 var is_transitioning: bool = false
 
 func _ready() -> void:
 	MusicManager.play("bgm", "bgm", 1.0, true)
 	Main.register_control(self)
+	Main.signal_teleport_requested.connect(_on_teleport_requested)
 	_lock_controls()
 	await _load_floor()
 
 func _exit_tree() -> void:
+	if Main.signal_teleport_requested.is_connected(_on_teleport_requested):
+		Main.signal_teleport_requested.disconnect(_on_teleport_requested)
 	if Main.control == self:
 		Main.reset_game_state()
 
@@ -90,6 +96,7 @@ func _load_floor() -> void:
 
 func _clear_floor() -> void:
 	hud.minimap_generator.clear_floor()
+	hud.clear_full_map()
 	Main.player_room_at = null
 	Main.interactions.clear()
 	Main.interaction_label.hide()
@@ -127,4 +134,84 @@ func _arrive(entrance: RoomBase, floor_name: String) -> void:
 	Main.show_title_ui(floor_name)
 	await _walk_to(entrance.elevator.cabin_center + Vector2.DOWN * 36, 0.48)
 	await entrance.elevator.close()
+	_restore_controls()
+
+func _on_teleport_requested(room_id: int) -> void:
+	if is_transitioning or Main.is_paused or Main.is_in_battle():
+		return
+	if not is_instance_valid(Main.player) or Main.player.is_dead:
+		return
+	if room_id < 0 or room_id >= tile_layer.room_scenes.size():
+		return
+	var target_room: RoomBase = tile_layer.room_scenes[room_id]
+	if not is_instance_valid(target_room) or target_room.room_state != 2 or target_room == Main.player_room_at:
+		return
+
+	hud.close_full_map()
+	_lock_controls()
+	Main.interactions.clear()
+	if is_instance_valid(Main.interaction_label):
+		Main.interaction_label.hide()
+	Main.signal_interaction_changed.emit(null)
+
+	var player: Player = Main.player
+	var sprite: AnimatedSprite2D = player.animatedSprite2D
+	var original_material: Material = sprite.material
+	var digi_material: ShaderMaterial = ShaderMaterial.new()
+	digi_material.shader = TELEPORT_DIGITALIZE_SHADER
+	digi_material.set_shader_parameter("progress", 0.0)
+	digi_material.set_shader_parameter("direction", 1.0)
+	sprite.material = digi_material
+	sprite.play("idle")
+
+	# Phase 1: Depart beam + digitalize dissolve
+	var depart_beam: TeleportBeam = TELEPORT_BEAM_SCENE.instantiate() as TeleportBeam
+	enemy_layer.add_child(depart_beam)
+	depart_beam.global_position = player.global_position
+	depart_beam.play_depart(0.28)
+	Main.camera.apply_shake(5.0)
+
+	var depart_tween: Tween = create_tween()
+	depart_tween.tween_property(digi_material, "shader_parameter/progress", 1.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	await depart_tween.finished
+
+	if not is_instance_valid(player) or not is_instance_valid(target_room):
+		return
+	sprite.visible = false
+	await get_tree().create_timer(0.10).timeout
+	if not is_instance_valid(player) or not is_instance_valid(target_room):
+		return
+
+	# Phase 2: Switch active room, place player on safe tile, snap camera
+	Main._on_player_room_entered(room_id, target_room)
+	target_room.ensure_revealed_immediate()
+	var dest_pos: Vector2 = target_room.get_teleport_position()
+	player.global_position = dest_pos
+	Main.camera.reset_smoothing()
+
+	# Phase 3: Arrive beam + rematerialize
+	var arrive_beam: TeleportBeam = TELEPORT_BEAM_SCENE.instantiate() as TeleportBeam
+	enemy_layer.add_child(arrive_beam)
+	arrive_beam.global_position = dest_pos
+	arrive_beam.play_arrive(0.28)
+
+	await get_tree().create_timer(0.06).timeout
+	if not is_instance_valid(player):
+		return
+	digi_material.set_shader_parameter("direction", -1.0)
+	digi_material.set_shader_parameter("progress", 1.0)
+	sprite.visible = true
+
+	var arrive_tween: Tween = create_tween()
+	arrive_tween.tween_property(digi_material, "shader_parameter/progress", 0.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	await arrive_tween.finished
+
+	if not is_instance_valid(player):
+		return
+	Main.camera.apply_shake(4.0)
+	await get_tree().create_timer(0.08).timeout
+	if not is_instance_valid(player):
+		return
+
+	sprite.material = original_material
 	_restore_controls()

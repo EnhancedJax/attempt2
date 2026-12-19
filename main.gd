@@ -31,6 +31,7 @@ signal signal_r_hud()
 
 signal signal_reactive_setting_updated(setting: ggsSetting, value: Variant)
 signal signal_debug_mode_changed(value: bool)
+signal signal_teleport_requested(room_id: int)
 
 func _ready() -> void:
 	_base_viewport_size = Vector2i(
@@ -44,7 +45,10 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	_update_player_autoaim_target()
 	if Input.is_action_just_pressed("menu"):
-		Router.navigate('pause')
+		if hud != null and hud.is_full_map_open():
+			hud.close_full_map()
+		else:
+			Router.navigate('pause')
 	if Input.is_action_just_pressed("dev") and is_instance_valid(player):
 		# PickupManager.spawn_weapon(player.global_position)
 		PickupManager.spawn_heart(player.global_position, true, true)
@@ -153,6 +157,28 @@ func _on_player_room_entered(id: int, room: RoomBase) -> void:
 
 func _on_player_room_cleared() -> void:
 	signal_player_room_cleared.emit()
+
+func is_in_battle() -> bool:
+	if player_room_at != null and player_room_at.room_state == 1:
+		return true
+	if not is_inside_tree():
+		return false
+	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
+	for enemy: Node in enemies:
+		if not is_instance_valid(enemy):
+			continue
+		if enemy is EntityBase and (enemy as EntityBase).is_dead:
+			continue
+		return true
+	return false
+
+func request_teleport_to_room(room_id: int) -> bool:
+	if is_paused or is_in_battle():
+		return false
+	if not is_instance_valid(player) or player.is_dead:
+		return false
+	signal_teleport_requested.emit(room_id)
+	return true
 
 # /* ------------- Helpers ------------ */
 
