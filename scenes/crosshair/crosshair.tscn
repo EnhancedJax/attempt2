@@ -49,7 +49,7 @@ tracks/0/keys = {
 
 [sub_resource type="Animation" id="Animation_58kx8"]
 resource_name = "exit"
-length = 0.2
+length = 0.25
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -57,8 +57,8 @@ tracks/0/path = NodePath("Sprite2D:scale")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.2),
-"transitions": PackedFloat32Array(1, 1),
+"times": PackedFloat32Array(0, 0.25),
+"transitions": PackedFloat32Array(0.5, 1),
 "update": 0,
 "values": [Vector2(1, 1), Vector2(4, 4)]
 }
@@ -69,10 +69,10 @@ tracks/1/path = NodePath("Sprite2D:self_modulate")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.2),
-"transitions": PackedFloat32Array(1, 1),
+"times": PackedFloat32Array(0, 0.04, 0.25),
+"transitions": PackedFloat32Array(1, 0.5, 1),
 "update": 0,
-"values": [Color(4, 4, 4, 1), Color(4, 4, 4, 0)]
+"values": [Color(4, 4, 4, 1), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0)]
 }
 
 [sub_resource type="Animation" id="Animation_kuaaa"]

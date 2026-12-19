@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3 uid="uid://vo0xrja3uy5k"]
+[gd_scene load_steps=25 format=3 uid="uid://vo0xrja3uy5k"]
 
 [ext_resource type="Script" uid="uid://c78ubkjtmx3ea" path="res://hud/game_hud.gd" id="1_msi3a"]
 [ext_resource type="Script" uid="uid://wm2ubopvbppu" path="res://hud/minimap.gd" id="2_5l0xr"]
@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://2lnk4j6um86f" path="res://hud/pause.png" id="11_yfofs"]
 [ext_resource type="Texture2D" uid="uid://cskfsdcto41rk" path="res://hud/boss_bar_empty.png" id="12_icrny"]
 [ext_resource type="Texture2D" uid="uid://bq6kabeupsp0r" path="res://hud/boss_bar_fill.png" id="13_d8j6h"]
+[ext_resource type="Script" path="res://hud/offscreen_enemy_indicators.gd" id="14_offscreen"]
 
 [sub_resource type="Gradient" id="Gradient_rfnla"]
 interpolation_mode = 2
@@ -171,6 +172,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = SubResource("GradientTexture2D_8ohwp")
+
+[node name="OffscreenEnemyIndicators" type="Control" parent="."]
+process_mode = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("14_offscreen")
 
 [node name="DisplayMargin" type="MarginContainer" parent="."]
 layout_mode = 1

@@ -79,9 +79,9 @@ func _process_focus_boss(delta: float) -> void:
 		offset = target_pos.lerp(current_enemy_offset, t)
 
 func _process_shift_enemy(delta: float) -> void:
-	var target_offset := Vector2.ZERO
-	if Main.player_autoaim_target:
-		var to_enemy = Main.player_autoaim_target.global_position - global_position
+	var target_offset: Vector2 = Vector2.ZERO
+	if Main.player_camera_enemy_target:
+		var to_enemy: Vector2 = Main.player_camera_enemy_target.global_position - global_position
 		target_offset = to_enemy * enemy_offset_factor
 	
 	current_enemy_offset = current_enemy_offset.lerp(target_offset, enemy_lerp_speed * delta)

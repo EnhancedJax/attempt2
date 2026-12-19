@@ -8,6 +8,7 @@ var control : Control
 
 var player_autoaim_target : Node2D = null
 var player_autoaim_previous_target : Node2D = null
+var player_camera_enemy_target : Node2D = null
 var interactions: Array[Interaction]
 var is_paused: bool = false
 const floor_item = preload("res://scenes/interactions/floor_item/floor_item.tscn")
@@ -44,7 +45,7 @@ func _process(_delta: float) -> void:
 	_update_player_autoaim_target()
 	if Input.is_action_just_pressed("menu"):
 		Router.navigate('pause')
-	if Input.is_action_just_pressed("dev"):
+	if Input.is_action_just_pressed("dev") and is_instance_valid(player):
 		# PickupManager.spawn_weapon(player.global_position)
 		PickupManager.spawn_heart(player.global_position, true, true)
 	if Input.is_action_just_pressed("dev_debug"):
@@ -181,67 +182,118 @@ func set_paused(paused: bool) -> void:
 	if is_inside_tree():
 		get_tree().paused = paused
 
+func reset_game_state() -> void:
+	set_paused(false)
+	Engine.time_scale = 1.0
+	coins = 0
+	interactions.clear()
+	player = null
+	camera = null
+	hud = null
+	interaction_label = null
+	control = null
+	player_room_at = null
+	player_autoaim_target = null
+	player_autoaim_previous_target = null
+	player_camera_enemy_target = null
+	set_process(true)
+
 func _toggle_pause() -> void:
 	set_paused(!is_paused)
 
+func is_position_on_screen(world_pos: Vector2) -> bool:
+	var viewport: Viewport = player.get_viewport() if player else get_viewport()
+	if viewport == null:
+		return false
+	var screen_pos: Vector2 = viewport.get_canvas_transform() * world_pos
+	return viewport.get_visible_rect().has_point(screen_pos)
+
+func _has_line_of_sight(space_state: PhysicsDirectSpaceState2D, from_pos: Vector2, enemy: Node2D) -> bool:
+	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(from_pos, enemy.global_position, 1)
+	if enemy is CollisionObject2D:
+		query.exclude = [(enemy as CollisionObject2D).get_rid()]
+	var result: Variant = space_state.intersect_ray(query)
+	return result.is_empty() or result.collider == enemy
+
 func _update_player_autoaim_target() -> void:
-	if player:
-		var pos = player.global_position
-		var enemies = get_tree().get_nodes_in_group("enemies")
-		var closest_enemy: Node2D = null
-		var closest_distance := INF
+	if is_instance_valid(player):
+		var pos: Vector2 = player.global_position
+		var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
+		var closest_autoaim_enemy: Node2D = null
+		var closest_autoaim_distance: float = INF
+		var closest_los_enemy: Node2D = null
+		var closest_los_distance: float = INF
 		var fallback_enemy: Node2D = null
-		var fallback_distance := INF
-		var space_state = get_world_2d().direct_space_state
+		var fallback_distance: float = INF
+		var space_state: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+		var viewport: Viewport = player.get_viewport()
+		var viewport_rect: Rect2 = viewport.get_visible_rect()
+		var canvas_transform: Transform2D = viewport.get_canvas_transform()
 
 		if enemies.size() == 0:
 			player_autoaim_previous_target = player_autoaim_target
 			player_autoaim_target = null
+			player_camera_enemy_target = null
 			return
-		
-		# Check if previous target is still valid
+
+		# Check if previous/current targets are still valid
 		if player_autoaim_previous_target and not enemies.has(player_autoaim_previous_target):
 			player_autoaim_previous_target = null
+		if player_autoaim_target and not enemies.has(player_autoaim_target):
 			player_autoaim_target = null
-		
-		for enemy in enemies:
+		if player_camera_enemy_target and not enemies.has(player_camera_enemy_target):
+			player_camera_enemy_target = null
+
+		for enemy: Node in enemies:
 			if enemy is CharacterBody2D:
-				var dist = pos.distance_squared_to(enemy.global_position)
-				# Store as fallback in case no enemies are visible
+				var enemy_node: Node2D = enemy as Node2D
+				var dist: float = pos.distance_squared_to(enemy_node.global_position)
+				# Store as fallback for camera in case no enemies are in line of sight
 				if dist < fallback_distance:
 					fallback_distance = dist
-					fallback_enemy = enemy
-				# Check line of sight
-				var query = PhysicsRayQueryParameters2D.create(pos, enemy.global_position, 1)
-				query.exclude = [enemy]
-				var result = space_state.intersect_ray(query)
-				# If no collision or collision is with the enemy, it's visible
-				if result.is_empty() or result.collider == enemy:
-					if dist < closest_distance:
-						closest_distance = dist
-						closest_enemy = enemy
-		
-		# Store previous target before updating current target
+					fallback_enemy = enemy_node
+				# Check direct line of sight
+				if _has_line_of_sight(space_state, pos, enemy_node):
+					if dist < closest_los_distance:
+						closest_los_distance = dist
+						closest_los_enemy = enemy_node
+					# Auto-aim also requires the enemy to be on screen
+					var screen_pos: Vector2 = canvas_transform * enemy_node.global_position
+					if viewport_rect.has_point(screen_pos):
+						if dist < closest_autoaim_distance:
+							closest_autoaim_distance = dist
+							closest_autoaim_enemy = enemy_node
+
+		# Store previous auto-aim target before updating current target
 		player_autoaim_previous_target = player_autoaim_target
-		
-		# Handle target switching logic
-		if closest_enemy:
-			if player_autoaim_target and player_autoaim_target != closest_enemy:
-				# Check if current target is still visible
-				var current_query = PhysicsRayQueryParameters2D.create(pos, player_autoaim_target.global_position, 1)
-				current_query.exclude = [player_autoaim_target]
-				var current_result = space_state.intersect_ray(current_query)
-				
-				if current_result.is_empty() or current_result.collider == player_autoaim_target:
-					# Current target still visible, check distance difference
-					var current_distance = pos.distance_squared_to(player_autoaim_target.global_position)
-					if closest_distance < current_distance - ENEMY_SWITCH_MINIMUM_DISTANCE * ENEMY_SWITCH_MINIMUM_DISTANCE:
-						player_autoaim_target = closest_enemy
+
+		# Handle auto-aim target switching logic (direct LOS and on screen only, no fallback)
+		if closest_autoaim_enemy:
+			if player_autoaim_target and player_autoaim_target != closest_autoaim_enemy:
+				var current_screen_pos: Vector2 = canvas_transform * player_autoaim_target.global_position
+				var is_current_valid: bool = viewport_rect.has_point(current_screen_pos) and _has_line_of_sight(space_state, pos, player_autoaim_target)
+				if is_current_valid:
+					var current_distance: float = pos.distance_squared_to(player_autoaim_target.global_position)
+					if closest_autoaim_distance < current_distance - ENEMY_SWITCH_MINIMUM_DISTANCE * ENEMY_SWITCH_MINIMUM_DISTANCE:
+						player_autoaim_target = closest_autoaim_enemy
 				else:
-					# Current target not visible, switch to new target
-					player_autoaim_target = closest_enemy
+					player_autoaim_target = closest_autoaim_enemy
 			else:
-				player_autoaim_target = closest_enemy
+				player_autoaim_target = closest_autoaim_enemy
 		else:
-			player_autoaim_target = fallback_enemy
+			player_autoaim_target = null
+
+		# Handle camera target switching logic (unchanged: pans towards out-of-LOS and off-screen enemies)
+		if closest_los_enemy:
+			if player_camera_enemy_target and player_camera_enemy_target != closest_los_enemy:
+				if _has_line_of_sight(space_state, pos, player_camera_enemy_target):
+					var current_cam_distance: float = pos.distance_squared_to(player_camera_enemy_target.global_position)
+					if closest_los_distance < current_cam_distance - ENEMY_SWITCH_MINIMUM_DISTANCE * ENEMY_SWITCH_MINIMUM_DISTANCE:
+						player_camera_enemy_target = closest_los_enemy
+				else:
+					player_camera_enemy_target = closest_los_enemy
+			else:
+				player_camera_enemy_target = closest_los_enemy
+		else:
+			player_camera_enemy_target = fallback_enemy
 		

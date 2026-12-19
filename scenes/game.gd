@@ -21,7 +21,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if Main.control == self:
-		Main.set_process(true)
+		Main.reset_game_state()
 
 func _lock_controls() -> void:
 	is_transitioning = true
@@ -47,6 +47,7 @@ func _lock_controls() -> void:
 	Main.camera.offset = Vector2.ZERO
 	Main.player_autoaim_target = null
 	Main.player_autoaim_previous_target = null
+	Main.player_camera_enemy_target = null
 
 func _restore_controls() -> void:
 	Main.player.weapon_node.show()

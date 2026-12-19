@@ -31,6 +31,8 @@ func _update_crosshair_mode(is_self_aim: bool) -> void:
 		sprite.texture = crosshair_texture
 
 func _process(delta: float) -> void:
+	if not is_instance_valid(Main.player):
+		return
 	if GGS.get_value_state(self_aim_setting):
 		global_position = Main.player.get_aim_position()
 	else:
@@ -38,6 +40,7 @@ func _process(delta: float) -> void:
 		var previous_target = Main.player_autoaim_previous_target
 
 		if target != null and previous_target != target:
+			animation_player2.play("RESET")
 			animation_player.play("active")
 
 		if target:
@@ -45,7 +48,8 @@ func _process(delta: float) -> void:
 			current_position = current_position.lerp(target.global_position, smoothing_speed * delta)
 			self.global_position = current_position
 		else:
-			animation_player2.play("exit")
+			if self.visible and animation_player2.current_animation != "exit":
+				animation_player2.play("exit")
 			current_position = Main.player.global_position
 		
 
