@@ -6,4 +6,5 @@ func enter():
 	sm.animatedSprite.play("death")
 
 func _on_animated_sprite_2d_animation_finished() -> void:
-	sm.player.process_mode = Node.PROCESS_MODE_DISABLED
+	if sm.current_state == self:
+		sm.player.process_mode = Node.PROCESS_MODE_DISABLED
