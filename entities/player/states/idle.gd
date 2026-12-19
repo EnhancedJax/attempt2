@@ -21,7 +21,7 @@ func physics_update(delta : float):
 	if Input.is_action_just_pressed("roll") and sm.can_roll:
 		sm.can_roll = false
 		sm.roll_cooldown.start()
-		sm.on_child_transition(self, "roll")
+		sm.on_child_transition(self, "Slide")
 
 
 func _on_walk_signal_transitioned() -> void:

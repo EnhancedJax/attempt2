@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://bwsl4umdq08xt" path="res://hud/shoot.png" id="8_yfofs"]
 [ext_resource type="PackedScene" uid="uid://ky07sq1b0bh3" path="res://hud/button.tscn" id="9_iqufn"]
 [ext_resource type="Texture2D" uid="uid://b77fc7bqurv13" path="res://hud/reload.png" id="10_2s5eb"]
-[ext_resource type="Texture2D" uid="uid://dcvqh13fcjlgf" path="res://hud/roll.png" id="11_icrny"]
+[ext_resource type="Texture2D" uid="uid://dfc1wxjf411uv" path="res://hud/slide.png" id="11_icrny"]
 [ext_resource type="Texture2D" uid="uid://2lnk4j6um86f" path="res://hud/pause.png" id="11_yfofs"]
 [ext_resource type="Texture2D" uid="uid://cskfsdcto41rk" path="res://hud/boss_bar_empty.png" id="12_icrny"]
 [ext_resource type="Texture2D" uid="uid://bq6kabeupsp0r" path="res://hud/boss_bar_fill.png" id="13_d8j6h"]
