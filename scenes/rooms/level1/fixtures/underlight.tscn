@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://dqbsmp7qorewo"]
+
+[ext_resource type="Texture2D" uid="uid://ciw2ksv3bknlw" path="res://scenes/rooms/level1/fixtures/wash.png" id="light"]
+
+[node name="Underlight" type="Node2D"]
+
+[node name="Light" type="PointLight2D" parent="."]
+position = Vector2(0, 0)
+color = Color(0.27451, 0.43137, 0.47843, 1)
+energy = 1.15
+texture_scale = 1.25
+texture = ExtResource("light")

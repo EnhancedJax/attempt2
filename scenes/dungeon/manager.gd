@@ -1,6 +1,7 @@
 class_name DungeonManager extends Node2D
 
 @export var floor_layer: TileMapLayer
+@export var decal_layer: TileMapLayer
 @export var wall_layer: TileMapLayer
 
 var rooms : Array[Dungen.Room] = []
@@ -17,6 +18,7 @@ func clear_floor() -> void:
 	room_scenes.clear()
 	rooms.clear()
 	floor_layer.clear()
+	decal_layer.clear()
 	wall_layer.clear()
 	# Main.spawn_node also parents projectiles directly to this layer.
 	for child: Node in get_children():
@@ -28,7 +30,8 @@ func clear_floor() -> void:
 func generate(floor_data: DungeonFloor) -> void:
 	floor_layer.tile_set = floor_data.tile_set
 	wall_layer.tile_set = floor_data.tile_set
-	drawer = DungeonCorridorDrawer.new(floor_layer, wall_layer)
+	decal_layer.tile_set = floor_data.tile_set
+	drawer = DungeonCorridorDrawer.new(floor_layer, wall_layer, decal_layer)
 	rooms = DungeonGraphBuilder.new().generate()
 	await get_tree().process_frame
 	var placer: DungeonRoomPlacer = DungeonRoomPlacer.new(self, floor_data, 20)

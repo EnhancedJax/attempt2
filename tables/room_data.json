@@ -8,8 +8,12 @@
       { "id": "enemy1", "tlbr": "1111" },
       { "id": "enemy2", "tlbr": "1111" },
       { "id": "enemy3", "tlbr": "1111" },
-      { "id": "long", "tlbr": "0101" },
+      { "id": "freight_apron", "tlbr": "1111" },
+      { "id": "telemetry", "tlbr": "1111" },
       { "id": "storage", "tlbr": "1111" },
+      { "id": "bullpen", "tlbr": "1111" },
+      { "id": "diagnostics", "tlbr": "1111" },
+      { "id": "long", "tlbr": "1111" },
       { "id": "walls", "tlbr": "1111" }
     ],
     "loot": ["loot"],

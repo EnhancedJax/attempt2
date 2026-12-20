@@ -71,7 +71,6 @@ func _ready() -> void:
 	if not door_config:
 		door_config = [true, true, true, true]
 	_shuffled_used_cells = floor_tilemap.get_used_cells()
-	_shuffled_used_cells.shuffle()
 	if elevator:
 		elevator.fit_to_wall(wall_tilemap)
 	_cached_wall_cells = wall_tilemap.get_used_cells()
@@ -136,7 +135,7 @@ func handle_clear_room_rewards():
 			drop_chance = 0.45
 		if randf() < drop_chance:
 			var is_full_box: bool = randf() < 0.28
-			PickupManager.spawn_ammo(_get_room_center(), is_full_box, false)
+			PickupManager.spawn_ammo(get_teleport_position(), is_full_box, false)
 
 func start_wave() -> void:
 	if not waves_data or waves_data.waves.is_empty() or Main.IS_DEBUG_MODE:
@@ -234,7 +233,6 @@ func get_teleport_position() -> Vector2:
 	if room_data != null and room_data.room_type == Dungen.RoomType.SHOP:
 		target_tile.y += 2.5
 
-	var space_state: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state if is_inside_tree() else null
 	var best_safe_cell: Vector2i = used_floor[0]
 	var best_safe_dist: float = INF
 	var has_safe_cell: bool = false
@@ -255,20 +253,14 @@ func get_teleport_position() -> Vector2:
 			continue
 
 		var candidate_world: Vector2 = to_global(cell_center_tile * float(tilemap_px))
-		if space_state != null:
-			var query: PhysicsPointQueryParameters2D = PhysicsPointQueryParameters2D.new()
-			query.position = candidate_world
-			query.collision_mask = 1 | 8
-			query.collide_with_bodies = true
-			query.collide_with_areas = false
-			var hits: Array[Dictionary] = space_state.intersect_point(query, 1)
-			if not hits.is_empty():
-				continue
+		if dist_sq >= best_safe_dist:
+			continue
+		if is_inside_tree() and not _is_clear_of_cover(candidate_world):
+			continue
 
-		if dist_sq < best_safe_dist:
-			best_safe_dist = dist_sq
-			best_safe_cell = cell
-			has_safe_cell = true
+		best_safe_dist = dist_sq
+		best_safe_cell = cell
+		has_safe_cell = true
 
 	var chosen_cell: Vector2i = best_safe_cell if has_safe_cell else best_fallback_cell
 	return to_global((Vector2(chosen_cell) + Vector2(0.5, 0.5)) * float(tilemap_px))
@@ -357,31 +349,23 @@ func _build_outer_boundary_body() -> void:
 # /* ------------ Internals ----------- */
 
 func _pick_random_spawn_point() -> Vector2:
-	var valid_position_found := false
-	var local := Vector2.ZERO
-	var attempts := 0
-	const MAX_ATTEMPTS := 100
-	
-	while not valid_position_found and attempts < MAX_ATTEMPTS:
-		var random_index := randi() % _shuffled_used_cells.size()
-		local = _shuffled_used_cells[random_index] * tilemap_px
-		var global_pos := local * global_scale + global_position
-		
-		# Check distance from player
-		var player_distance := (global_pos - Main.player.global_position).length() / tilemap_px
-		if player_distance < spawn_player_margin:
-			attempts += 1
+	_shuffled_used_cells.shuffle()
+	for cell: Vector2i in _shuffled_used_cells:
+		var candidate: Vector2 = floor_tilemap.to_global(floor_tilemap.map_to_local(cell))
+		if candidate.distance_to(Main.player.global_position) < spawn_player_margin * tilemap_px:
 			continue
-			
-		# Check distance from walls
-		if _is_near_wall(_shuffled_used_cells[random_index]):
-			attempts += 1
-			continue
-			
-		valid_position_found = true
-	
-	# If no valid position found after max attempts, use the last tried position
-	return local * global_scale + global_position
+		if not _is_near_wall(cell) and _is_clear_of_cover(candidate):
+			return candidate
+	return get_teleport_position()
+
+func _is_clear_of_cover(candidate: Vector2) -> bool:
+	var shape: RectangleShape2D = RectangleShape2D.new()
+	shape.size = Vector2(14, 14)
+	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, candidate)
+	query.collision_mask = 1 | 8
+	return get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 func _is_near_wall(cell_pos: Vector2i) -> bool:
 	# Check surrounding cells in a square pattern
@@ -409,8 +393,8 @@ func _setup_doors_and_entrances() -> void:
 					entrance.x + (i if dir in [0, 2] else 0),
 					entrance.y + (i if dir in [1, 3] else 0)
 				)
-				floor_tilemap.set_cell(pos, 0, Vector2i(0,0))
-				wall_tilemap.set_cell(pos, 0, Vector2i(-1,-1))
+				floor_tilemap.set_cell(pos, 0, Vector2i(3, 1))
+				wall_tilemap.erase_cell(pos)
 			
 			# spawn doors if not peaceful
 			if is_peaceful_room:

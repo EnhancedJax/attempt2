@@ -118,6 +118,9 @@ func _physics_process(delta: float) -> void:
 	shadow_sprite_2d.global_rotation = self.global_rotation
 	var collision : KinematicCollision2D = move_and_collide(self.velocity * delta)
 	if collision:
+		var collider: Object = collision.get_collider()
+		if collider != null and collider.has_method("hit_solid_cover"):
+			collider.hit_solid_cover(ATTACK, collision.get_position(), collision.get_normal())
 		signal_bullet_collision.emit()
 		
 		 # Only handle wall bouncing here (walls are on layer 1)

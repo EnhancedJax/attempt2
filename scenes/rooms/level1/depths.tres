@@ -5,6 +5,6 @@
 
 [resource]
 script = ExtResource("1_floor")
-floor_name = "The Depths"
+floor_name = "Inference Datacenter"
 room_pool = "1"
 tile_set = ExtResource("2_tiles")

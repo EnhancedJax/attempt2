@@ -130,7 +130,7 @@ position = Vector2(-59, -34)
 y_sort_enabled = true
 
 [node name="CanvasModulate" type="CanvasModulate" parent="GameViewportContainer/GameViewport"]
-color = Color(0.550979, 0.521307, 0.660582, 1)
+color = Color(0.564706, 0.588235, 0.631373, 1)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="GameViewportContainer/GameViewport"]
 environment = SubResource("Environment_y3j0m")

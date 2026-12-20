@@ -206,7 +206,7 @@ func _build_layout() -> void:
 	_connect_rooms(hub, hub2)
 	_connect_rooms(hub2, shop)
 	
-	var num_additional := _rng.randi_range(2, 3)
+	var num_additional: int = _rng.randi_range(1, 2)
 	var last_additional := hub2
 	for i in num_additional:
 		var enemy := _add_room(Dungen.RoomType.ENEMY)

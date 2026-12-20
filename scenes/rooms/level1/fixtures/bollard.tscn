@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://t3oouv02g0y1"]
+
+[ext_resource type="Texture2D" uid="uid://bg5yyidy33kt6" path="res://scenes/rooms/level1/fixtures/fixtures.png" id="art"]
+[ext_resource type="Texture2D" uid="uid://cf7oxpok33x0o" path="res://scenes/rooms/level1/fixtures/pool.png" id="light"]
+
+[node name="Bollard" type="Node2D"]
+
+[node name="Housing" type="Sprite2D" parent="."]
+position = Vector2(0, -12)
+texture = ExtResource("art")
+hframes = 10
+frame = 2
+
+[node name="Light" type="PointLight2D" parent="."]
+position = Vector2(0, -8)
+color = Color(0.72157, 0.52549, 0.25882, 1)
+energy = 0.6
+texture = ExtResource("light")

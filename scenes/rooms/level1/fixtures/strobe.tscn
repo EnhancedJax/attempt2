@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://dsj1roajx2kfv"]
+
+[ext_resource type="Texture2D" uid="uid://bg5yyidy33kt6" path="res://scenes/rooms/level1/fixtures/fixtures.png" id="art"]
+[ext_resource type="Texture2D" uid="uid://ciw2ksv3bknlw" path="res://scenes/rooms/level1/fixtures/wash.png" id="light"]
+[ext_resource type="Script" uid="uid://mr3beru78y3d" path="res://scenes/rooms/level1/fixtures/strobe.gd" id="pulse"]
+
+[node name="Strobe" type="Node2D"]
+
+[node name="Housing" type="Sprite2D" parent="."]
+position = Vector2(0, -8)
+texture = ExtResource("art")
+hframes = 10
+frame = 4
+
+[node name="Light" type="PointLight2D" parent="."]
+position = Vector2(0, 8)
+color = Color(0.6902, 0.41569, 0.21961, 1)
+energy = 1.05
+texture_scale = 1.15
+texture = ExtResource("light")
+script = ExtResource("pulse")

@@ -56,39 +56,41 @@ func _pick_room_scenes() -> void:
 		room_scenes.append(picked_scene.instantiate())
 
 func _calculate_positions() -> void:
-	# Create a dictionary to map room id -> computed world position (as Vector2).
-	# In these positions, the room scene’s top-left corner is considered the origin.
-	# Place the beginning room (room id 0) arbitrarily at (0,0).
-	_room_positions[0] = Vector2(0, 0)
-	
-	# Use a queue to propagate positions from room to room based on the door constraints.
-	var queue = [0]
-	while queue.size() > 0:
-		var current_idx = queue.pop_front()
-		var current_scene = room_scenes[current_idx]
-		var current_pos = _room_positions[current_idx]
-		var neighbours = _rooms[current_idx].neighbours
+	# Shared row and column centers keep the two paths around the loop
+	# aligned even when a small airlock and a wide boss room share a row.
+	var origin: Vector2i = _rooms[0].grid_position
+	var limit: Vector2i = origin
+	for room: Dungen.Room in _rooms:
+		origin = origin.min(room.grid_position)
+		limit = limit.max(room.grid_position)
+	var widths: Array[int] = []
+	var heights: Array[int] = []
+	widths.resize(limit.x - origin.x + 1)
+	heights.resize(limit.y - origin.y + 1)
+	for room: Dungen.Room in _rooms:
+		var slot: Vector2i = room.grid_position - origin
+		var size: Vector2i = room_scenes[room.id].dimension
+		widths[slot.x] = maxi(widths[slot.x], size.x)
+		heights[slot.y] = maxi(heights[slot.y], size.y)
+	var columns: Array[int] = _axis_centers(widths)
+	var rows: Array[int] = _axis_centers(heights)
+	var start: Vector2i = Vector2i.ZERO
+	for room: Dungen.Room in _rooms:
+		var slot: Vector2i = room.grid_position - origin
+		var center: Vector2i = Vector2i(columns[slot.x], rows[slot.y])
+		var corner: Vector2i = center - room_scenes[room.id].dimension / 2
+		if room.id == 0:
+			start = corner
+		_room_positions[room.id] = Vector2((corner - start) * tile_size)
 
-		if neighbours.left != -1 and not _room_positions.has(neighbours.left):
-			var left_scene = room_scenes[neighbours.left]
-			var left_pos = _compute_neighbor_position(current_pos, current_scene, left_scene, Dungen.Direction.LEFT)
-			_room_positions[neighbours.left] = left_pos
-			queue.append(neighbours.left)
-		if neighbours.right != -1 and not _room_positions.has(neighbours.right):
-			var right_scene = room_scenes[neighbours.right]
-			var right_pos = _compute_neighbor_position(current_pos, current_scene, right_scene, Dungen.Direction.RIGHT)
-			_room_positions[neighbours.right] = right_pos
-			queue.append(neighbours.right)
-		if neighbours.top != -1 and not _room_positions.has(neighbours.top):
-			var top_scene = room_scenes[neighbours.top]
-			var top_pos = _compute_neighbor_position(current_pos, current_scene, top_scene, Dungen.Direction.TOP)
-			_room_positions[neighbours.top] = top_pos
-			queue.append(neighbours.top)
-		if neighbours.bottom != -1 and not _room_positions.has(neighbours.bottom):
-			var bottom_scene = room_scenes[neighbours.bottom]
-			var bottom_pos = _compute_neighbor_position(current_pos, current_scene, bottom_scene, Dungen.Direction.BOTTOM)
-			_room_positions[neighbours.bottom] = bottom_pos
-			queue.append(neighbours.bottom)
+func _axis_centers(sizes: Array[int]) -> Array[int]:
+	var centers: Array[int] = []
+	var edge: int = 0
+	for size: int in sizes:
+		centers.append(edge + size / 2)
+		# Gap measures door to door, including one of the wall cells.
+		edge += size - 1 + gap_size / tile_size
+	return centers
 
 func _spawn_rooms() -> void:
 	# Now that all room positions are computed, place the instanced room scenes.
@@ -124,14 +126,6 @@ func _spawn_rooms() -> void:
 		room_parent.add_child(scene_instance)
 		await room_parent.get_tree().process_frame
 	
-# Calculate room origin position for neighbor junction.
-# current_pos: current room's world origin (top-left corner) as Vector2.
-# current_scene: current room's chosen scene (with door properties)
-# neighbor_scene: neighbor room's chosen scene.
-# dir_code: the door direction used on current room.
-# 
-# This function computes the neighbor room’s position so that the two rooms’ doors are aligned,
-# and then adds a GAP (in the connection direction) so that the rooms are spaced apart.
 func _get_tlbr_string(room: Dungen.Room) -> String:
 	# Convert the room's neighbor connections to a TLBR string (1 for connection, 0 for no connection)
 	var tlbr = ""
@@ -159,29 +153,3 @@ func _try_get_special_room(tlbr_string: String) -> PackedScene:
 		return selected_room.scene
 	
 	return null
-
-func _compute_neighbor_position(current_pos: Vector2, current_scene: Node, neighbor_scene: Node, dir_code: int) -> Vector2:
-	# Obtain the door positions (in tile coordinates) for current room and the neighbor.
-	var door_current: Vector2 = Dungen.get_door_value(current_scene, dir_code)
-	var door_neighbor: Vector2 = Dungen.get_door_value(neighbor_scene, Dungen.opposite_direction[dir_code])
-	
-	# Compute the direction vector associated with the door connection.
-	# Even though our get_door_value returns positions in tile units, we use the direction
-	# from the passed code to add a GAP in the proper direction (normalized).
-	var vec: Vector2
-	match dir_code:
-		Dungen.Direction.TOP:
-			vec = Vector2(0, -1)
-		Dungen.Direction.LEFT:
-			vec = Vector2(-1, 0)
-		Dungen.Direction.BOTTOM:
-			vec = Vector2(0, 1)
-		Dungen.Direction.RIGHT:
-			vec = Vector2(1, 0)
-		_:
-			vec = Vector2.ZERO
-	
-	# The basic alignment (without gap) is computed as:
-	# neighbor_pos = current_pos + (door_current - door_neighbor)*TILE_SIZE
-	# Now we add GAP displacement in the connection direction.
-	return current_pos + (door_current - door_neighbor) * tile_size + gap_size * vec

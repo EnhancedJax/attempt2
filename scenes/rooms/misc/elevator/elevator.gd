@@ -7,12 +7,12 @@ signal signal_boarded(lift: Elevator)
 @export var sensor: Area2D
 
 const PASSENGER_COVER_Z: int = 5
-const INK: Color = Color("100f20")
-const DARK: Color = Color("29263d")
-const STEEL: Color = Color("544e68")
-const EDGE: Color = Color("92899b")
-const GOLD: Color = Color("ef9744")
-const LIGHT: Color = Color("ffe695")
+const INK: Color = Color("16191e")
+const DARK: Color = Color("2f3339")
+const STEEL: Color = Color("404650")
+const EDGE: Color = Color("69737d")
+const GOLD: Color = Color("b88642")
+const LIGHT: Color = Color("bac8ce")
 
 var animation: StringName = &"idle_closed"
 var cabin_center: Vector2:

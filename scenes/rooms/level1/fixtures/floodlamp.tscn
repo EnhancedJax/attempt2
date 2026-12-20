@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://c733yp5q53cxe"]
+
+[ext_resource type="Texture2D" uid="uid://bg5yyidy33kt6" path="res://scenes/rooms/level1/fixtures/fixtures.png" id="art"]
+[ext_resource type="Texture2D" uid="uid://tyctki57eges" path="res://scenes/rooms/level1/fixtures/beam.png" id="light"]
+
+[sub_resource type="RectangleShape2D" id="base"]
+size = Vector2(10, 10)
+
+[node name="Floodlamp" type="StaticBody2D"]
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+shape = SubResource("base")
+
+[node name="Housing" type="Sprite2D" parent="."]
+position = Vector2(0, -12)
+texture = ExtResource("art")
+hframes = 10
+frame = 1
+
+[node name="Light" type="PointLight2D" parent="."]
+position = Vector2(145, 0)
+color = Color(0.78824, 0.69804, 0.5451, 1)
+energy = 1.15
+texture_scale = 1.0
+texture = ExtResource("light")

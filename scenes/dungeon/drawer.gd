@@ -4,11 +4,17 @@ class CorridorCells extends RefCounted:
 	var floor_cells: Array[Vector2i] = []
 	var wall_cells: Array[Vector2i] = []
 
+const CORNERS: Array[Vector2i] = [
+	Vector2i(-1, -1), Vector2i(1, -1), Vector2i(1, 1), Vector2i(-1, 1)
+]
+
 var corridor_tilemap: TileMapLayer
 var corridor_wall_tilemap: TileMapLayer
+var corridor_decals: TileMapLayer
 var tile_size: int = 16
 
-func _init(_corridor_tilemap: TileMapLayer, _corridor_wall_tilemap: TileMapLayer) -> void:
+func _init(_corridor_tilemap: TileMapLayer, _corridor_wall_tilemap: TileMapLayer, decals: TileMapLayer) -> void:
+	corridor_decals = decals
 	corridor_tilemap = _corridor_tilemap
 	corridor_wall_tilemap = _corridor_wall_tilemap
 	tile_size = _corridor_tilemap.tile_set.tile_size.x
@@ -18,7 +24,7 @@ func compute_corridor_cells(room_a: Dungen.Room, scene_a: RoomBase, room_b: Dung
 	var d: int = room_a.get_neighbour_direction(room_b.id)
 	if d == -1:
 		return result
-	var is_vertical_hint: int = 1 if (d == Dungen.Direction.TOP or d == Dungen.Direction.BOTTOM) else 0
+	var vertical: bool = d == Dungen.Direction.TOP or d == Dungen.Direction.BOTTOM
 	var door_a_offset: Vector2 = Dungen.get_door_value(scene_a, d)
 	var door_b_offset: Vector2 = Dungen.get_door_value(scene_b, Dungen.opposite_direction[d])
 
@@ -28,7 +34,7 @@ func compute_corridor_cells(room_a: Dungen.Room, scene_a: RoomBase, room_b: Dung
 	var door_a_tile: Vector2i = Vector2i(door_a_world / float(tile_size))
 	var door_b_tile: Vector2i = Vector2i(door_b_world / float(tile_size))
 
-	_collect_corridor_between_points(result, door_a_tile, door_b_tile, is_vertical_hint)
+	_collect_corridor_between_points(result, door_a_tile, door_b_tile, vertical)
 	return result
 
 func draw_all_corridors(rooms: Array[Dungen.Room], room_scenes: Array[RoomBase]) -> void:
@@ -52,142 +58,63 @@ func draw_room_corridors(room: Dungen.Room, room_scenes: Array[RoomBase]) -> voi
 func _apply_corridor_cells(cells: CorridorCells) -> void:
 	for floor_cell: Vector2i in cells.floor_cells:
 		_draw_floor(floor_cell)
+	# Each 2x2 floor block has one tray junction at its center. Join the
+	# corners of each tile to keep the run centered through both bends.
+	for cell: Vector2i in cells.floor_cells:
+		var mask: int = 0
+		for i: int in CORNERS.size():
+			var corner: Vector2i = CORNERS[i]
+			if (_has_floor(cell + corner)
+					and _has_floor(cell + Vector2i(corner.x, 0))
+					and _has_floor(cell + Vector2i(0, corner.y))):
+				mask |= 1 << i
+		corridor_decals.set_cell(cell, 2, Vector2i(mask, 6))
 	for wall_cell: Vector2i in cells.wall_cells:
 		_draw_wall(wall_cell)
 
 func _clear_corridors() -> void:
 	corridor_tilemap.clear()
+	corridor_decals.clear()
 	corridor_wall_tilemap.clear()
 
-func _collect_corridor_between_points(out: CorridorCells, point_a: Vector2i, point_b: Vector2i, is_vertical: int = -1) -> void:
-	if point_a.x == point_b.x or point_a.y == point_b.y:
-		var use_vertical: bool = point_a.x == point_b.x
-		if is_vertical != -1:
-			use_vertical = is_vertical == 1
-		var length: int = point_b.y - point_a.y if use_vertical else point_b.x - point_a.x
-		_collect_straight_corridor(out, point_a, length, [0, 0, 0, 0], use_vertical)
-	else:
-		var mid_x: int = int((point_a.x + point_b.x) / 2)
-		var mid_y: int = int((point_a.y + point_b.y) / 2)
+func _has_floor(cell: Vector2i) -> bool:
+	return corridor_tilemap.get_cell_source_id(cell) == 0
 
-		var x_direction: int = 1 if point_b.x > point_a.x else -1
-		var direction: int = 1 if point_b.y > point_a.y else -1
-		var quadrant: int
-		if x_direction > 0:
-			quadrant = 1 if direction < 0 else 4
-		else:
-			quadrant = 2 if direction < 0 else 3
-		if absi(point_a.x - point_b.x) > absi(point_a.y - point_b.y) or is_vertical == 0:
-			var h1_length: int = absi(mid_x - point_a.x) + 2
-			var v_length: int = absi(point_b.y - point_a.y) + 1
-			var h2_length: int = absi(point_b.x - mid_x) + 1
+func _collect_corridor_between_points(out: CorridorCells, a: Vector2i, b: Vector2i, vertical: bool) -> void:
+	# Work in longitudinal and transverse coordinates. Each door is the
+	# first of two adjacent cells across the passage.
+	var along: Vector2i = Vector2i.DOWN if vertical else Vector2i.RIGHT
+	var across: Vector2i = Vector2i.RIGHT if vertical else Vector2i.DOWN
+	var length: int = absi(b.y - a.y) if vertical else absi(b.x - a.x)
+	var offset: int = b.x - a.x if vertical else b.y - a.y
+	if (b.y < a.y if vertical else b.x < a.x):
+		along = -along
+	var bend: int = length / 2
+	for step: int in range(length + 1):
+		var start: int = 0 if step < bend else offset
+		var end: int = start + 1
+		if step == bend or step == bend + 1:
+			start = mini(0, offset)
+			end = maxi(0, offset) + 1
+		for lane: int in range(start, end + 1):
+			out.floor_cells.append(a + along * step + across * lane)
 
-			var skip_1: Array[int] = [0, 0, 0, 0]
-			var skip_2: Array[int] = [0, 0, 0, 0]
-			var skip_3: Array[int] = [0, 0, 0, 0]
-			match quadrant:
-				1:
-					skip_1[1] = 3
-					skip_2 = [0, 3, 0, 3]
-					skip_3[3] = 3
-				2:
-					skip_1[0] = 3
-					skip_2 = [3, 0, 3, 0]
-					skip_3[2] = 3
-				3:
-					skip_1[3] = 3
-					skip_2 = [0, 3, 0, 3]
-					skip_3[1] = 3
-				4:
-					skip_1[2] = 3
-					skip_2 = [3, 0, 3, 0]
-					skip_3[0] = 3
-
-			_collect_straight_corridor(out, point_a, h1_length * x_direction, skip_1, false)
-			var mid_point_offset: int = 0 if direction > 0 else 1
-			var mid_point: Vector2i = Vector2i(mid_x if x_direction > 0 else mid_x - 1, point_a.y + mid_point_offset)
-			_collect_straight_corridor(out, mid_point, v_length * direction, skip_2, true)
-			_collect_straight_corridor(out, point_b, h2_length * -x_direction, skip_3, false)
-		else:
-			var v1_length: int = absi(mid_y - point_a.y) + 2
-			var h_length: int = absi(point_b.x - point_a.x) + 1
-			var v2_length: int = absi(point_b.y - mid_y) + 1
-
-			var skip_1: Array[int] = [0, 0, 0, 0]
-			var skip_2: Array[int] = [0, 0, 0, 0]
-			var skip_3: Array[int] = [0, 0, 0, 0]
-			match quadrant:
-				1:
-					skip_1[1] = 3
-					skip_2 = [0, 3, 0, 3]
-					skip_3[3] = 3
-				2:
-					skip_1[0] = 3
-					skip_2 = [3, 0, 3, 0]
-					skip_3[2] = 3
-				3:
-					skip_1[3] = 3
-					skip_2 = [0, 3, 0, 3]
-					skip_3[1] = 3
-				4:
-					skip_1[2] = 3
-					skip_2 = [3, 0, 3, 0]
-					skip_3[0] = 3
-
-			_collect_straight_corridor(out, point_a, v1_length * direction, skip_1, true)
-			var mid_point_offset: int = 0 if x_direction > 0 else 1
-			var mid_point: Vector2i = Vector2i(point_a.x + mid_point_offset, mid_y if direction > 0 else mid_y - 1)
-			_collect_straight_corridor(out, mid_point, h_length * x_direction, skip_2, false)
-			_collect_straight_corridor(out, point_b, v2_length * -direction, skip_3, true)
-
-func _collect_straight_corridor(out: CorridorCells, point_a: Vector2i, length: int, skip_wall_tlrbrl: Array[int] = [0, 0, 0, 0], is_vertical: bool = false) -> void:
-	var abs_length: int = absi(length)
-	var start_point: Vector2i = point_a
-	if length < 0:
-		if is_vertical:
-			start_point.y += length
-		else:
-			start_point.x += length
-
-	if is_vertical:
-		var col: int = start_point.x
-		var start_y: int = start_point.y
-		var end_y: int = start_y + abs_length
-
-		for x: int in [col, col + 1]:
-			for y: int in range(start_y, end_y + 1):
-				out.floor_cells.append(Vector2i(x, y))
-
-		for y: int in range(start_y, end_y + 1):
-			var left_wall: Vector2i = Vector2i(col - 1, y)
-			var right_wall: Vector2i = Vector2i(col + 2, y)
-			var i: int = y - start_y
-			var end_i: int = end_y - start_y
-			if i >= skip_wall_tlrbrl[0] and i <= end_i - skip_wall_tlrbrl[3]:
-				out.wall_cells.append(left_wall)
-			if i >= skip_wall_tlrbrl[1] and i <= end_i - skip_wall_tlrbrl[2]:
-				out.wall_cells.append(right_wall)
-	else:
-		var row: int = start_point.y
-		var start_x: int = start_point.x
-		var end_x: int = start_x + abs_length
-
-		for x: int in range(start_x, end_x + 1):
-			for y: int in [row, row + 1]:
-				out.floor_cells.append(Vector2i(x, y))
-
-		for x: int in range(start_x, end_x + 1):
-			var top_wall: Vector2i = Vector2i(x, row - 1)
-			var bottom_wall: Vector2i = Vector2i(x, row + 2)
-			var i: int = x - start_x
-			var end_i: int = end_x - start_x
-			if i >= skip_wall_tlrbrl[0] and i <= end_i - skip_wall_tlrbrl[1]:
-				out.wall_cells.append(top_wall)
-			if i >= skip_wall_tlrbrl[3] and i <= end_i - skip_wall_tlrbrl[2]:
-				out.wall_cells.append(bottom_wall)
+		# Leave the jambs to the room. Immediately before and after
+		# the bend, wrap the wall around its full transverse span.
+		if step == 0 or step == length:
+			continue
+		var left: int = start - 1
+		var right: int = end + 1
+		if step == bend - 1 or step == bend + 2:
+			left = mini(0, offset) - 1
+			right = maxi(0, offset) + 2
+		for lane: int in range(left, start):
+			out.wall_cells.append(a + along * step + across * lane)
+		for lane: int in range(end + 1, right + 1):
+			out.wall_cells.append(a + along * step + across * lane)
 
 func _draw_floor(coords: Vector2i) -> void:
-	corridor_tilemap.set_cell(coords, 0, Vector2i(0, 0))
+	corridor_tilemap.set_cell(coords, 0, Vector2i(3, 1))
 
 func _draw_wall(coords: Vector2i) -> void:
-	corridor_wall_tilemap.set_cell(coords, 1, Vector2i(0, 0))
+	corridor_wall_tilemap.set_cell(coords, 1, Vector2i(2 if (coords.x + coords.y) % 6 == 0 else 0, 0))
