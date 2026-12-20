@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://cewq7t30njmos"
+path="res://.godot/imported/hardware_crate.aseprite-777dce1814e2bd4d31e313e3264b8c84.res"
+
+[deps]
+
+source_file="res://scenes/rooms/misc/datacenter/art/hardware_crate.aseprite"
+dest_files=["res://.godot/imported/hardware_crate.aseprite-777dce1814e2bd4d31e313e3264b8c84.res"]
+
+[params]
+

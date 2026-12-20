@@ -9,40 +9,40 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(32, 64)
 
-[node name="ServerChunkV" type="StaticBody2D" node_paths=PackedStringArray("health", "hurtbox", "footprint", "sprite", "indicator")]
+[node name="ServerChunkV" type="StaticBody2D" unique_id=888680797 node_paths=PackedStringArray("health", "hurtbox", "footprint", "sprite", "indicator")]
+y_sort_enabled = true
 collision_layer = 9
 collision_mask = 0
 script = ExtResource("1")
-kind = 0
 thresholds = Array[int]([7, 4])
 health = NodePath("HealthComponent")
 hurtbox = NodePath("HurtboxComponent")
 footprint = NodePath("CollisionShape2D")
 sprite = NodePath("Sprite2D")
-indicator = NodePath("Indicator")
+indicator = NodePath("Sprite2D/Indicator")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1927683865]
+position = Vector2(0, 27)
 texture = ExtResource("2")
-offset = Vector2(0, -12)
+offset = Vector2(0, -39)
 hframes = 4
-vframes = 1
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="Indicator" type="Polygon2D" parent="Sprite2D" unique_id=1057676661]
+self_modulate = Color(1.8, 1.8, 1.8, 1)
+position = Vector2(-11, -16)
+color = Color(0.37, 0.6, 0.67, 1)
+polygon = PackedVector2Array(0, 0, 1, 0, 1, 1, 0, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1755634618]
 shape = SubResource("RectangleShape2D_body")
 
-[node name="HealthComponent" parent="." instance=ExtResource("4")]
+[node name="HealthComponent" parent="." unique_id=540210752 instance=ExtResource("4")]
 MAX_HEALTH = 10
 INITIAL_HEALTH = 10
 
-[node name="HurtboxComponent" parent="." instance=ExtResource("3")]
+[node name="HurtboxComponent" parent="." unique_id=362502384 instance=ExtResource("3")]
 collision_mask = 6
 script = ExtResource("5")
 
-[node name="Shape" type="CollisionShape2D" parent="HurtboxComponent"]
+[node name="Shape" type="CollisionShape2D" parent="HurtboxComponent" unique_id=52957549]
 shape = SubResource("RectangleShape2D_body")
-
-[node name="Indicator" type="Polygon2D" parent="."]
-position = Vector2(-11, 11)
-polygon = PackedVector2Array(0, 0, 1, 0, 1, 1, 0, 1)
-color = Color(0.37, 0.60, 0.67, 1)
-self_modulate = Color(1.8, 1.8, 1.8, 1)

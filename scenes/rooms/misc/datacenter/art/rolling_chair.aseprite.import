@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://uvfnso7183kt"
+path="res://.godot/imported/rolling_chair.aseprite-ac1c2ba2a1b2fddd48a143012d0d8751.res"
+
+[deps]
+
+source_file="res://scenes/rooms/misc/datacenter/art/rolling_chair.aseprite"
+dest_files=["res://.godot/imported/rolling_chair.aseprite-ac1c2ba2a1b2fddd48a143012d0d8751.res"]
+
+[params]
+

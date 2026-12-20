@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://dirdx6ccx80i"
+path="res://.godot/imported/floor.aseprite-6af5c1c4d66b38fcce84a98ff4cb4abb.res"
+
+[deps]
+
+source_file="res://scenes/rooms/level1/floor.aseprite"
+dest_files=["res://.godot/imported/floor.aseprite-6af5c1c4d66b38fcce84a98ff4cb4abb.res"]
+
+[params]
+

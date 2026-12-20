@@ -1,65 +1,48 @@
 class_name Door
 extends StaticBody2D
-var is_opened = false
-var is_locked = false
 
-@export var door1 : AnimatedSprite2D
-@export var door2 : AnimatedSprite2D
-@export var is_horizontal : bool
+@export_group("Sliding panels")
+@export var door1: AnimatedSprite2D
+@export var door2: AnimatedSprite2D
+@export var is_horizontal: bool
+
+var is_opened: bool = false
+var is_locked: bool = false
 
 func _ready() -> void:
-	if is_horizontal:
-		door1.frame = door1.sprite_frames.get_frame_count("bottom") -1
-		door2.frame = door1.sprite_frames.get_frame_count("bottom") -1
+	door1.animation = &"top" if is_horizontal else &"front"
+	door2.animation = &"bottom" if is_horizontal else &"front"
 
 func call_open_door() -> void:
-	_handle_open_door(0)
+	if is_opened or is_locked:
+		return
+	SoundManager.play("game", "door_open")
+	is_opened = true
+	door1.play()
+	door2.play()
+	set_collision(false)
 
 func call_close_door() -> void:
-	_handle_close_door()
+	if not is_opened:
+		return
+	SoundManager.play("game", "door_close")
+	is_opened = false
+	set_collision(true)
+	door1.play_backwards()
+	door2.play_backwards()
 
 func call_lock_door() -> void:
 	is_locked = true
-	
+
 func call_unlock_door() -> void:
 	is_locked = false
 
-func _handle_open_door(bottom: bool) -> void:
-	SoundManager.play("game", "door_open")
-	var anim = 'bottom' if bottom else 'top'
-	is_opened = true
-	if is_horizontal:
-		var flip : int = -1 if bottom else 1
-		door1.play_backwards('top')
-		door2.play_backwards('bottom')
-		door1.scale.x = flip
-		door2.scale.x = flip
-	else:
-		door1.play(anim)
-		door2.play(anim)
-	set_collision(false)
+func set_collision(enabled: bool) -> void:
+	set_collision_layer_value(1, enabled)
+	set_collision_layer_value(5, enabled)
 
-func _handle_close_door() -> void:
-	SoundManager.play("game", "door_close")
-	if is_opened:
-		set_collision(true)
-		door1.stop()
-		door2.stop()
-		if is_horizontal:
-			door1.play()
-			door2.play()
-		else:
-			door1.play_backwards()
-			door2.play_backwards()
+func _on_player_entered_top(_body: Node2D) -> void:
+	call_open_door()
 
-func set_collision(b: bool) -> void:
-	self.set_collision_layer_value(1, b)
-	self.set_collision_layer_value(5, b)
-
-func _on_player_entered_top(body: Node2D) -> void:
-	if not is_opened and not is_locked:
-		_handle_open_door(false)
-
-func _on_player_entered_bottom(body: Node2D) -> void:
-	if not is_opened and not is_locked:
-		_handle_open_door(true)
+func _on_player_entered_bottom(_body: Node2D) -> void:
+	call_open_door()

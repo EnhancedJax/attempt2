@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://cmjqhcbi2hsoa"
+path="res://.godot/imported/fixtures.aseprite-438da5283d4d6b22c58c100cd38ceff6.res"
+
+[deps]
+
+source_file="res://scenes/rooms/level1/fixtures/fixtures.aseprite"
+dest_files=["res://.godot/imported/fixtures.aseprite-438da5283d4d6b22c58c100cd38ceff6.res"]
+
+[params]
+

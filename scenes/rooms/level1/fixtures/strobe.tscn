@@ -5,9 +5,10 @@
 [ext_resource type="Script" uid="uid://mr3beru78y3d" path="res://scenes/rooms/level1/fixtures/strobe.gd" id="pulse"]
 
 [node name="Strobe" type="Node2D"]
+y_sort_enabled = true
 
 [node name="Housing" type="Sprite2D" parent="."]
-position = Vector2(0, -8)
+offset = Vector2(0, -8)
 texture = ExtResource("art")
 hframes = 10
 frame = 4

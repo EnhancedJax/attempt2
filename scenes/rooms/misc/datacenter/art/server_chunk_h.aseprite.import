@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bwgcbsmiwacgd"
+path="res://.godot/imported/server_chunk_h.aseprite-bc05105a2a9274099eb42d57759c19d2.res"
+
+[deps]
+
+source_file="res://scenes/rooms/misc/datacenter/art/server_chunk_h.aseprite"
+dest_files=["res://.godot/imported/server_chunk_h.aseprite-bc05105a2a9274099eb42d57759c19d2.res"]
+
+[params]
+

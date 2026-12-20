@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://5u6dx17a7u3m"
+path="res://.godot/imported/icon_chest.aseprite-1295bd68b97fc458ba3e7aabe196aa8a.res"
+
+[deps]
+
+source_file="res://hud/minimap/icons/icon_chest.aseprite"
+dest_files=["res://.godot/imported/icon_chest.aseprite-1295bd68b97fc458ba3e7aabe196aa8a.res"]
+
+[params]
+

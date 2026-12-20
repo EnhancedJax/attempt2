@@ -19,6 +19,7 @@ fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
 [node name="StasisChamberStd" type="StaticBody2D" node_paths=PackedStringArray("health", "hurtbox", "footprint", "sprite", "status_light")]
+y_sort_enabled = true
 collision_layer = 9
 collision_mask = 0
 script = ExtResource("1")
@@ -31,8 +32,9 @@ sprite = NodePath("Sprite2D")
 status_light = NodePath("StatusLight")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, 3)
 texture = ExtResource("2")
-offset = Vector2(0, -18)
+offset = Vector2(0, -21)
 hframes = 3
 vframes = 1
 

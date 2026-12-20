@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://25q7fvl55xhw"
+path="res://.godot/imported/lab_stool.aseprite-4a2a4a79088ea002880c92584bbd86f3.res"
+
+[deps]
+
+source_file="res://scenes/rooms/misc/datacenter/art/lab_stool.aseprite"
+dest_files=["res://.godot/imported/lab_stool.aseprite-4a2a4a79088ea002880c92584bbd86f3.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://ul5pn65ux1bb"
+path="res://.godot/imported/stencils.aseprite-82632ba6230b397366c9b0758529c557.res"
+
+[deps]
+
+source_file="res://scenes/rooms/level1/fixtures/stencils.aseprite"
+dest_files=["res://.godot/imported/stencils.aseprite-82632ba6230b397366c9b0758529c557.res"]
+
+[params]
+

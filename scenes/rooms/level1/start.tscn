@@ -1,8 +1,9 @@
 [gd_scene format=4 uid="uid://dxfg45jttklnt"]
 
+[ext_resource type="PackedScene" uid="uid://dgxvi68ryhk7g" path="res://scenes/rooms/level1/fixtures/ceiling.tscn" id="ceiling"]
 [ext_resource type="Texture2D" uid="uid://c4w5b0k1ml3jg" path="res://scenes/rooms/level1/fixtures/stencils.png" id="stencils"]
 [ext_resource type="PackedScene" uid="uid://oue2kr2eaavc" path="res://scenes/rooms/room_base.tscn" id="1_8q4ve"]
-[ext_resource type="PackedScene" uid="uid://c3f8flnplphu5" path="res://scenes/chest/chest.tscn" id="5_sugpw"]
+[ext_resource type="PackedScene" uid="uid://bpx5xuw4dtyn5" path="res://scenes/rooms/misc/datacenter/mechanical_chest.tscn" id="5_sugpw"]
 
 [ext_resource type="PackedScene" path="res://scenes/rooms/misc/elevator/elevator.tscn" id="lift"]
 [ext_resource type="Texture2D" uid="uid://bg5yyidy33kt6" path="res://scenes/rooms/level1/fixtures/fixtures.png" id="art"]
@@ -65,3 +66,7 @@ position = Vector2(96, 120)
 texture = ExtResource("stencils")
 vframes = 16
 frame = 10
+
+[node name="Ceiling" parent="." instance=ExtResource("ceiling")]
+position = Vector2(96, 96)
+scale = Vector2(0.75, 0.75)

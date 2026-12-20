@@ -45,6 +45,11 @@ func hit_solid_cover(attack: AttackBase, point: Vector2, normal: Vector2) -> voi
 	_normal = Vector2.ZERO
 
 
+# Sprite origins sort near the front of the footprint. Keep effects on the artwork.
+func _art_center() -> Vector2:
+	return sprite.position + sprite.offset
+
+
 func _on_hit(attack: AttackBase) -> void:
 	if health.is_dead:
 		return
@@ -58,7 +63,7 @@ func _on_hit(attack: AttackBase) -> void:
 	_hit.position = _contact
 	if direction.is_zero_approx():
 		direction = Vector2.UP if attack.knockback_vector.is_zero_approx() else -attack.knockback_vector.normalized()
-		_hit.position = sprite.offset
+		_hit.position = _art_center()
 	_hit.hit(kind, direction, variant == 1)
 	while _stage < thresholds.size() and health.health <= thresholds[_stage]:
 		_stage += 1
@@ -90,7 +95,7 @@ func _process(delta: float) -> void:
 	if _leak == null:
 		_leak = Burst.new()
 		add_child(_leak)
-		_leak.position = sprite.offset
+		_leak.position = _art_center()
 	match kind:
 		Kind.STASIS:
 			_leak.position = status_light.position + Vector2(8, 3)
@@ -100,7 +105,7 @@ func _process(delta: float) -> void:
 			_until_leak = 0.6
 		_:
 			if indicator != null:
-				_leak.position = indicator.position
+				_leak.position = to_local(indicator.global_position)
 			_until_leak = randf_range(0.9, 1.8)
 	_leak.leak(kind)
 
@@ -118,12 +123,12 @@ func _on_depleted() -> void:
 		indicator.visible = false
 	if _shake != null:
 		_shake.kill()
-	sprite.position = Vector2.ZERO
+	sprite.position.x = 0.0
 	sprite.frame_coords = Vector2i(sprite.hframes - 1, sprite.frame_coords.y)
 	z_index = -1
 	var finale: Burst = Burst.new()
 	get_parent().add_child(finale)
-	finale.position = position + sprite.offset
+	finale.position = position + _art_center()
 	finale.shatter(kind, variant == 1)
 
 

@@ -4,9 +4,10 @@
 [ext_resource type="Texture2D" uid="uid://cf7oxpok33x0o" path="res://scenes/rooms/level1/fixtures/pool.png" id="light"]
 
 [node name="CyanBollard" type="Node2D"]
+y_sort_enabled = true
 
 [node name="Housing" type="Sprite2D" parent="."]
-position = Vector2(0, -12)
+offset = Vector2(0, -12)
 texture = ExtResource("art")
 hframes = 10
 frame = 3

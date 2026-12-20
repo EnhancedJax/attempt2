@@ -1,5 +1,7 @@
 [gd_scene format=4 uid="uid://br20wgh8irmg5"]
 
+[ext_resource type="PackedScene" uid="uid://bpx5xuw4dtyn5" path="res://scenes/rooms/misc/datacenter/mechanical_chest.tscn" id="chest"]
+[ext_resource type="PackedScene" uid="uid://dgxvi68ryhk7g" path="res://scenes/rooms/level1/fixtures/ceiling.tscn" id="ceiling"]
 [ext_resource type="Texture2D" uid="uid://c4w5b0k1ml3jg" path="res://scenes/rooms/level1/fixtures/stencils.png" id="stencils"]
 [ext_resource type="PackedScene" uid="uid://oue2kr2eaavc" path="res://scenes/rooms/room_base.tscn" id="1_dv7gp"]
 [ext_resource type="Script" uid="uid://cuh7pnf2v5ahq" path="res://scenes/rooms/level1/boss.gd" id="2_b3hio"]
@@ -39,6 +41,7 @@ metadata/_custom_type_script = "uid://c3qj4srig7lck"
 
 [node name="RoomBase" instance=ExtResource("1_dv7gp")]
 script = ExtResource("2_b3hio")
+chest = ExtResource("chest")
 waves_data = SubResource("Resource_3t6pb")
 id = "boss"
 dimension = Vector2i(41, 28)
@@ -156,3 +159,7 @@ position = Vector2(328, 200)
 texture = ExtResource("stencils")
 vframes = 16
 frame = 14
+
+[node name="Ceiling" parent="." instance=ExtResource("ceiling")]
+position = Vector2(328, 224)
+scale = Vector2(2.5625, 1.75)

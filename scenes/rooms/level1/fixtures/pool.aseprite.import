@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://yr4bji3lpwtp"
+path="res://.godot/imported/pool.aseprite-277c60ddad404755b9c7e55aab23bcfe.res"
+
+[deps]
+
+source_file="res://scenes/rooms/level1/fixtures/pool.aseprite"
+dest_files=["res://.godot/imported/pool.aseprite-277c60ddad404755b9c7e55aab23bcfe.res"]
+
+[params]
+

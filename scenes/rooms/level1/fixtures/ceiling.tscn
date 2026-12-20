@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://dgxvi68ryhk7g"]
+
+[sub_resource type="Gradient" id="Gradient_diffuser"]
+offsets = PackedFloat32Array(0, 0.55, 0.77, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.88, 1, 1, 1, 0.6, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_diffuser"]
+gradient = SubResource("Gradient_diffuser")
+width = 256
+height = 256
+fill = 2
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Ceiling" type="PointLight2D"]
+color = Color(0.88, 0.94, 1, 1)
+energy = 0.57
+texture = SubResource("GradientTexture2D_diffuser")
+texture_scale = 1.32

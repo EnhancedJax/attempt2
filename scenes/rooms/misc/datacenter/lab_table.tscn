@@ -10,6 +10,7 @@
 size = Vector2(48, 16)
 
 [node name="LabTable" type="StaticBody2D" node_paths=PackedStringArray("health", "hurtbox", "footprint", "sprite")]
+y_sort_enabled = true
 collision_layer = 9
 collision_mask = 0
 script = ExtResource("1")
@@ -21,8 +22,9 @@ footprint = NodePath("CollisionShape2D")
 sprite = NodePath("Sprite2D")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, 3)
 texture = ExtResource("2")
-offset = Vector2(0, -11)
+offset = Vector2(0, -14)
 hframes = 3
 vframes = 3
 

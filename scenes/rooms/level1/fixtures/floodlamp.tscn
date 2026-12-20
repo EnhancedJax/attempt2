@@ -7,12 +7,13 @@
 size = Vector2(10, 10)
 
 [node name="Floodlamp" type="StaticBody2D"]
+y_sort_enabled = true
 
 [node name="Footprint" type="CollisionShape2D" parent="."]
 shape = SubResource("base")
 
 [node name="Housing" type="Sprite2D" parent="."]
-position = Vector2(0, -12)
+offset = Vector2(0, -12)
 texture = ExtResource("art")
 hframes = 10
 frame = 1

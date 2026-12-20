@@ -4,9 +4,10 @@
 [ext_resource type="Texture2D" uid="uid://ciw2ksv3bknlw" path="res://scenes/rooms/level1/fixtures/wash.png" id="light"]
 
 [node name="Fluorescent" type="Node2D"]
+y_sort_enabled = true
 
 [node name="Housing" type="Sprite2D" parent="."]
-position = Vector2(0, -8)
+offset = Vector2(0, -8)
 texture = ExtResource("art")
 hframes = 10
 frame = 0

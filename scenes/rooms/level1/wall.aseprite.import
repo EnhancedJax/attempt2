@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bdtw1qfdo8gjm"
+path="res://.godot/imported/wall.aseprite-c1f41953a7a6a08d38a3c562ba60b5f6.res"
+
+[deps]
+
+source_file="res://scenes/rooms/level1/wall.aseprite"
+dest_files=["res://.godot/imported/wall.aseprite-c1f41953a7a6a08d38a3c562ba60b5f6.res"]
+
+[params]
+

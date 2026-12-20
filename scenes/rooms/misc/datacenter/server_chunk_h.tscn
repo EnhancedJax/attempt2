@@ -10,6 +10,7 @@
 size = Vector2(64, 32)
 
 [node name="ServerChunkH" type="StaticBody2D" node_paths=PackedStringArray("health", "hurtbox", "footprint", "sprite", "indicator")]
+y_sort_enabled = true
 collision_layer = 9
 collision_mask = 0
 script = ExtResource("1")
@@ -19,13 +20,20 @@ health = NodePath("HealthComponent")
 hurtbox = NodePath("HurtboxComponent")
 footprint = NodePath("CollisionShape2D")
 sprite = NodePath("Sprite2D")
-indicator = NodePath("Indicator")
+indicator = NodePath("Sprite2D/Indicator")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, 11)
 texture = ExtResource("2")
-offset = Vector2(0, -12)
+offset = Vector2(0, -23)
 hframes = 4
 vframes = 1
+
+[node name="Indicator" type="Polygon2D" parent="Sprite2D"]
+position = Vector2(-27, -16)
+polygon = PackedVector2Array(0, 0, 1, 0, 1, 1, 0, 1)
+color = Color(0.37, 0.60, 0.67, 1)
+self_modulate = Color(1.8, 1.8, 1.8, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")
@@ -40,9 +48,3 @@ script = ExtResource("5")
 
 [node name="Shape" type="CollisionShape2D" parent="HurtboxComponent"]
 shape = SubResource("RectangleShape2D_body")
-
-[node name="Indicator" type="Polygon2D" parent="."]
-position = Vector2(-27, -5)
-polygon = PackedVector2Array(0, 0, 1, 0, 1, 1, 0, 1)
-color = Color(0.37, 0.60, 0.67, 1)
-self_modulate = Color(1.8, 1.8, 1.8, 1)

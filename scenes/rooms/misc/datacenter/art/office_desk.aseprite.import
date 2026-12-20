@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://jntdual4p4lg"
+path="res://.godot/imported/office_desk.aseprite-a13625e351bb31fa1fbb355acc7f9876.res"
+
+[deps]
+
+source_file="res://scenes/rooms/misc/datacenter/art/office_desk.aseprite"
+dest_files=["res://.godot/imported/office_desk.aseprite-a13625e351bb31fa1fbb355acc7f9876.res"]
+
+[params]
+
