@@ -58,6 +58,7 @@ func _lock_controls() -> void:
 	Main.camera.offset = Vector2.ZERO
 	Main.player_autoaim_target = null
 	Main.player_autoaim_previous_target = null
+	Main.player_secondary_autoaim_target = null
 	Main.player_camera_enemy_target = null
 
 func _restore_controls() -> void:

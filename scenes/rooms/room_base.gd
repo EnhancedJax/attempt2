@@ -126,6 +126,18 @@ func handle_clear_room_rewards():
 		coin.count = coin_count
 		Main.spawn_node(coin, enemy.global_position, 3)
 
+	# Gungeon-style room-clear ammo drop chance (higher when player ammo is low)
+	if not is_peaceful_room and Main.player != null and is_instance_valid(Main.player):
+		var drop_chance: float = 0.32
+		var lowest_ratio: float = Main.player.get_lowest_ammo_ratio()
+		if lowest_ratio < 0.5:
+			drop_chance = 0.65
+		elif lowest_ratio < 0.8:
+			drop_chance = 0.45
+		if randf() < drop_chance:
+			var is_full_box: bool = randf() < 0.28
+			PickupManager.spawn_ammo(_get_room_center(), is_full_box, false)
+
 func start_wave() -> void:
 	if not waves_data or waves_data.waves.is_empty() or Main.IS_DEBUG_MODE:
 		clear_room()

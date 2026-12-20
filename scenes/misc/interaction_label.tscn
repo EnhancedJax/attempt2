@@ -64,6 +64,7 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme = SubResource("Theme_dn8rj")
 use_top_left = true
 script = ExtResource("2_87jry")
@@ -80,11 +81,13 @@ libraries = {
 [node name="PanelContainer" type="PanelContainer" parent="."]
 use_parent_material = true
 layout_mode = 2
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_76abd")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer"]
 use_parent_material = true
 layout_mode = 2
+mouse_filter = 2
 
 [node name="Label" type="Label" parent="PanelContainer/HBoxContainer"]
 use_parent_material = true

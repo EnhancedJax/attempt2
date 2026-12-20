@@ -61,6 +61,7 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
+mouse_filter = 2
 script = ExtResource("1_8u2lp")
 row = NodePath("Row")
 label = NodePath("Row/Label")
@@ -79,9 +80,11 @@ offset_right = 151.0
 offset_bottom = 32.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 texture = SubResource("GradientTexture2D_ba3eo")
 
 [node name="Row" type="HBoxContainer" parent="."]
+mouse_filter = 2
 theme_override_constants/separation = 12
 alignment = 1
 

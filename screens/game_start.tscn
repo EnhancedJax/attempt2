@@ -1,29 +1,444 @@
-[gd_scene load_steps=2 format=3 uid="uid://dekqwlr8se2cx"]
+[gd_scene load_steps=6 format=3 uid="uid://dekqwlr8se2cx"]
 
-[ext_resource type="Script" uid="uid://b1lgyvew20n6v" path="res://screens/button.gd" id="1_of4h7"]
+[ext_resource type="Script" path="res://screens/game_start.gd" id="1_start_script"]
 
-[node name="GameStart" type="MarginContainer"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 5.0
+content_margin_top = 4.0
+content_margin_right = 5.0
+content_margin_bottom = 4.0
+bg_color = Color(0.11, 0.1, 0.16, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.22, 0.34, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot"]
+content_margin_left = 3.0
+content_margin_top = 2.0
+content_margin_right = 3.0
+content_margin_bottom = 2.0
+bg_color = Color(0.15, 0.14, 0.22, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.3, 0.44, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot_hover"]
+content_margin_left = 3.0
+content_margin_top = 2.0
+content_margin_right = 3.0
+content_margin_bottom = 2.0
+bg_color = Color(0.2, 0.18, 0.29, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.78, 0.28, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_icon_bg"]
+bg_color = Color(0.08, 0.07, 0.12, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.26, 0.38, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="GameStart" type="Control" node_paths=PackedStringArray("unlock_summary_label", "settings_button", "start_run_button", "slot1_button", "slot1_icon", "slot1_name", "slot2_button", "slot2_icon", "slot2_name", "util_slot_button", "util_slot_icon", "util_slot_name", "inspector_icon", "inspector_name", "inspector_rarity", "inspector_desc", "inspector_progress_box", "inspector_progress_label", "equip_primary_button", "equip_secondary_button", "locked_hint_label", "main_split", "left_column", "weapons_tab_button", "utilities_tab_button", "item_grid")]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
+script = ExtResource("1_start_script")
+unlock_summary_label = NodePath("Margin/RootVBox/Header/TitleBox/UnlockSummary")
+settings_button = NodePath("Margin/RootVBox/Header/ActionBox/SettingsButton")
+start_run_button = NodePath("Margin/RootVBox/Header/ActionBox/StartRunButton")
+slot1_button = NodePath("Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot1Button")
+slot1_icon = NodePath("Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot1Button/VBox/Icon")
+slot1_name = NodePath("Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot1Button/VBox/Name")
+slot2_button = NodePath("Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot2Button")
+slot2_icon = NodePath("Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot2Button/VBox/Icon")
+slot2_name = NodePath("Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot2Button/VBox/Name")
+util_slot_button = NodePath("Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/UtilSlotButton")
+util_slot_icon = NodePath("Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/UtilSlotButton/VBox/Icon")
+util_slot_name = NodePath("Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/UtilSlotButton/VBox/Name")
+inspector_icon = NodePath("Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/TopRow/IconFrame/Icon")
+inspector_name = NodePath("Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/TopRow/MetaVBox/NameLabel")
+inspector_rarity = NodePath("Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/TopRow/MetaVBox/RarityLabel")
+inspector_desc = NodePath("Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/DescLabel")
+inspector_progress_box = NodePath("Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/ProgressPips")
+inspector_progress_label = NodePath("Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/ProgressLabel")
+equip_primary_button = NodePath("Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/EquipRow/EquipPrimaryButton")
+equip_secondary_button = NodePath("Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/EquipRow/EquipSecondaryButton")
+locked_hint_label = NodePath("Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/LockedHintLabel")
+main_split = NodePath("Margin/RootVBox/MainSplit")
+left_column = NodePath("Margin/RootVBox/MainSplit/LeftColumn")
+weapons_tab_button = NodePath("Margin/RootVBox/MainSplit/RightPanel/RightVBox/TabRow/WeaponsTabButton")
+utilities_tab_button = NodePath("Margin/RootVBox/MainSplit/RightPanel/RightVBox/TabRow/UtilitiesTabButton")
+item_grid = NodePath("Margin/RootVBox/MainSplit/RightPanel/RightVBox/Scroll/ItemGrid")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 4
+
+[node name="RootVBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-alignment = 2
+theme_override_constants/separation = 4
 
-[node name="Label" type="Label" parent="VBoxContainer"]
+[node name="Header" type="HBoxContainer" parent="Margin/RootVBox"]
 layout_mode = 2
-text = "Game Title"
+theme_override_constants/separation = 6
 
-[node name="Button" type="Button" parent="VBoxContainer"]
+[node name="TitleBox" type="VBoxContainer" parent="Margin/RootVBox/Header"]
 layout_mode = 2
-text = "Start game"
-script = ExtResource("1_of4h7")
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
 
-[connection signal="pressed" from="VBoxContainer/Button" to="VBoxContainer/Button" method="_on_pressed"]
+[node name="TitleLabel" type="Label" parent="Margin/RootVBox/Header/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.28, 1)
+theme_override_font_sizes/font_size = 11
+text = "BUILD YOUR ARSENAL"
+
+[node name="UnlockSummary" type="Label" parent="Margin/RootVBox/Header/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.64, 0.76, 1)
+theme_override_font_sizes/font_size = 6
+text = "UNLOCKED 3 / 14 (FIND 5x TO UNLOCK)"
+
+[node name="ActionBox" type="HBoxContainer" parent="Margin/RootVBox/Header"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="SettingsButton" type="Button" parent="Margin/RootVBox/Header/ActionBox"]
+custom_minimum_size = Vector2(54, 22)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 7
+text = "SETTINGS"
+
+[node name="StartRunButton" type="Button" parent="Margin/RootVBox/Header/ActionBox"]
+custom_minimum_size = Vector2(74, 22)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 8
+text = "START RUN"
+
+[node name="MainSplit" type="BoxContainer" parent="Margin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="LeftColumn" type="VBoxContainer" parent="Margin/RootVBox/MainSplit"]
+custom_minimum_size = Vector2(156, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+
+[node name="LoadoutPanel" type="PanelContainer" parent="Margin/RootVBox/MainSplit/LeftColumn"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="LoadoutVBox" type="VBoxContainer" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="LoadoutTitle" type="Label" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.84, 0.94, 1)
+theme_override_font_sizes/font_size = 6
+text = "STARTING LOADOUT"
+
+[node name="SlotsRow" type="HBoxContainer" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Slot1Button" type="Button" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow"]
+custom_minimum_size = Vector2(44, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_slot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_slot_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_slot")
+
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot1Button"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 0
+
+[node name="Tag" type="Label" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot1Button/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.28, 1)
+theme_override_font_sizes/font_size = 5
+text = "SLOT 1"
+horizontal_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot1Button/VBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot1Button/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 5
+text = "Rifle"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="Slot2Button" type="Button" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow"]
+custom_minimum_size = Vector2(44, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_slot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_slot_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_slot")
+
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot2Button"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 0
+
+[node name="Tag" type="Label" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot2Button/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.36, 0.84, 0.96, 1)
+theme_override_font_sizes/font_size = 5
+text = "SLOT 2"
+horizontal_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot2Button/VBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot2Button/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 5
+text = "Firm"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="UtilSlotButton" type="Button" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow"]
+custom_minimum_size = Vector2(44, 34)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_slot")
+theme_override_styles/hover = SubResource("StyleBoxFlat_slot_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_slot")
+
+[node name="VBox" type="VBoxContainer" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/UtilSlotButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 0
+
+[node name="Tag" type="Label" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/UtilSlotButton/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.32, 0.86, 0.56, 1)
+theme_override_font_sizes/font_size = 5
+text = "UTILITY"
+horizontal_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/UtilSlotButton/VBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/UtilSlotButton/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 5
+text = "Hook"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="InspectorPanel" type="PanelContainer" parent="Margin/RootVBox/MainSplit/LeftColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="InspectorVBox" type="VBoxContainer" parent="Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="TopRow" type="HBoxContainer" parent="Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="IconFrame" type="PanelContainer" parent="Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/TopRow"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_icon_bg")
+
+[node name="Icon" type="TextureRect" parent="Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/TopRow/IconFrame"]
+texture_filter = 1
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MetaVBox" type="VBoxContainer" parent="Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="NameLabel" type="Label" parent="Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/TopRow/MetaVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "Rifle"
+clip_text = true
+
+[node name="RarityLabel" type="Label" parent="Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/TopRow/MetaVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "COMMON"
+
+[node name="DescLabel" type="Label" parent="Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.76, 0.76, 0.86, 1)
+theme_override_font_sizes/font_size = 6
+text = "All around good rifle"
+autowrap_mode = 3
+
+[node name="ProgressPips" type="HBoxContainer" parent="Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="ProgressLabel" type="Label" parent="Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "UNLOCKED"
+
+[node name="EquipRow" type="HBoxContainer" parent="Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="EquipPrimaryButton" type="Button" parent="Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/EquipRow"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 6
+text = "EQUIP SLOT 1"
+
+[node name="EquipSecondaryButton" type="Button" parent="Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox/EquipRow"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 6
+text = "EQUIP SLOT 2"
+
+[node name="LockedHintLabel" type="Label" parent="Margin/RootVBox/MainSplit/LeftColumn/InspectorPanel/InspectorVBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.62, 0.36, 1)
+theme_override_font_sizes/font_size = 6
+text = "Find 5 more in dungeon to unlock"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RightPanel" type="PanelContainer" parent="Margin/RootVBox/MainSplit"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="RightVBox" type="VBoxContainer" parent="Margin/RootVBox/MainSplit/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TabRow" type="HBoxContainer" parent="Margin/RootVBox/MainSplit/RightPanel/RightVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="WeaponsTabButton" type="Button" parent="Margin/RootVBox/MainSplit/RightPanel/RightVBox/TabRow"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 7
+text = "WEAPONS (2/9)"
+
+[node name="UtilitiesTabButton" type="Button" parent="Margin/RootVBox/MainSplit/RightPanel/RightVBox/TabRow"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_font_sizes/font_size = 7
+text = "UTILITIES (1/5)"
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/RootVBox/MainSplit/RightPanel/RightVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+scroll_deadzone = 12
+horizontal_scroll_mode = 0
+
+[node name="ItemGrid" type="GridContainer" parent="Margin/RootVBox/MainSplit/RightPanel/RightVBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 3

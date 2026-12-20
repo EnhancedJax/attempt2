@@ -13,6 +13,7 @@ var can_shoot : bool = true
 var shoot_timer : Timer
 var bullet_timer : Timer
 var shot_queue : Array = []
+var _circle_phase_toggle: bool = false
 
 func _ready():
 	if not bullet_props:
@@ -80,6 +81,8 @@ func _spawn_bullets() -> void:
 		# Create positions and rotations based on pattern type
 		if bullet_pattern is PatternArc:
 			_setup_arc_pattern(base_pos, base_rot)
+		elif bullet_pattern is PatternCircle:
+			_setup_circle_pattern(base_pos, base_rot)
 		elif bullet_pattern is PatternLine:
 			_setup_line_pattern(base_pos, base_rot)
 		elif bullet_pattern is PatternPoints:
@@ -113,6 +116,25 @@ func _setup_arc_pattern(base_pos: Vector2, base_rot: float) -> void:
 		var angle = angle_start + angle_step * i
 		shot_queue.append({
 			"position": base_pos,
+			"rotation": angle
+		})
+
+
+func _setup_circle_pattern(base_pos: Vector2, base_rot: float) -> void:
+	var pattern: PatternCircle = bullet_pattern as PatternCircle
+	var bullets: int = maxi(1, bullet_pattern.amount_of_bullets)
+	var angle_step: float = TAU / float(bullets)
+	var offset_rad: float = deg_to_rad(pattern.angle_offset_deg)
+	if pattern.alternate_half_step:
+		if _circle_phase_toggle:
+			offset_rad += angle_step * 0.5
+		_circle_phase_toggle = not _circle_phase_toggle
+
+	for i: int in range(bullets):
+		var angle: float = base_rot + offset_rad + angle_step * float(i)
+		var spawn_pos: Vector2 = base_pos + Vector2(cos(angle), sin(angle)) * pattern.spawn_radius
+		shot_queue.append({
+			"position": spawn_pos,
 			"rotation": angle
 		})
 

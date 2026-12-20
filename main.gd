@@ -9,6 +9,7 @@ var world_root : Node2D = null
 
 var player_autoaim_target : Node2D = null
 var player_autoaim_previous_target : Node2D = null
+var player_secondary_autoaim_target : Node2D = null
 var player_camera_enemy_target : Node2D = null
 var interactions: Array[Interaction]
 var is_paused: bool = false
@@ -19,6 +20,9 @@ var player_room_at: RoomBase = null
 var coins = 0
 var IS_DEBUG_MODE : bool = false
 var _base_viewport_size: Vector2i = Vector2i.ZERO
+var _last_enemy_fire_time_ms: int = 0
+var _last_enemy_shooter_id: int = 0
+var _shell_floor_manager: ShellFloorManager = null
 
 signal signal_player_equipped_weapon(node: Node2D)
 signal signal_player_landed_hit()
@@ -163,9 +167,9 @@ func update_coins(amount: int) -> void:
 func update_shield_ui(is_active: bool) -> void:
 	hud.update_shield(is_active)
 
-func update_ammo_ui(count: int, max: int) -> void:
+func update_ammo_ui(count: int, max_mag: int, reserve: int = -1, max_ammo: int = -1) -> void:
 	if hud:
-		hud.update_ammo(count, max)
+		hud.update_ammo(count, max_mag, reserve, max_ammo)
 
 func _on_player_room_entered(id: int, room: RoomBase) -> void:
 	if room != player_room_at:
@@ -258,8 +262,37 @@ func reset_game_state() -> void:
 	player_room_at = null
 	player_autoaim_target = null
 	player_autoaim_previous_target = null
+	player_secondary_autoaim_target = null
 	player_camera_enemy_target = null
+	_last_enemy_fire_time_ms = 0
+	_last_enemy_shooter_id = 0
+	_shell_floor_manager = null
 	set_process(true)
+
+
+func spawn_shell_casing(world_pos: Vector2, eject_dir: Vector2, shell_type: int, inherit_vel: Vector2 = Vector2.ZERO) -> void:
+	if not is_instance_valid(world_root):
+		return
+	if not is_instance_valid(_shell_floor_manager):
+		var ground_layer: Node = world_root.get_node_or_null("GroundLayer")
+		if ground_layer == null:
+			ground_layer = world_root.get_child(mini(1, world_root.get_child_count() - 1))
+		_shell_floor_manager = ShellFloorManager.new()
+		_shell_floor_manager.name = "ShellFloorManager"
+		ground_layer.add_child(_shell_floor_manager)
+	_shell_floor_manager.spawn_shell(world_pos, eject_dir, shell_type, inherit_vel)
+
+
+func request_enemy_fire_slot(enemy: EntityBase, min_global_gap_sec: float = 0.34) -> bool:
+	if enemy == null or not is_instance_valid(enemy):
+		return false
+	var now_ms: int = Time.get_ticks_msec()
+	var gap_ms: int = int(min_global_gap_sec * 1000.0)
+	if _last_enemy_fire_time_ms == 0 or (now_ms - _last_enemy_fire_time_ms) >= gap_ms:
+		_last_enemy_fire_time_ms = now_ms
+		_last_enemy_shooter_id = enemy.get_instance_id()
+		return true
+	return false
 
 func _toggle_pause() -> void:
 	set_paused(!is_paused)
@@ -296,6 +329,7 @@ func _update_player_autoaim_target() -> void:
 		if enemies.size() == 0:
 			player_autoaim_previous_target = player_autoaim_target
 			player_autoaim_target = null
+			player_secondary_autoaim_target = null
 			player_camera_enemy_target = null
 			return
 
@@ -304,9 +338,12 @@ func _update_player_autoaim_target() -> void:
 			player_autoaim_previous_target = null
 		if player_autoaim_target and not enemies.has(player_autoaim_target):
 			player_autoaim_target = null
+		if player_secondary_autoaim_target and not enemies.has(player_secondary_autoaim_target):
+			player_secondary_autoaim_target = null
 		if player_camera_enemy_target and not enemies.has(player_camera_enemy_target):
 			player_camera_enemy_target = null
 
+		var valid_onscreen_los_enemies: Array[Node2D] = []
 		for enemy: Node in enemies:
 			if enemy is CharacterBody2D:
 				var enemy_node: Node2D = enemy as Node2D
@@ -323,6 +360,7 @@ func _update_player_autoaim_target() -> void:
 					# Auto-aim also requires the enemy to be on screen
 					var screen_pos: Vector2 = canvas_transform * enemy_node.global_position
 					if viewport_rect.has_point(screen_pos):
+						valid_onscreen_los_enemies.append(enemy_node)
 						if dist < closest_autoaim_distance:
 							closest_autoaim_distance = dist
 							closest_autoaim_enemy = enemy_node
@@ -346,6 +384,18 @@ func _update_player_autoaim_target() -> void:
 		else:
 			player_autoaim_target = null
 
+		# Pick a distinct secondary target on screen with direct LOS (for multi-target weapons like Dual Pistols)
+		var best_secondary: Node2D = null
+		var best_secondary_dist: float = INF
+		for candidate: Node2D in valid_onscreen_los_enemies:
+			if candidate == player_autoaim_target:
+				continue
+			var c_dist: float = pos.distance_squared_to(candidate.global_position)
+			if c_dist < best_secondary_dist:
+				best_secondary_dist = c_dist
+				best_secondary = candidate
+		player_secondary_autoaim_target = best_secondary
+
 		# Handle camera target switching logic (unchanged: pans towards out-of-LOS and off-screen enemies)
 		if closest_los_enemy:
 			if player_camera_enemy_target and player_camera_enemy_target != closest_los_enemy:
@@ -359,4 +409,62 @@ func _update_player_autoaim_target() -> void:
 				player_camera_enemy_target = closest_los_enemy
 		else:
 			player_camera_enemy_target = fallback_enemy
+
+
+func get_secondary_target_for_aim(primary_aim_pos: Vector2, primary_target: Node2D = null) -> Node2D:
+	if not is_instance_valid(player):
+		return null
+	if primary_target != null and is_instance_valid(player_secondary_autoaim_target) and player_secondary_autoaim_target != primary_target:
+		return player_secondary_autoaim_target
+	if primary_target == null and is_instance_valid(player_secondary_autoaim_target):
+		return player_secondary_autoaim_target
+
+	# Self-aim or fallback: find a distinct on-screen LOS enemy not right on the primary aim ray
+	var origin: Vector2 = player.global_position
+	var primary_dir: Vector2 = (primary_aim_pos - origin).normalized()
+	var space_state: PhysicsDirectSpaceState2D = player.get_world_2d().direct_space_state
+	var viewport: Viewport = player.get_viewport()
+	if viewport == null:
+		return null
+	var viewport_rect: Rect2 = viewport.get_visible_rect()
+	var canvas_transform: Transform2D = viewport.get_canvas_transform()
+
+	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
+	var best_enemy: Node2D = null
+	var best_dist: float = INF
+	var nearest_on_ray: Node2D = primary_target
+
+	if nearest_on_ray == null and primary_dir.length_squared() > 0.01:
+		var best_ray_angle: float = deg_to_rad(18.0)
+		for node: Node in enemies:
+			if not (node is CharacterBody2D):
+				continue
+			var enemy_node: Node2D = node as Node2D
+			var to_e: Vector2 = enemy_node.global_position - origin
+			if to_e.length_squared() < 16.0:
+				continue
+			var ang: float = absf(primary_dir.angle_to(to_e.normalized()))
+			if ang < best_ray_angle and _has_line_of_sight(space_state, origin, enemy_node):
+				best_ray_angle = ang
+				nearest_on_ray = enemy_node
+
+	for node: Node in enemies:
+		if not (node is CharacterBody2D):
+			continue
+		var enemy_node: Node2D = node as Node2D
+		if enemy_node == nearest_on_ray:
+			continue
+		if enemy_node is EntityBase and (enemy_node as EntityBase).is_dead:
+			continue
+		var screen_pos: Vector2 = canvas_transform * enemy_node.global_position
+		if not viewport_rect.has_point(screen_pos):
+			continue
+		if not _has_line_of_sight(space_state, origin, enemy_node):
+			continue
+		var dist_sq: float = origin.distance_squared_to(enemy_node.global_position)
+		if dist_sq < best_dist:
+			best_dist = dist_sq
+			best_enemy = enemy_node
+
+	return best_enemy
 		

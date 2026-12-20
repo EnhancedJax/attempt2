@@ -2,12 +2,12 @@ class_name ImpulseGrenadeProjectile extends GrenadeProjectileBase
 
 @export_group("Impulse Blast")
 @export var vfx_scene: PackedScene
-@export var blast_radius: float = 96.0
-@export var max_push_strength: float = 480.0
-@export var min_push_strength: float = 240.0
-@export var impulse_damping: float = 6.5
-@export var phase_duration: float = 0.45
-@export var camera_shake_strength: float = 8.0
+@export var blast_radius: float = 112.0
+@export var max_push_strength: float = 760.0
+@export var min_push_strength: float = 420.0
+@export var impulse_damping: float = 5.2
+@export var phase_duration: float = 0.58
+@export var camera_shake_strength: float = 11.0
 
 @export_group("Projectile Polish")
 @export var sprite_node: Sprite2D

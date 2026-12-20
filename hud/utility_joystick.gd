@@ -36,7 +36,28 @@ var _icon_texture: Texture2D = null
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
+	visibility_changed.connect(_on_visibility_changed)
 	_refresh_label()
+
+
+func _exit_tree() -> void:
+	cancel_interaction()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_DISABLED:
+		cancel_interaction()
+
+
+func _on_visibility_changed() -> void:
+	if not is_visible_in_tree():
+		cancel_interaction()
+
+
+func cancel_interaction() -> void:
+	if _is_dragging or _touch_index != -1:
+		_cancel_drag()
+		queue_redraw()
 
 
 func set_utility_equipped(equipped: bool, icon_texture: Texture2D = null) -> void:
@@ -77,41 +98,62 @@ func set_secondary_mode(active: bool, action_label: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible or not _has_utility:
+	if not is_inside_tree() or not is_visible_in_tree() or not _has_utility:
 		return
-	if get_tree().paused:
+	if get_tree().paused or Main.is_paused:
+		return
+	if Main.hud != null and Main.hud.is_full_map_open():
+		return
+	if is_instance_valid(Main.control) and "is_transitioning" in Main.control and bool(Main.control.get("is_transitioning")):
 		return
 
 	if event is InputEventScreenTouch:
 		var touch: InputEventScreenTouch = event as InputEventScreenTouch
-		if touch.pressed:
-			if _touch_index == -1 and _is_point_inside(touch.position):
-				if _is_secondary_mode:
-					_touch_index = touch.index
-					signal_secondary_pressed.emit()
-					get_viewport().set_input_as_handled()
-					queue_redraw()
-				elif _can_start_aim():
-					_touch_index = touch.index
-					_is_dragging = true
-					signal_aim_started.emit()
-					_update_drag(touch.position)
-					get_viewport().set_input_as_handled()
-		elif touch.index == _touch_index:
-			var released_vec: Vector2 = _current_vector
-			var was_dragging: bool = _is_dragging
-			_touch_index = -1
-			_is_dragging = false
-			_current_vector = Vector2.ZERO
-			if was_dragging and not _is_secondary_mode:
-				signal_aim_released.emit(released_vec)
-			get_viewport().set_input_as_handled()
-			queue_redraw()
+		_handle_pointer_press(touch.index, touch.pressed, touch.position)
 	elif event is InputEventScreenDrag:
 		var drag: InputEventScreenDrag = event as InputEventScreenDrag
-		if drag.index == _touch_index and _is_dragging and not _is_secondary_mode:
-			_update_drag(drag.position)
-			get_viewport().set_input_as_handled()
+		_handle_pointer_drag(drag.index, drag.position)
+	elif event is InputEventMouseButton:
+		if not bool(ProjectSettings.get_setting("input_devices/pointing/emulate_touch_from_mouse")):
+			var mb: InputEventMouseButton = event as InputEventMouseButton
+			if mb.button_index == MOUSE_BUTTON_LEFT:
+				_handle_pointer_press(0, mb.pressed, mb.position)
+	elif event is InputEventMouseMotion:
+		if not bool(ProjectSettings.get_setting("input_devices/pointing/emulate_touch_from_mouse")):
+			var mm: InputEventMouseMotion = event as InputEventMouseMotion
+			_handle_pointer_drag(0, mm.position)
+
+
+func _handle_pointer_press(pointer_index: int, pressed: bool, pointer_pos: Vector2) -> void:
+	if pressed:
+		if _touch_index == -1 and _is_point_inside(pointer_pos):
+			if _is_secondary_mode:
+				_touch_index = pointer_index
+				signal_secondary_pressed.emit()
+				get_viewport().set_input_as_handled()
+				queue_redraw()
+			elif _can_start_aim():
+				_touch_index = pointer_index
+				_is_dragging = true
+				signal_aim_started.emit()
+				_update_drag(pointer_pos)
+				get_viewport().set_input_as_handled()
+	elif pointer_index == _touch_index:
+		var released_vec: Vector2 = _current_vector
+		var was_dragging: bool = _is_dragging
+		_touch_index = -1
+		_is_dragging = false
+		_current_vector = Vector2.ZERO
+		if was_dragging and not _is_secondary_mode:
+			signal_aim_released.emit(released_vec)
+		get_viewport().set_input_as_handled()
+		queue_redraw()
+
+
+func _handle_pointer_drag(pointer_index: int, pointer_pos: Vector2) -> void:
+	if pointer_index == _touch_index and _is_dragging and not _is_secondary_mode:
+		_update_drag(pointer_pos)
+		get_viewport().set_input_as_handled()
 
 
 func _can_start_aim() -> bool:
@@ -124,23 +166,21 @@ func _cancel_drag() -> void:
 	_current_vector = Vector2.ZERO
 
 
-func _get_center_global() -> Vector2:
-	var scale_vec: Vector2 = get_global_transform_with_canvas().get_scale()
-	return global_position + (size * 0.5) * scale_vec
+func _to_local_point(point: Vector2) -> Vector2:
+	return get_global_transform_with_canvas().affine_inverse() * point
 
 
 func _is_point_inside(point: Vector2) -> bool:
-	var scale_vec: Vector2 = get_global_transform_with_canvas().get_scale()
-	var center: Vector2 = _get_center_global()
-	var hit_radius: float = (base_radius + 4.0) * maxf(scale_vec.x, scale_vec.y)
-	return point.distance_squared_to(center) <= hit_radius * hit_radius
+	var local_pos: Vector2 = _to_local_point(point)
+	var center: Vector2 = size * 0.5
+	var hit_radius: float = base_radius + 4.0
+	return local_pos.distance_squared_to(center) <= hit_radius * hit_radius
 
 
 func _update_drag(touch_pos: Vector2) -> void:
-	var scale_vec: Vector2 = get_global_transform_with_canvas().get_scale()
-	var scale_factor: float = maxf(0.001, maxf(scale_vec.x, scale_vec.y))
-	var center: Vector2 = _get_center_global()
-	var raw_local: Vector2 = (touch_pos - center) / scale_factor
+	var local_pos: Vector2 = _to_local_point(touch_pos)
+	var center: Vector2 = size * 0.5
+	var raw_local: Vector2 = local_pos - center
 	var clamped: Vector2 = raw_local.limit_length(clampzone_size)
 	_current_vector = clamped / maxf(1.0, clampzone_size)
 	signal_aim_updated.emit(_current_vector)

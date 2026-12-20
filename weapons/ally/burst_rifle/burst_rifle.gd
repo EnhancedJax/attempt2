@@ -33,6 +33,7 @@ func _ready() -> void:
 
 
 func handle_use(_delta: float, _is_just_pressed_fire: bool, is_pressed_fire: bool, auto_firing: bool) -> void:
+	ensure_ammo_initialized()
 	if _is_bursting or _is_on_burst_cooldown:
 		return
 	if not (is_pressed_fire or auto_firing) or not bullet_spawner.can_shoot:
@@ -43,7 +44,7 @@ func handle_use(_delta: float, _is_just_pressed_fire: bool, is_pressed_fire: boo
 		return
 
 	handle_out_of_ammo()
-	if can_reload and not is_reloading:
+	if can_start_reload():
 		handle_reload()
 
 
@@ -91,8 +92,10 @@ func _fire_burst_round() -> void:
 		return
 
 	handle_attack()
+	if ejects_shells:
+		eject_shell()
 	signal_weapon_did_use.emit(_calculate_kickback_vector())
-	can_reload = mag_size != -1 and mag_count < mag_size
+	can_reload = can_start_reload()
 	_burst_shots_remaining -= 1
 
 	if _burst_shots_remaining > 0 and (mag_count > 0 or mag_size == -1):
@@ -108,9 +111,10 @@ func _finish_burst() -> void:
 	if burst_cooldown > 0.0:
 		_is_on_burst_cooldown = true
 		burst_cooldown_timer.start(burst_cooldown)
-	if mag_size != -1 and mag_count <= 0 and can_reload and not is_reloading:
+	if mag_size != -1 and mag_count <= 0 and not is_reloading:
 		handle_out_of_ammo()
-		handle_reload()
+		if can_start_reload():
+			handle_reload()
 
 
 func _cancel_burst() -> void:

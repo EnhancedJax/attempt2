@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://oue2kr2eaavc" path="res://scenes/rooms/room_base.tscn" id="1_qukmt"]
 [ext_resource type="Script" uid="uid://c3qj4srig7lck" path="res://scenes/rooms/waves.gd" id="2_juqvf"]
 [ext_resource type="PackedScene" uid="uid://dvecs081bwo7i" path="res://entities/enemies/skeleton/skeleton.tscn" id="2_p1trx"]
+[ext_resource type="PackedScene" path="res://entities/enemies/acolyte/acolyte.tscn" id="5_acolyte"]
 [ext_resource type="PackedScene" uid="uid://cq022clf2kg5o" path="res://scenes/rooms/misc/torch.tscn" id="3_6a6ii"]
 [ext_resource type="Script" uid="uid://b0go2xseedfsk" path="res://scenes/rooms/wave.gd" id="3_rb8ww"]
 [ext_resource type="PackedScene" uid="uid://bjxxktcqu5a4e" path="res://scenes/rooms/misc/box.tscn" id="4_ko8jt"]
@@ -11,7 +12,7 @@
 [sub_resource type="Resource" id="Resource_2kg6y"]
 script = ExtResource("4_toajg")
 enemy = ExtResource("2_p1trx")
-spawn_count = 6
+spawn_count = 4
 spawn_delay = 0.0
 spawn_at_center = false
 spawn_center_offset = Vector2(0, 0)
@@ -19,9 +20,19 @@ enemy_is_boss = false
 boss_bgm = "boss"
 metadata/_custom_type_script = "uid://d4lhirdyf3f86"
 
+[sub_resource type="Resource" id="Resource_acolyte_e2"]
+script = ExtResource("4_toajg")
+enemy = ExtResource("5_acolyte")
+spawn_count = 2
+spawn_delay = 0.0
+spawn_at_center = false
+spawn_center_offset = Vector2(0, 0)
+enemy_is_boss = false
+boss_bgm = "boss"
+
 [sub_resource type="Resource" id="Resource_m8lev"]
 script = ExtResource("3_rb8ww")
-wave_enemies = Array[ExtResource("4_toajg")]([SubResource("Resource_2kg6y")])
+wave_enemies = Array[ExtResource("4_toajg")]([SubResource("Resource_2kg6y"), SubResource("Resource_acolyte_e2")])
 metadata/_custom_type_script = "uid://b0go2xseedfsk"
 
 [sub_resource type="Resource" id="Resource_3idkv"]

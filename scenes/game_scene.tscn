@@ -153,7 +153,7 @@ offset_bottom = -136.0
 layer = 2
 
 [node name="HUD" parent="Viewport" instance=ExtResource("4_ujnmn")]
-process_mode = 3
+process_mode = 1
 metadata/_edit_lock_ = true
 
 [node name="MusicBank" type="Node" parent="."]

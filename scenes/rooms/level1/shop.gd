@@ -30,5 +30,10 @@ func spawn_items() -> void:
 	if not utilities.is_empty():
 		utilities.shuffle()
 		var utility_id: int = utilities[0]
-		var utility_position: Vector2 = room_center + Vector2(0, item_gap * 0.85)
+		var utility_position: Vector2 = room_center + Vector2(-item_gap * 0.55, item_gap * 0.85)
 		PickupManager.spawn_utility(utility_position, utility_id, true)
+
+	# Spawn a Gungeon-style ammo box for sale alongside the utility
+	var is_full_ammo: bool = randf() < 0.45
+	var ammo_position: Vector2 = room_center + Vector2(item_gap * 0.55, item_gap * 0.85)
+	PickupManager.spawn_ammo(ammo_position, is_full_ammo, true)

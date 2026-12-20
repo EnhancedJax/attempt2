@@ -41,7 +41,8 @@ func navigate(route_name: String) -> bool:
 	var current_route
 	if history.size() == 0:
 		current_route = _find_root_route(routes)
-		scene_stack.append(get_tree().root.get_child(get_child_count() - 1))
+		if get_tree().current_scene != null and is_instance_valid(get_tree().current_scene):
+			scene_stack.append(get_tree().current_scene)
 		print("[Router] Initialized current_route to root route")
 	else:
 		current_route = history[history.size() - 1]

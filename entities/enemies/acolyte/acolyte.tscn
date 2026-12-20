@@ -1,0 +1,348 @@
+[gd_scene load_steps=36 format=3]
+
+[ext_resource type="PackedScene" uid="uid://nl6av3r2mo54" path="res://entities/entity_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://entities/enemies/acolyte/acolyte.gd" id="2_script"]
+[ext_resource type="Shader" uid="uid://b4ndlpkl4rwho" path="res://entities/flash.tres" id="3_flash"]
+[ext_resource type="Texture2D" path="res://entities/enemies/acolyte/acolyte.png" id="4_tex"]
+[ext_resource type="Script" path="res://entities/enemies/acolyte/state_node.gd" id="5_sm"]
+[ext_resource type="Script" path="res://entities/enemies/acolyte/states/idle.gd" id="6_idle"]
+[ext_resource type="Script" path="res://entities/enemies/acolyte/states/hostile.gd" id="7_hostile"]
+[ext_resource type="Script" path="res://entities/enemies/acolyte/states/death.gd" id="8_death"]
+[ext_resource type="Script" uid="uid://b7r334bhuu4yk" path="res://addons/resonate/sound_manager/sound_bank.gd" id="9_bank"]
+[ext_resource type="Script" uid="uid://d3sjvr8ju7j8h" path="res://addons/resonate/sound_manager/sound_event_resource.gd" id="10_event"]
+[ext_resource type="AudioStream" path="res://entities/enemies/acolyte/hit.wav" id="11_hit"]
+[ext_resource type="AudioStream" path="res://entities/enemies/acolyte/die.wav" id="12_die"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
+resource_local_to_scene = true
+shader = ExtResource("3_flash")
+shader_parameter/enabled = false
+shader_parameter/tint = Color(1, 1, 1, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d0"]
+atlas = ExtResource("4_tex")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d1"]
+atlas = ExtResource("4_tex")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d2"]
+atlas = ExtResource("4_tex")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d3"]
+atlas = ExtResource("4_tex")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d4"]
+atlas = ExtResource("4_tex")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d5"]
+atlas = ExtResource("4_tex")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w0"]
+atlas = ExtResource("4_tex")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w1"]
+atlas = ExtResource("4_tex")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w2"]
+atlas = ExtResource("4_tex")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w3"]
+atlas = ExtResource("4_tex")
+region = Rect2(96, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w4"]
+atlas = ExtResource("4_tex")
+region = Rect2(128, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w5"]
+atlas = ExtResource("4_tex")
+region = Rect2(160, 32, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_acolyte"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d5")
+}],
+"loop": true,
+"name": &"default",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w5")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 7.0
+}]
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:material:shader_parameter/enabled")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_death"]
+resource_name = "death"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(0.32, 0.25, 0.42, 0.85)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:material:shader_parameter/enabled")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+
+[sub_resource type="Animation" id="Animation_init"]
+resource_name = "init"
+length = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0.7, 1.2), Vector2(1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(0, -4), Vector2(0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_hit"]
+resource_name = "take_attack"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:material:shader_parameter/enabled")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_acolyte"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"death": SubResource("Animation_death"),
+&"init": SubResource("Animation_init"),
+&"take_attack": SubResource("Animation_hit")
+}
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
+resource_local_to_scene = true
+radius = 5.0
+height = 12.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hurt"]
+resource_local_to_scene = true
+radius = 6.0
+height = 18.0
+
+[sub_resource type="Resource" id="Resource_hit"]
+script = ExtResource("10_event")
+name = "hit"
+bus = ""
+volume = -4.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("11_hit")])
+
+[sub_resource type="Resource" id="Resource_die"]
+script = ExtResource("10_event")
+name = "die"
+bus = ""
+volume = -1.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("12_die")])
+
+[sub_resource type="Gradient" id="Gradient_arcane"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.95, 0.8, 1, 1, 0.62, 0.35, 0.96, 0.85, 0.32, 0.16, 0.65, 0)
+
+[node name="Acolyte" groups=["enemies"] instance=ExtResource("1_base")]
+collision_layer = 4
+script = ExtResource("2_script")
+is_ally = false
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." index="0"]
+texture_filter = 1
+material = SubResource("ShaderMaterial_flash")
+sprite_frames = SubResource("SpriteFrames_acolyte")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="AnimatedSprite2D" index="0"]
+libraries = {
+&"": SubResource("AnimationLibrary_acolyte")
+}
+autoplay = "init"
+
+[node name="CollisionShape2D" parent="." index="1"]
+shape = SubResource("CapsuleShape2D_body")
+
+[node name="HealthComponent" parent="." index="3"]
+MAX_HEALTH = 12
+INITIAL_HEALTH = 12
+
+[node name="HurtboxComponent" parent="." index="4"]
+collision_mask = 4
+
+[node name="Shape" parent="HurtboxComponent" index="0"]
+shape = SubResource("CapsuleShape2D_hurt")
+
+[node name="StateMachine" type="Node" parent="." index="6" node_paths=PackedStringArray("animatedSprite", "animator", "initial_state")]
+script = ExtResource("5_sm")
+animatedSprite = NodePath("../AnimatedSprite2D")
+animator = NodePath("../AnimatedSprite2D/AnimationPlayer")
+initial_state = NodePath("Hostile")
+
+[node name="Idle" type="Node" parent="StateMachine" index="0"]
+script = ExtResource("6_idle")
+
+[node name="Hostile" type="Node" parent="StateMachine" index="1"]
+script = ExtResource("7_hostile")
+IDEAL_DISTANCE = 96.0
+DISTANCE_TOLERANCE = 28.0
+STRAFE_SPEED = 26.0
+
+[node name="Death" type="Node" parent="StateMachine" index="2"]
+script = ExtResource("8_death")
+
+[node name="SoundBank" type="Node" parent="." index="7"]
+script = ExtResource("9_bank")
+label = "acolyte"
+events = Array[ExtResource("10_event")]([SubResource("Resource_hit"), SubResource("Resource_die")])
+
+[node name="CPUParticles2D" type="CPUParticles2D" parent="." index="8"]
+process_mode = 3
+y_sort_enabled = true
+emitting = false
+amount = 22
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+direction = Vector2(-1, 0)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 20.0
+initial_velocity_max = 88.0
+angular_velocity_min = -320.0
+angular_velocity_max = 320.0
+angle_max = 720.0
+scale_amount_min = 2.0
+scale_amount_max = 3.5
+color_ramp = SubResource("Gradient_arcane")

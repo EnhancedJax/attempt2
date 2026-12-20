@@ -41,7 +41,8 @@ func _draw() -> void:
 	var dir: Vector2 = _aim_vector.normalized()
 	var length: float = direction_arrow_length
 	if _aim_mode == UtilityBase.AimMode.RANGE_VECTOR:
-		length = maxf(16.0, _max_distance * clampf(_aim_vector.length(), 0.0, 1.0))
+		var min_len: float = minf(16.0, maxf(8.0, _max_distance * 0.15))
+		length = maxf(min_len, _max_distance * clampf(_aim_vector.length(), 0.0, 1.0))
 
 	var tip: Vector2 = dir * length
 	var shaft_end: Vector2 = dir * maxf(2.0, length - head_length)

@@ -18,6 +18,13 @@ signal signal_pierced(target: Node, hit_position: Vector2)
 @export var max_range: float = 320.0
 @export var catch_radius: float = 18.0
 @export var wall_collision_mask: int = 1
+@export_group("Aim Assist")
+## Subtle mid-flight homing cone half-angle in degrees.
+@export var homing_cone_deg: float = 9.0
+## Maximum range in pixels for subtle mid-flight steering.
+@export var homing_range: float = 128.0
+## Maximum steering angular speed in radians per second.
+@export var homing_turn_rate: float = 1.65
 
 @export_group("Visuals")
 @export var sprite: Sprite2D
@@ -103,6 +110,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _step_flying(delta: float) -> void:
+	_apply_subtle_flight_homing(delta)
 	var step_distance: float = throw_speed * delta
 	var step: Vector2 = _direction * step_distance
 
@@ -128,6 +136,54 @@ func _step_flying(delta: float) -> void:
 
 	if _distance_traveled >= max_range:
 		_enter_embedded(global_position, -_direction)
+
+
+func _apply_subtle_flight_homing(delta: float) -> void:
+	if homing_turn_rate <= 0.0 or homing_cone_deg <= 0.0:
+		return
+	if not is_inside_tree():
+		return
+
+	var max_cone_rad: float = deg_to_rad(homing_cone_deg)
+	var space_state: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
+	var best_dir: Vector2 = _direction
+	var best_score: float = INF
+	var has_candidate: bool = false
+
+	for node: Node in enemies:
+		if not is_instance_valid(node) or not (node is EntityBase):
+			continue
+		var enemy: EntityBase = node as EntityBase
+		if enemy.is_ally or enemy.is_dead or _hit_targets.has(enemy):
+			continue
+		var to_enemy: Vector2 = enemy.global_position - global_position
+		var dist: float = to_enemy.length()
+		if dist < 6.0 or dist > homing_range:
+			continue
+		var dir_to_enemy: Vector2 = to_enemy / dist
+		var angle_err: float = absf(_direction.angle_to(dir_to_enemy))
+		if angle_err > max_cone_rad:
+			continue
+
+		var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(global_position, enemy.global_position, wall_collision_mask)
+		query.exclude = [enemy.get_rid()]
+		if not space_state.intersect_ray(query).is_empty():
+			continue
+
+		var score: float = (angle_err / max_cone_rad) + (dist / maxf(1.0, homing_range)) * 0.35
+		if score < best_score:
+			best_score = score
+			best_dir = dir_to_enemy
+			has_candidate = true
+
+	if not has_candidate:
+		return
+
+	var max_turn: float = homing_turn_rate * delta
+	var signed_angle: float = clampf(_direction.angle_to(best_dir), -max_turn, max_turn)
+	_direction = _direction.rotated(signed_angle).normalized()
+	rotation = _direction.angle()
 
 
 func _step_embedded(delta: float) -> void:

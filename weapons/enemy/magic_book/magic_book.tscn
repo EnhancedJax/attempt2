@@ -1,0 +1,128 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="PackedScene" uid="uid://dnxw7kqi21unw" path="res://weapons/weapon_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://weapons/enemy/magic_book/magic_book.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://weapons/enemy/magic_book/magic_book.png" id="3_tex"]
+[ext_resource type="PackedScene" uid="uid://da0l8m01w4qxl" path="res://components/bullets/bullet_spawner.tscn" id="4_spawner"]
+[ext_resource type="Resource" uid="uid://bn0kk1f8waacn" path="res://components/bullets/shared_bullet_props/enemy_simple.tres" id="5_bullet_props"]
+[ext_resource type="Script" path="res://components/bullets/patterns/pattern_circle.gd" id="6_pattern"]
+[ext_resource type="Script" uid="uid://d3sjvr8ju7j8h" path="res://addons/resonate/sound_manager/sound_event_resource.gd" id="7_event"]
+[ext_resource type="AudioStream" path="res://weapons/enemy/magic_book/charge.wav" id="8_charge"]
+[ext_resource type="AudioStream" path="res://weapons/enemy/magic_book/cast.wav" id="9_cast"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_0"]
+atlas = ExtResource("3_tex")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle_1"]
+atlas = ExtResource("3_tex")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_charge_0"]
+atlas = ExtResource("3_tex")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_charge_1"]
+atlas = ExtResource("3_tex")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cast_0"]
+atlas = ExtResource("3_tex")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cast_1"]
+atlas = ExtResource("3_tex")
+region = Rect2(80, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_book"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cast_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cast_1")
+}],
+"loop": false,
+"name": &"cast",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_charge_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_charge_1")
+}],
+"loop": true,
+"name": &"charge",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle_1")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 4.0
+}]
+
+[sub_resource type="Resource" id="Resource_charge_ev"]
+script = ExtResource("7_event")
+name = "charge"
+bus = ""
+volume = -4.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("8_charge")])
+
+[sub_resource type="Resource" id="Resource_cast_ev"]
+script = ExtResource("7_event")
+name = "cast"
+bus = ""
+volume = -2.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("9_cast")])
+
+[sub_resource type="Resource" id="Resource_circle_pattern"]
+script = ExtResource("6_pattern")
+spawn_radius = 6.0
+angle_offset_deg = 0.0
+alternate_half_step = true
+speed = 135.0
+amount_of_bullets = 10
+time_between_bullets = 0.0
+time_before_move = 0.0
+time_between_bullets_before_move = 0.0
+time_between_fire = 0.45
+continous_shoot_position = false
+
+[node name="MagicBook" node_paths=PackedStringArray("animated_sprite", "bullet_spawner") instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+animated_sprite = NodePath("AnimatedSprite2D")
+charge_duration = 0.42
+hover_offset = Vector2(10, -3)
+hover_amplitude = 2.2
+hover_speed = 4.6
+cast_ring_radius = 16.0
+kickback = 0.0
+bullet_spawner = NodePath("BulletSpawner")
+
+[node name="AnimatedSprite2D" parent="." index="0"]
+texture_filter = 1
+material = null
+position = Vector2(10, -3)
+sprite_frames = SubResource("SpriteFrames_book")
+animation = &"idle"
+
+[node name="SoundBank" parent="." index="1"]
+label = "magic_book"
+events = Array[ExtResource("7_event")]([SubResource("Resource_charge_ev"), SubResource("Resource_cast_ev")])
+
+[node name="BulletSpawner" parent="." index="2" instance=ExtResource("4_spawner")]
+position = Vector2(10, -3)
+target_position = Vector2(0, 0)
+bullet_props = ExtResource("5_bullet_props")
+bullet_pattern = SubResource("Resource_circle_pattern")

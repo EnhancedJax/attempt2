@@ -1,13 +1,21 @@
 class_name PlayerGrappleSlide extends State
 
+@export_group("Grapple Movement")
 @export var pull_speed: float = 340.0
 @export var arrival_distance: float = 16.0
 @export var release_momentum_factor: float = 0.45
+## Maximum perpendicular steering speed while grappling.
+@export var steer_speed: float = 105.0
+## Maximum steering deviation angle in degrees from the direct anchor line.
+@export var max_steer_angle_deg: float = 28.0
+## Smoothing responsiveness for lateral steering input.
+@export var steer_response: float = 10.0
 @export var slide_dust: CPUParticles2D
 
 var target_position: Vector2 = Vector2.ZERO
 var _active: bool = false
 var _last_dir: Vector2 = Vector2.ZERO
+var _steer_lateral: float = 0.0
 
 signal signal_grapple_slide_ended()
 
@@ -32,6 +40,7 @@ func stop_pull(apply_momentum: bool = true) -> void:
 func enter() -> void:
 	p = sm.player
 	_active = true
+	_steer_lateral = 0.0
 	p.extra_velocity = Vector2.ZERO
 	p.impulse_velocity = Vector2.ZERO
 	sm.animatedSprite.play("slide")
@@ -44,7 +53,7 @@ func update(delta: float) -> void:
 	_update_visual_direction()
 
 
-func physics_update(_delta: float) -> void:
+func physics_update(delta: float) -> void:
 	if not _active:
 		sm.on_child_transition(self, "Walk")
 		return
@@ -57,15 +66,27 @@ func physics_update(_delta: float) -> void:
 		sm.on_child_transition(self, "Walk")
 		return
 
-	_last_dir = to_target / dist
-	p.velocity = _last_dir * pull_speed
+	var pull_dir: Vector2 = to_target / dist
+	var perp_dir: Vector2 = Vector2(-pull_dir.y, pull_dir.x)
+	var input_dir: Vector2 = Input.get_vector("left", "right", "up", "down")
+	var desired_lateral: float = input_dir.dot(perp_dir) * steer_speed
+	_steer_lateral = lerpf(_steer_lateral, desired_lateral, minf(1.0, steer_response * delta))
+
+	var speed_adjust: float = 1.0 + clampf(input_dir.dot(pull_dir), -1.0, 1.0) * 0.12
+	var desired_velocity: Vector2 = pull_dir * (pull_speed * speed_adjust) + perp_dir * _steer_lateral
+	var max_angle_rad: float = deg_to_rad(max_steer_angle_deg)
+	var angle_diff: float = clampf(pull_dir.angle_to(desired_velocity), -max_angle_rad, max_angle_rad)
+	var clamped_dir: Vector2 = pull_dir.rotated(angle_diff)
+
+	_last_dir = clamped_dir
+	p.velocity = clamped_dir * desired_velocity.length()
 	p.move_and_slide()
 
 	if p.get_slide_collision_count() > 0:
 		var hit_wall: bool = false
 		for idx: int in range(p.get_slide_collision_count()):
 			var col: KinematicCollision2D = p.get_slide_collision(idx)
-			if col.get_normal().dot(_last_dir) < -0.5:
+			if col.get_normal().dot(pull_dir) < -0.65:
 				hit_wall = true
 				break
 		if hit_wall:
@@ -76,15 +97,19 @@ func physics_update(_delta: float) -> void:
 
 func exit() -> void:
 	_active = false
+	_steer_lateral = 0.0
 	if slide_dust != null:
 		slide_dust.emitting = false
 	signal_grapple_slide_ended.emit()
 
 
 func _update_visual_direction() -> void:
-	var to_target: Vector2 = target_position - p.global_position
-	if to_target.length_squared() > 1.0:
-		var dir: Vector2 = to_target.normalized()
+	var dir: Vector2 = _last_dir
+	if dir.length_squared() <= 0.01:
+		var to_target: Vector2 = target_position - p.global_position
+		if to_target.length_squared() > 1.0:
+			dir = to_target.normalized()
+	if dir.length_squared() > 0.01:
 		if dir.x != 0.0:
 			sm.animatedSprite.flip_h = dir.x < 0.0
 		if slide_dust != null:

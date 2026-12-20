@@ -1,5 +1,7 @@
 class_name GrenadeExplosionVfx extends Node2D
 
+const BASE_BLAST_RADIUS: float = 80.0
+
 @export_group("Explosion Timing")
 @export var blast_radius: float = 80.0
 @export var flash_duration: float = 0.28
@@ -11,11 +13,21 @@ class_name GrenadeExplosionVfx extends Node2D
 @export var dust_particles: CPUParticles2D
 
 var _elapsed: float = 0.0
+var _radius_scale: float = 1.0
+
+
+func configure(p_blast_radius: float) -> void:
+	blast_radius = maxf(20.0, p_blast_radius)
+	_radius_scale = clampf(blast_radius / BASE_BLAST_RADIUS, 0.55, 1.85)
+	if is_node_ready():
+		_apply_particle_scaling()
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	z_index = 20
+	_radius_scale = clampf(blast_radius / BASE_BLAST_RADIUS, 0.55, 1.85)
+	_apply_particle_scaling()
 	if smoke_particles != null:
 		smoke_particles.emitting = true
 	if ember_particles != null:
@@ -23,6 +35,25 @@ func _ready() -> void:
 	if dust_particles != null:
 		dust_particles.emitting = true
 	queue_redraw()
+
+
+func _apply_particle_scaling() -> void:
+	if is_equal_approx(_radius_scale, 1.0):
+		return
+	if smoke_particles != null:
+		smoke_particles.emission_sphere_radius = 14.0 * _radius_scale
+		smoke_particles.initial_velocity_min = 24.0 * _radius_scale
+		smoke_particles.initial_velocity_max = 95.0 * _radius_scale
+		smoke_particles.scale_amount_min = 5.0 * clampf(_radius_scale, 0.7, 1.35)
+		smoke_particles.scale_amount_max = 12.0 * clampf(_radius_scale, 0.7, 1.35)
+	if ember_particles != null:
+		ember_particles.emission_sphere_radius = 6.0 * _radius_scale
+		ember_particles.initial_velocity_min = 85.0 * _radius_scale
+		ember_particles.initial_velocity_max = 220.0 * _radius_scale
+	if dust_particles != null:
+		dust_particles.emission_sphere_radius = 10.0 * _radius_scale
+		dust_particles.initial_velocity_min = 45.0 * _radius_scale
+		dust_particles.initial_velocity_max = 145.0 * _radius_scale
 
 
 func _process(delta: float) -> void:

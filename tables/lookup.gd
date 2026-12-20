@@ -9,6 +9,7 @@ var _enemy_weapons: Dictionary = {}
 var _utilities: Array[UtilityType] = []
 var _texture_cache: Dictionary = {}
 var _room_pools: Array[RoomScenesList] = []
+var arsenal: ArsenalProgress = ArsenalProgress.new()
 
 class SpecialEnemyRoom:
 	var scene: PackedScene
@@ -49,6 +50,8 @@ class RoomScenesList:
 enum PICKUPS {
 	HEART,
 	HALF_HEART,
+	AMMO_PARTIAL,
+	AMMO_FULL,
 }
 
 func _ready() -> void:
@@ -56,6 +59,37 @@ func _ready() -> void:
 	_load_enemy_weapons()
 	_load_utilities()
 	_load_rooms()
+	_init_arsenal()
+
+
+func _init_arsenal() -> void:
+	var weapon_ids: Array[int] = get_all_ally_weapon_ids()
+	var utility_ids: Array[int] = get_droppable_utilities()
+	arsenal.initialize(weapon_ids, utility_ids)
+
+
+func get_all_ally_weapon_ids() -> Array[int]:
+	var ids: Array[int] = []
+	for k: Variant in _ally_weapons.keys():
+		ids.append(int(k))
+	ids.sort()
+	return ids
+
+
+func record_weapon_find(weapon_id: int) -> ArsenalProgress.FindRecordResult:
+	return arsenal.record_weapon_find(weapon_id)
+
+
+func record_utility_find(utility_id: int) -> ArsenalProgress.FindRecordResult:
+	return arsenal.record_utility_find(utility_id)
+
+
+func get_selected_loadout_weapons() -> Array[int]:
+	return arsenal.get_loadout_weapons()
+
+
+func get_selected_loadout_utility() -> int:
+	return arsenal.get_loadout_utility()
 
 func _load_ally_weapons() -> void:
 	if FileAccess.file_exists(ALLY_WEAPONS_DATA_PATH):
@@ -259,6 +293,8 @@ func get_pickups_cost(pickup_type: PICKUPS) -> int:
 	match pickup_type:
 		PICKUPS.HEART: return 10
 		PICKUPS.HALF_HEART: return 5
+		PICKUPS.AMMO_PARTIAL: return 12
+		PICKUPS.AMMO_FULL: return 20
 		_: return 0
 
 func get_special_enemy_room_list() -> Array[SpecialEnemyRoom]:

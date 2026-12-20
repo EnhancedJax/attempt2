@@ -304,6 +304,10 @@ kickback = 0.0
 bullet_spawner = NodePath("BulletSpawner")
 mag_size = 8
 reload_time = 1.0
+max_ammo = -1
+ejects_shells = true
+shell_type = 0
+shell_eject_offset = Vector2(9, -1)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 y_sort_enabled = true

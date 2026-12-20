@@ -219,10 +219,10 @@ func _to_local_canvas_pos(screen_pos: Vector2) -> Vector2:
 	return get_global_transform_with_canvas().affine_inverse() * screen_pos
 
 func _is_point_in_control(ctrl: Control, global_canvas_pos: Vector2) -> bool:
-	if ctrl == null or not ctrl.visible:
+	if ctrl == null or not ctrl.is_visible_in_tree():
 		return false
-	var rect: Rect2 = ctrl.get_global_rect()
-	return rect.has_point(global_canvas_pos)
+	var local_pos: Vector2 = ctrl.get_global_transform_with_canvas().affine_inverse() * global_canvas_pos
+	return Rect2(Vector2.ZERO, ctrl.size).has_point(local_pos)
 
 func _find_touch_index(touch_id: int) -> int:
 	for i: int in range(_active_touches.size()):
@@ -417,6 +417,8 @@ func _draw_player_marker(pulse: float) -> void:
 func _sync_visibility(should_show: bool) -> void:
 	visible = should_show
 	if should_show:
+		if Main.hud != null:
+			Main.hud.reset_touch_controls()
 		_hovered_room_id = -1
 		_combat_warn_flash = 0.0
 		_fit_view_to_discovered()

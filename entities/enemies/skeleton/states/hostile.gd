@@ -1,84 +1,93 @@
 extends State
 
-@export var BURST_COOLDOWN := 2.0
-var burst_timer := 0.0
-var cooldown_timer := 0.0
-var is_bursting := false
+@export_group("Attack Pacing")
+@export var BURST_COOLDOWN: float = 2.0
+@export var INITIAL_DELAY_MIN: float = 0.45
+@export var INITIAL_DELAY_MAX: float = 1.9
+@export var COOLDOWN_JITTER: float = 0.25
+@export var GLOBAL_FIRE_GAP: float = 0.34
 
-# New vars for movement behavior
-@export var IDEAL_DISTANCE := 200.0  # Distance to maintain from player
-@export var DISTANCE_TOLERANCE := 30.0  # How much deviation from ideal distance is acceptable
-@export var STRAFE_SPEED := 100.0
-@export var STRAFE_CHANGE_TIME := 1.5  # Time before changing strafe direction
-var strafe_direction := 1.0  # 1 for right, -1 for left
-var strafe_change_timer := 0.0
+@export_group("Movement")
+@export var IDEAL_DISTANCE: float = 200.0
+@export var DISTANCE_TOLERANCE: float = 30.0
+@export var STRAFE_SPEED: float = 100.0
+@export var STRAFE_CHANGE_TIME: float = 1.5
 
-func enter():
+var cooldown_timer: float = 0.0
+var _target_cooldown: float = 1.2
+var _retry_delay: float = 0.0
+var strafe_direction: float = 1.0
+var strafe_change_timer: float = 0.0
+
+
+func enter() -> void:
 	sm.animatedSprite.play("default")
-	randomize()
-	
-func physics_update(delta : float):
-	if p.velocity.length() > 0:
+	cooldown_timer = 0.0
+	_retry_delay = 0.0
+	_target_cooldown = randf_range(INITIAL_DELAY_MIN, maxf(INITIAL_DELAY_MIN + 0.1, INITIAL_DELAY_MAX))
+	strafe_direction = -1.0 if randf() < 0.5 else 1.0
+	strafe_change_timer = randf_range(0.0, STRAFE_CHANGE_TIME)
+
+
+func physics_update(delta: float) -> void:
+	var player: Player = Main.player
+	if player == null or not is_instance_valid(player) or player.is_dead:
+		p.velocity = Vector2.ZERO
 		p.physics_update(delta)
-	
-	var player = Main.player
-	var can_see_player = false
-	
-	# Update timers
-	if is_bursting:
-		# Immediately use weapon and reset burst state
-		sm.parent.weapon_node.handle_use(delta, false, false, true)
-		is_bursting = false
+		return
+
+	var can_see_player: bool = _check_line_of_sight(player)
+
+	# Staggered attack pacing so enemies never all shoot together.
+	if _retry_delay > 0.0:
+		_retry_delay = maxf(0.0, _retry_delay - delta)
 	else:
 		cooldown_timer += delta
-		if cooldown_timer >= BURST_COOLDOWN:
-			is_bursting = true
-			cooldown_timer = 0.0
-	
+		if cooldown_timer >= _target_cooldown and can_see_player and sm.parent.weapon_node != null:
+			if Main.request_enemy_fire_slot(sm.parent, GLOBAL_FIRE_GAP):
+				sm.parent.weapon_node.handle_use(delta, false, false, true)
+				cooldown_timer = 0.0
+				_target_cooldown = BURST_COOLDOWN * randf_range(1.0 - COOLDOWN_JITTER, 1.0 + COOLDOWN_JITTER)
+			else:
+				_retry_delay = randf_range(0.24, 0.54)
+
 	# Update strafe timer and direction
 	strafe_change_timer += delta
 	if strafe_change_timer >= STRAFE_CHANGE_TIME:
 		strafe_change_timer = 0.0
 		strafe_direction = -strafe_direction if randf() > 0.3 else strafe_direction
-	
-	# Cast rays in a fan pattern
-	for i in range(-1, 2):
-		var space_state = sm.parent.get_world_2d().direct_space_state
-		var query = PhysicsRayQueryParameters2D.create(
-			sm.parent.global_position,
-			player.global_position + Vector2(i * 16, 0),
-			2
-		)
-		query.exclude = [sm.parent]
-		var result = space_state.intersect_ray(query)
-		
-		if result and result.collider == player:
-			can_see_player = true
-			break
-	
+
 	if can_see_player:
-		# Calculate distance and direction to player
-		var to_player = player.global_position - sm.parent.global_position
-		var distance = to_player.length()
-		var direction = to_player.normalized()
-		
-		# Movement vector
-		var movement = Vector2.ZERO
-		
-		# Add strafe movement (perpendicular to player direction)
-		var strafe = Vector2(-direction.y, direction.x) * strafe_direction
+		var to_player: Vector2 = player.global_position - sm.parent.global_position
+		var distance: float = to_player.length()
+		var direction: Vector2 = to_player.normalized() if distance > 0.001 else Vector2.RIGHT
+
+		var movement: Vector2 = Vector2.ZERO
+		var strafe: Vector2 = Vector2(-direction.y, direction.x) * strafe_direction
 		movement += strafe * STRAFE_SPEED
-		
-		# Add movement towards or away from player based on distance
+
 		if distance > IDEAL_DISTANCE + DISTANCE_TOLERANCE:
 			movement += direction * STRAFE_SPEED
 		elif distance < IDEAL_DISTANCE - DISTANCE_TOLERANCE:
 			movement -= direction * STRAFE_SPEED
-		
-		# Apply movement using move_toward
-		p.velocity = p.velocity.move_toward(movement, 40000 * delta)
+
+		p.velocity = p.velocity.move_toward(movement, 40000.0 * delta)
 	else:
 		p.velocity = Vector2.ZERO
-	
-	# Call physics_update on sm.parent
+
 	p.physics_update(delta)
+
+
+func _check_line_of_sight(player: Player) -> bool:
+	var space_state: PhysicsDirectSpaceState2D = sm.parent.get_world_2d().direct_space_state
+	for i: int in range(-1, 2):
+		var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
+			sm.parent.global_position,
+			player.global_position + Vector2(float(i) * 10.0, 0.0),
+			3
+		)
+		query.exclude = [sm.parent.get_rid()]
+		var result: Variant = space_state.intersect_ray(query)
+		if result and result.collider == player:
+			return true
+	return false

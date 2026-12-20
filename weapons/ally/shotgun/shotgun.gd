@@ -19,12 +19,14 @@ func handle_reload() -> void:
 	$AnimatedSprite2D.play('reload')
 
 func handle_finish_reload() -> void:
-	mag_count = min(mag_size, mag_count + 1)
-	can_reload = mag_size > mag_count
+	ensure_ammo_initialized()
+	if is_infinite_ammo():
+		mag_count = mini(mag_size, mag_count + 1)
+	elif reserve_ammo > 0 and mag_count < mag_size:
+		mag_count += 1
+		reserve_ammo -= 1
+	can_reload = can_start_reload()
 	signal_weapon_did_reload.emit()
-	# if can_reload:
-	# 	handle_reload()
-	# else:
 	SoundManager.play("shotgun", "cycle")
 	$AnimatedSprite2D.play('idle')
 

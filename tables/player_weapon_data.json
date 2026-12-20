@@ -34,5 +34,23 @@
 	"desc": "3-round burst tactical rifle",
 	"rarity": 1.0,
 	"code_name": "burst_rifle"
+  },
+  "6": {
+	"name": "Dual Pistols",
+	"desc": "Fast twin pistols that target two enemies at once",
+	"rarity": 1.0,
+	"code_name": "dual_pistols"
+  },
+  "7": {
+	"name": "Explosive Rifle",
+	"desc": "Slow heavy rifle firing explosive 5-damage rounds",
+	"rarity": 2.0,
+	"code_name": "explosive_rifle"
+  },
+  "8": {
+	"name": "Rocket Launcher",
+	"desc": "Heavy ordnance dealing 20 explosive damage",
+	"rarity": 3.0,
+	"code_name": "rocket_launcher"
   }
 }

@@ -26,5 +26,11 @@ func _on_settings_button_pressed() -> void:
 
 
 func _on_quit_button_pressed() -> void:
+	Main.set_paused(false)
+	Router.navigate("/main_menu")
+
+
+func _on_restart_button_pressed() -> void:
+	Main.set_paused(false)
 	Input.action_press('dev_reload')
 	Input.action_release('dev_reload')

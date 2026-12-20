@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://b0go2xseedfsk" path="res://scenes/rooms/wave.gd" id="3_moahe"]
 [ext_resource type="Script" uid="uid://d4lhirdyf3f86" path="res://scenes/rooms/wave_enemy_props.gd" id="4_sam06"]
 [ext_resource type="PackedScene" uid="uid://dvecs081bwo7i" path="res://entities/enemies/skeleton/skeleton.tscn" id="5_oyb43"]
+[ext_resource type="PackedScene" path="res://entities/enemies/acolyte/acolyte.tscn" id="9_acolyte"]
 [ext_resource type="PackedScene" uid="uid://bjxxktcqu5a4e" path="res://scenes/rooms/misc/box.tscn" id="6_vasex"]
 [ext_resource type="PackedScene" uid="uid://chwi8otigrt27" path="res://scenes/rooms/misc/torch2.tscn" id="7_82t45"]
 [ext_resource type="PackedScene" uid="uid://c3eu1m043yw6d" path="res://scenes/rooms/misc/fire/fire_pot_2.tscn" id="8_t4ex6"]
@@ -12,7 +13,7 @@
 [sub_resource type="Resource" id="Resource_wbjso"]
 script = ExtResource("4_sam06")
 enemy = ExtResource("5_oyb43")
-spawn_count = 6
+spawn_count = 4
 spawn_delay = 0.0
 spawn_at_center = false
 spawn_center_offset = Vector2(0, 0)
@@ -20,15 +21,25 @@ enemy_is_boss = false
 boss_bgm = "boss"
 metadata/_custom_type_script = "uid://d4lhirdyf3f86"
 
+[sub_resource type="Resource" id="Resource_acolyte_s1"]
+script = ExtResource("4_sam06")
+enemy = ExtResource("9_acolyte")
+spawn_count = 2
+spawn_delay = 0.0
+spawn_at_center = false
+spawn_center_offset = Vector2(0, 0)
+enemy_is_boss = false
+boss_bgm = "boss"
+
 [sub_resource type="Resource" id="Resource_hc0k6"]
 script = ExtResource("3_moahe")
-wave_enemies = Array[ExtResource("4_sam06")]([SubResource("Resource_wbjso")])
+wave_enemies = Array[ExtResource("4_sam06")]([SubResource("Resource_wbjso"), SubResource("Resource_acolyte_s1")])
 metadata/_custom_type_script = "uid://b0go2xseedfsk"
 
 [sub_resource type="Resource" id="Resource_pj2bl"]
 script = ExtResource("4_sam06")
 enemy = ExtResource("5_oyb43")
-spawn_count = 5
+spawn_count = 3
 spawn_delay = 0.0
 spawn_at_center = false
 spawn_center_offset = Vector2(0, 0)
@@ -36,9 +47,19 @@ enemy_is_boss = false
 boss_bgm = "boss"
 metadata/_custom_type_script = "uid://d4lhirdyf3f86"
 
+[sub_resource type="Resource" id="Resource_acolyte_s2"]
+script = ExtResource("4_sam06")
+enemy = ExtResource("9_acolyte")
+spawn_count = 2
+spawn_delay = 0.0
+spawn_at_center = false
+spawn_center_offset = Vector2(0, 0)
+enemy_is_boss = false
+boss_bgm = "boss"
+
 [sub_resource type="Resource" id="Resource_aiqd5"]
 script = ExtResource("3_moahe")
-wave_enemies = Array[ExtResource("4_sam06")]([SubResource("Resource_pj2bl")])
+wave_enemies = Array[ExtResource("4_sam06")]([SubResource("Resource_pj2bl"), SubResource("Resource_acolyte_s2")])
 metadata/_custom_type_script = "uid://b0go2xseedfsk"
 
 [sub_resource type="Resource" id="Resource_um8wg"]

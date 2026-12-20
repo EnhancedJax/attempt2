@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://oue2kr2eaavc" path="res://scenes/rooms/room_base.tscn" id="1_351je"]
 [ext_resource type="Script" uid="uid://c3qj4srig7lck" path="res://scenes/rooms/waves.gd" id="2_0ihxw"]
 [ext_resource type="PackedScene" uid="uid://dvecs081bwo7i" path="res://entities/enemies/skeleton/skeleton.tscn" id="2_pee45"]
+[ext_resource type="PackedScene" path="res://entities/enemies/acolyte/acolyte.tscn" id="5_acolyte"]
 [ext_resource type="PackedScene" uid="uid://bjxxktcqu5a4e" path="res://scenes/rooms/misc/box.tscn" id="3_1t734"]
 [ext_resource type="Script" uid="uid://b0go2xseedfsk" path="res://scenes/rooms/wave.gd" id="3_s1ct4"]
 [ext_resource type="Script" uid="uid://d4lhirdyf3f86" path="res://scenes/rooms/wave_enemy_props.gd" id="4_u6fhh"]
@@ -10,7 +11,17 @@
 [sub_resource type="Resource" id="Resource_06lt0"]
 script = ExtResource("4_u6fhh")
 enemy = ExtResource("2_pee45")
-spawn_count = 4
+spawn_count = 3
+spawn_delay = 0.0
+spawn_at_center = false
+spawn_center_offset = Vector2(0, 0)
+enemy_is_boss = false
+boss_bgm = "boss"
+
+[sub_resource type="Resource" id="Resource_acolyte_w1"]
+script = ExtResource("4_u6fhh")
+enemy = ExtResource("5_acolyte")
+spawn_count = 1
 spawn_delay = 0.0
 spawn_at_center = false
 spawn_center_offset = Vector2(0, 0)
@@ -19,7 +30,7 @@ boss_bgm = "boss"
 
 [sub_resource type="Resource" id="Resource_rkn63"]
 script = ExtResource("3_s1ct4")
-wave_enemies = Array[ExtResource("4_u6fhh")]([SubResource("Resource_06lt0")])
+wave_enemies = Array[ExtResource("4_u6fhh")]([SubResource("Resource_06lt0"), SubResource("Resource_acolyte_w1")])
 metadata/_custom_type_script = "uid://b0go2xseedfsk"
 
 [sub_resource type="Resource" id="Resource_0ihxw"]
@@ -33,9 +44,19 @@ enemy_is_boss = false
 boss_bgm = "boss"
 metadata/_custom_type_script = "uid://d4lhirdyf3f86"
 
+[sub_resource type="Resource" id="Resource_acolyte_w2"]
+script = ExtResource("4_u6fhh")
+enemy = ExtResource("5_acolyte")
+spawn_count = 1
+spawn_delay = 0.0
+spawn_at_center = false
+spawn_center_offset = Vector2(0, 0)
+enemy_is_boss = false
+boss_bgm = "boss"
+
 [sub_resource type="Resource" id="Resource_s1ct4"]
 script = ExtResource("3_s1ct4")
-wave_enemies = Array[ExtResource("4_u6fhh")]([SubResource("Resource_0ihxw")])
+wave_enemies = Array[ExtResource("4_u6fhh")]([SubResource("Resource_0ihxw"), SubResource("Resource_acolyte_w2")])
 metadata/_custom_type_script = "uid://b0go2xseedfsk"
 
 [sub_resource type="Resource" id="Resource_8t8rb"]

@@ -40,7 +40,8 @@ func _on_body_entered(body: Node2D) -> void:
 				active_damage_tickers.append(ticker)
 
 func handle_hit(body: Node2D) -> void:
-	signal_hit.emit(body.ATTACK)
+	if body.ATTACK != null and body.ATTACK.damage > 0:
+		signal_hit.emit(body.ATTACK)
 	if body.has_method("handle_hit"):
 		body.handle_hit()
 

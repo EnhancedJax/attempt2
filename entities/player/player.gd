@@ -46,13 +46,20 @@ signal signal_player_death()
 func _ready():
 	super._ready()
 	Main.register_player(self)
-	# Ensure there is a valid equipped weapon
+	# Apply Home Screen Arsenal loadout
+	var selected_weapons: Array[int] = Lookup.get_selected_loadout_weapons()
+	if not selected_weapons.is_empty():
+		weapons = selected_weapons
+	equipped_weapon_index = 0
 	if equipped_weapon_index < weapons.size():
 		equip_weapon(weapons[equipped_weapon_index])
-	if initial_utility_id >= 0:
-		var init_util: Lookup.UtilityType = Lookup.get_utility(initial_utility_id)
+
+	var selected_utility: int = Lookup.get_selected_loadout_utility()
+	var start_util_id: int = selected_utility if selected_utility >= 0 else initial_utility_id
+	if start_util_id >= 0:
+		var init_util: Lookup.UtilityType = Lookup.get_utility(start_util_id)
 		if init_util != null and init_util.scene != null:
-			equip_utility(initial_utility_id)
+			equip_utility(start_util_id)
 	
 	invincibility_timer.timeout.connect(func(): is_invincible = false)
 	label.visible = false
@@ -137,7 +144,7 @@ func _handle_weapon_switch() -> void:
 		equip_weapon(weapons[equipped_weapon_index])
 
 func _handle_reload_input() -> void:
-	if Input.is_action_just_pressed("reload") and weapon_node and weapon_node.can_reload:
+	if Input.is_action_just_pressed("reload") and weapon_node and weapon_node.can_start_reload():
 		weapon_node.call_reload()
 
 func get_aim_position() -> Vector2:
@@ -248,6 +255,7 @@ func equip_weapon(weapon_id: int) -> Lookup.WeaponType:
 			weapon_nodes.append(weapon_node)
 	
 	# update UI and label
+	weapon_node.ensure_ammo_initialized()
 	label.visible = true
 	label.text = weapon.name
 	label_timeout.start()
@@ -294,8 +302,94 @@ func pickup_weapon(weapon_id: int) -> int:
 		equip_weapon(weapon_id)
 		return -1
 
-func _update_ui_ammo():
-	Main.update_ammo_ui(weapon_node.mag_count, weapon_node.mag_size)
+func _update_ui_ammo() -> void:
+	if weapon_node == null:
+		return
+	weapon_node.ensure_ammo_initialized()
+	Main.update_ammo_ui(weapon_node.mag_count, weapon_node.mag_size, weapon_node.reserve_ammo, weapon_node.max_ammo)
+
+
+func show_status_label(text_value: String) -> void:
+	if label == null or label_timeout == null:
+		return
+	label.text = text_value
+	label.visible = true
+	label_timeout.start()
+
+
+func _ensure_all_weapon_nodes_ready() -> void:
+	for idx: int in range(weapons.size()):
+		if idx < weapon_nodes.size() and weapon_nodes[idx] != null:
+			weapon_nodes[idx].ensure_ammo_initialized()
+
+
+func can_pickup_ammo() -> bool:
+	_ensure_all_weapon_nodes_ready()
+	for w: WeaponBase in weapon_nodes:
+		if w != null and not w.is_infinite_ammo() and not w.is_ammo_full():
+			return true
+	return false
+
+
+func get_lowest_ammo_ratio() -> float:
+	_ensure_all_weapon_nodes_ready()
+	var lowest: float = 1.0
+	for w: WeaponBase in weapon_nodes:
+		if w != null and not w.is_infinite_ammo():
+			lowest = minf(lowest, w.get_ammo_ratio())
+	return lowest
+
+
+func pickup_ammo(is_full_ammo: bool = false) -> bool:
+	_ensure_all_weapon_nodes_ready()
+	if not can_pickup_ammo():
+		return false
+
+	var active_weapon: WeaponBase = weapon_node as WeaponBase
+	var total_added: int = 0
+
+	if is_full_ammo:
+		# Classic Gungeon Green Ammo Box: 100% refill for active gun (or fallback to another depleted gun).
+		var target_weapon: WeaponBase = null
+		if active_weapon != null and not active_weapon.is_infinite_ammo() and not active_weapon.is_ammo_full():
+			target_weapon = active_weapon
+		else:
+			for w: WeaponBase in weapon_nodes:
+				if w != null and not w.is_infinite_ammo() and not w.is_ammo_full():
+					target_weapon = w
+					break
+		if target_weapon != null:
+			total_added = target_weapon.refill_ammo_full()
+		if total_added > 0:
+			show_status_label("MAX AMMO!")
+	else:
+		# Classic Gungeon Spread Ammo Box: 50% refill for active (or most depleted) + 20% for all other guns.
+		var primary_target: WeaponBase = null
+		if active_weapon != null and not active_weapon.is_infinite_ammo() and not active_weapon.is_ammo_full():
+			primary_target = active_weapon
+		else:
+			var lowest_ratio: float = 2.0
+			for w: WeaponBase in weapon_nodes:
+				if w != null and not w.is_infinite_ammo() and not w.is_ammo_full():
+					var ratio: float = w.get_ammo_ratio()
+					if ratio < lowest_ratio:
+						lowest_ratio = ratio
+						primary_target = w
+
+		for w: WeaponBase in weapon_nodes:
+			if w == null or w.is_infinite_ammo() or w.is_ammo_full():
+				continue
+			if w == primary_target:
+				total_added += w.refill_ammo_fraction(0.5)
+			else:
+				total_added += w.refill_ammo_fraction(0.2)
+		if total_added > 0:
+			show_status_label("+AMMO")
+
+	if total_added > 0:
+		_update_ui_ammo()
+		return true
+	return false
 
 func pickup_heart(is_full_heart: bool = true) -> void:
 	_health.heal(2 if is_full_heart else 1)

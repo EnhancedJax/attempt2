@@ -49,8 +49,13 @@ func interaction_action(_ref: InteractionSource, _params: Array[int]) -> void:
 		available_utilities.erase(Main.player.equipped_utility_id)
 	if not available_utilities.is_empty() and randf() < 0.5:
 		available_utilities.shuffle()
-		var util_pos: Vector2 = $ItemSpawnPosition.global_position + Vector2(0.0, 22.0)
+		var util_pos: Vector2 = $ItemSpawnPosition.global_position + Vector2(-14.0, 22.0)
 		PickupManager.spawn_utility(util_pos, available_utilities[0], false)
+
+	# Spawn a partial ammo box alongside chest loot (40% chance)
+	if randf() < 0.4:
+		var ammo_pos: Vector2 = $ItemSpawnPosition.global_position + Vector2(14.0, 22.0)
+		PickupManager.spawn_ammo(ammo_pos, false, false)
 		
 	var coin = coin_scene.instantiate()
 	coin.count = 5

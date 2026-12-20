@@ -2,12 +2,12 @@ class_name RepulseProjectile extends GrenadeProjectileBase
 
 @export_group("Repulse Settings")
 @export var vfx_scene: PackedScene
-@export var blast_radius: float = 96.0
-@export var min_pull_strength: float = 80.0
-@export var max_pull_strength: float = 420.0
-@export var pull_distance_multiplier: float = 5.5
-@export var pull_damping: float = 7.5
-@export var camera_shake_strength: float = 7.0
+@export var blast_radius: float = 128.0
+@export var min_pull_strength: float = 200.0
+@export var max_pull_strength: float = 680.0
+@export var pull_distance_multiplier: float = 7.8
+@export var pull_damping: float = 5.8
+@export var camera_shake_strength: float = 10.0
 @export var sound_bank_label: String = "repulse_grenade"
 
 @export_group("Visual References")

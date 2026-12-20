@@ -42,6 +42,7 @@ var _cache_player_health: int = 0
 
 var _has_interactions : bool = false
 var _minimap_touch_index: int = -1
+var _ammo_reserve_label: Label = null
 
 func _ready() -> void:
 	Main.register_hud(self)
@@ -56,23 +57,85 @@ func _ready() -> void:
 		utility_joystick.signal_aim_updated.connect(_on_utility_aim_updated)
 		utility_joystick.signal_aim_released.connect(_on_utility_aim_released)
 		utility_joystick.signal_secondary_pressed.connect(_on_utility_secondary_pressed)
+	_setup_ammo_reserve_label()
 	_update_initial_settings()
 
+
+func _setup_ammo_reserve_label() -> void:
+	if ammo_indicator == null or _ammo_reserve_label != null:
+		return
+	var parent_node: Node = ammo_indicator.get_parent()
+	if parent_node == null:
+		return
+	_ammo_reserve_label = Label.new()
+	_ammo_reserve_label.name = "AmmoReserveLabel"
+	_ammo_reserve_label.z_index = 1001
+	_ammo_reserve_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ammo_reserve_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ammo_reserve_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_ammo_reserve_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_ammo_reserve_label.size_flags_vertical = Control.SIZE_SHRINK_END
+	_ammo_reserve_label.add_theme_font_size_override("font_size", 7)
+	_ammo_reserve_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.95))
+	_ammo_reserve_label.add_theme_constant_override("outline_size", 2)
+	parent_node.add_child(_ammo_reserve_label)
+	_ammo_reserve_label.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_ammo_reserve_label.offset_left = -48.0
+	_ammo_reserve_label.offset_right = 48.0
+	_ammo_reserve_label.offset_top = -22.0
+	_ammo_reserve_label.offset_bottom = -11.0
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		reset_touch_controls()
+
+
+func reset_touch_controls() -> void:
+	_minimap_touch_index = -1
+	if utility_joystick != null:
+		utility_joystick.cancel_interaction()
+	if action_button != null and action_button.has_method("release_touch"):
+		action_button.call("release_touch")
+	var btn_script: Script = load("res://hud/button.gd") as Script
+	if btn_script != null:
+		btn_script.call("release_all_active_buttons")
+	if aim_stick != null and aim_stick.has_method("_reset"):
+		aim_stick.call("_reset")
+	var left_stick: Node = get_node_or_null("ControlMargin/LeftJoystickPositioner/Virtual Joystick")
+	if left_stick != null and left_stick.has_method("_reset"):
+		left_stick.call("_reset")
+
+
 func _input(event: InputEvent) -> void:
+	if get_tree().paused or Main.is_paused or not is_visible_in_tree():
+		return
 	if minimap_toggle_button == null or full_map == null or full_map.is_open():
 		return
+	if is_instance_valid(Main.control) and "is_transitioning" in Main.control and bool(Main.control.get("is_transitioning")):
+		return
+
 	if event is InputEventScreenTouch:
 		var touch: InputEventScreenTouch = event as InputEventScreenTouch
-		var inside: bool = minimap_toggle_button.get_global_rect().has_point(touch.position)
-		if touch.pressed:
-			if inside and _minimap_touch_index == -1:
-				_minimap_touch_index = touch.index
-				get_viewport().set_input_as_handled()
-		elif touch.index == _minimap_touch_index:
-			_minimap_touch_index = -1
-			if inside:
-				_on_minimap_toggle_pressed()
+		_handle_minimap_pointer(touch.index, touch.pressed, touch.position)
+	elif event is InputEventMouseButton:
+		if not bool(ProjectSettings.get_setting("input_devices/pointing/emulate_touch_from_mouse")):
+			var mb: InputEventMouseButton = event as InputEventMouseButton
+			if mb.button_index == MOUSE_BUTTON_LEFT:
+				_handle_minimap_pointer(0, mb.pressed, mb.position)
+
+
+func _handle_minimap_pointer(pointer_index: int, pressed: bool, pointer_pos: Vector2) -> void:
+	var local_pos: Vector2 = minimap_toggle_button.get_global_transform_with_canvas().affine_inverse() * pointer_pos
+	var inside: bool = Rect2(Vector2.ZERO, minimap_toggle_button.size).has_point(local_pos)
+	if pressed:
+		if inside and _minimap_touch_index == -1:
+			_minimap_touch_index = pointer_index
 			get_viewport().set_input_as_handled()
+	elif pointer_index == _minimap_touch_index:
+		_minimap_touch_index = -1
+		if inside:
+			_on_minimap_toggle_pressed()
+		get_viewport().set_input_as_handled()
 
 func _update_initial_settings():
 	_update_margins(display_margin, GGS.get_value_state(display_margin_setting))
@@ -108,9 +171,14 @@ func _update_margins(container: MarginContainer, size: int):
 func _update_aim_stick(is_self_aim: bool):
 	if _has_interactions:
 		action_button.visible = true
+		action_button.process_mode = Node.PROCESS_MODE_INHERIT
 		_display_aim_stick(false)
 	else:
-		action_button.visible = not is_self_aim
+		var show_action: bool = not is_self_aim
+		action_button.visible = show_action
+		action_button.process_mode = Node.PROCESS_MODE_INHERIT if show_action else Node.PROCESS_MODE_DISABLED
+		if not show_action and action_button.has_method("release_touch"):
+			action_button.call("release_touch")
 		_display_aim_stick(is_self_aim)
 
 func _display_aim_stick(display: bool):
@@ -119,6 +187,8 @@ func _display_aim_stick(display: bool):
 		aim_stick.process_mode = Node.PROCESS_MODE_INHERIT
 		aim_stick.size = stick_size
 	else:
+		if aim_stick.has_method("_reset"):
+			aim_stick.call("_reset")
 		aim_stick.visible = false
 		aim_stick.process_mode = Node.PROCESS_MODE_DISABLED
 		aim_stick.size = Vector2.ZERO
@@ -237,12 +307,30 @@ func update_shield(is_active: bool):
 	shield_active = is_active
 	update_health(_cache_player_health, _cache_player_max_health)
 
-func update_ammo(count: int, max: int):
-	ammo_indicator_bar.max_value = max
-	ammo_indicator_bar.value = count
-	ammo_indicator.text = "/".repeat(max)
+func update_ammo(count: int, max_mag: int, reserve: int = -1, max_ammo: int = -1) -> void:
+	var safe_max: int = maxi(1, max_mag)
+	ammo_indicator_bar.max_value = safe_max
+	ammo_indicator_bar.value = clampi(count, 0, safe_max)
+	ammo_indicator.text = "/".repeat(mini(safe_max, 30))
 	ammo_indicator_bar.size = ammo_indicator.get_minimum_size()
-	ammo_indicator_bar.position.x = (ammo_indicator.size.x - ammo_indicator_bar.size.x) / 2
+	ammo_indicator_bar.position.x = (ammo_indicator.size.x - ammo_indicator_bar.size.x) / 2.0
+
+	if _ammo_reserve_label != null:
+		if max_ammo <= 0 or reserve < 0:
+			_ammo_reserve_label.text = "%d / INF" % [maxi(0, count)]
+			_ammo_reserve_label.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0, 0.92))
+		else:
+			var total_left: int = maxi(0, count) + maxi(0, reserve)
+			if total_left <= 0:
+				_ammo_reserve_label.text = "EMPTY (0/%d)" % [max_ammo]
+				_ammo_reserve_label.add_theme_color_override("font_color", Color(1.0, 0.34, 0.3, 1.0))
+			else:
+				_ammo_reserve_label.text = "%d / %d" % [maxi(0, count), maxi(0, reserve)]
+				var ratio: float = float(total_left) / float(maxi(1, max_ammo))
+				if ratio <= 0.25:
+					_ammo_reserve_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.28, 1.0))
+				else:
+					_ammo_reserve_label.add_theme_color_override("font_color", Color(0.95, 0.95, 0.95, 0.95))
 
 func draw_minimap(n):
 	minimap_generator.draw_minimap(n)

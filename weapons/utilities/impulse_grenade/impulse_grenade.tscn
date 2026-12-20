@@ -35,11 +35,15 @@ streams = Array[AudioStream]([ExtResource("7_phase_wav")])
 [node name="ImpulseGrenade" type="Node2D"]
 script = ExtResource("1_grenade_script")
 projectile_scene = ExtResource("2_projectile_scene")
+min_throw_distance = 8.0
+flight_duration_min = 0.12
+flight_duration_max = 0.24
+arc_height_max = 18.0
 utility_name = "Impulse Grenade"
 max_charges = 3
 refill_time = 10.0
 use_cooldown = 0.0
-max_throw_distance = 140.0
+max_throw_distance = 64.0
 
 [node name="SoundBank" type="Node" parent="."]
 script = ExtResource("3_sound_bank")
