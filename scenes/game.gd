@@ -5,6 +5,8 @@ extends Control
 @export var world_root: Node2D
 @export var game_viewport: SubViewport
 @export var tile_layer: DungeonManager
+## Listener in the root viewport so SoundManager's 2D pool tracks the SubViewport camera.
+@export var audio_listener: AudioListener2D
 @export var floors: Array[DungeonFloor]
 @export_group("Transition")
 @export var transition: FloorTransition
@@ -23,8 +25,22 @@ func _ready() -> void:
 	Main.register_world_root(world_root)
 	Main.register_control(self)
 	Main.signal_teleport_requested.connect(_on_teleport_requested)
+	if audio_listener != null:
+		audio_listener.make_current()
+		_sync_audio_listener()
 	_lock_controls()
 	await _load_floor()
+
+func _process(_delta: float) -> void:
+	_sync_audio_listener()
+
+func _sync_audio_listener() -> void:
+	if audio_listener == null:
+		return
+	if is_instance_valid(Main.camera):
+		audio_listener.global_position = Main.camera.get_screen_center_position()
+	elif is_instance_valid(Main.player):
+		audio_listener.global_position = Main.player.global_position
 
 func _exit_tree() -> void:
 	if Main.signal_teleport_requested.is_connected(_on_teleport_requested):

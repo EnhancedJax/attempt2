@@ -76,7 +76,7 @@ pitch = 1.0
 streams = Array[AudioStream]([ExtResource("14_mwyo0")])
 metadata/_custom_type_script = "uid://d3sjvr8ju7j8h"
 
-[node name="GameLevel" type="Control" node_paths=PackedStringArray("hud", "world_root", "game_viewport", "tile_layer", "transition", "enemy_layer", "crosshair_layer", "player_states")]
+[node name="GameLevel" type="Control" node_paths=PackedStringArray("hud", "world_root", "game_viewport", "tile_layer", "audio_listener", "transition", "enemy_layer", "crosshair_layer", "player_states")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -88,6 +88,7 @@ hud = NodePath("Viewport/HUD")
 world_root = NodePath("GameViewportContainer/GameViewport/World")
 game_viewport = NodePath("GameViewportContainer/GameViewport")
 tile_layer = NodePath("GameViewportContainer/GameViewport/World/TileLayer")
+audio_listener = NodePath("AudioListener2D")
 floors = Array[ExtResource("floor")]([ExtResource("depths")])
 transition = NodePath("Transition/Blackout")
 enemy_layer = NodePath("GameViewportContainer/GameViewport/World/EnemyLayer")
@@ -167,6 +168,8 @@ script = ExtResource("11_5ay1a")
 label = "game"
 events = Array[ExtResource("12_ldkr4")]([SubResource("Resource_s76x2"), SubResource("Resource_77hjl")])
 metadata/_custom_type_script = "uid://b7r334bhuu4yk"
+
+[node name="AudioListener2D" type="AudioListener2D" parent="."]
 
 [node name="Transition" type="CanvasLayer" parent="."]
 layer = 10
