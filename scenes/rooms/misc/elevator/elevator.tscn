@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/rooms/misc/elevator/elevator.gd" id="1_lift"]
+[ext_resource type="SpriteFrames" uid="uid://6dhnbvdxlb3e" path="res://scenes/rooms/misc/elevator/elevator_frames.tres" id="2_frames"]
+[ext_resource type="Script" uid="uid://dc22gq5yerjkj" path="res://scenes/rooms/misc/elevator/elevator.gd" id="1_lift"]
 
 [sub_resource type="CanvasItemMaterial" id="Metal"]
 light_mode = 1
@@ -23,8 +24,34 @@ doors = NodePath("Doors")
 gate = NodePath("Housing/Gate")
 sensor = NodePath("Boarding")
 
-[node name="Doors" type="Node2D" parent="."]
+[node name="Cabin" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("2_frames")
+animation = &"cabin"
+centered = false
+
+[node name="Doors" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
 material = SubResource("Metal")
+sprite_frames = ExtResource("2_frames")
+animation = &"idle_closed"
+autoplay = "idle_closed"
+centered = false
+metadata/_aseprite_wizard_interface_config_ = {
+"pending_changes": {}
+}
+metadata/_aseprite_wizard_config_ = {
+"embed_tex": false,
+"layers": [],
+"o_ex_p": "",
+"o_folder": "",
+"o_name": "",
+"only_visible": false,
+"should_round_fps": false,
+"slice": "",
+"source": "res://scenes/rooms/misc/elevator/elevator.aseprite"
+}
+metadata/_aseprite_wizard_source_file_hash_ = "d7a50b41b1c90ce82693c9dd3b73ede4"
 
 [node name="Housing" type="StaticBody2D" parent="."]
 collision_mask = 0
