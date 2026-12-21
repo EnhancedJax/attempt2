@@ -14,7 +14,6 @@ var player_secondary_autoaim_target : Node2D = null
 var player_camera_enemy_target : Node2D = null
 var interactions: Array[Interaction]
 var is_paused: bool = false
-const floor_item = preload("res://scenes/interactions/floor_item/floor_item.tscn")
 const ENEMY_SWITCH_MINIMUM_DISTANCE = 64
 var player_room_at: RoomBase = null
 
