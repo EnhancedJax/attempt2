@@ -257,6 +257,39 @@ func _check_overlapping_targets(hit_dir: Vector2) -> void:
 	var bodies: Array[Node2D] = hit_area.get_overlapping_bodies()
 	for body: Node2D in bodies:
 		_try_pierce_target(body, hit_dir)
+	_check_overlapping_enemy_hurtboxes(hit_dir)
+
+
+func _check_overlapping_enemy_hurtboxes(hit_dir: Vector2) -> void:
+	if not is_inside_tree() or hit_area == null:
+		return
+	var hit_col: CollisionShape2D = _find_collision_shape(hit_area)
+	if hit_col == null or hit_col.shape == null:
+		return
+	var hit_xform: Transform2D = hit_col.global_transform
+	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
+	for node: Node in enemies:
+		if not is_instance_valid(node) or _hit_targets.has(node):
+			continue
+		if node is EntityBase:
+			var entity: EntityBase = node as EntityBase
+			if entity.is_ally or entity.is_dead:
+				continue
+		var hurtbox: HurtboxComponent = _find_hurtbox(node)
+		if hurtbox == null:
+			continue
+		var hurtbox_col: CollisionShape2D = _find_collision_shape(hurtbox)
+		if hurtbox_col == null or hurtbox_col.disabled or hurtbox_col.shape == null:
+			continue
+		if hit_col.shape.collide(hit_xform, hurtbox_col.shape, hurtbox_col.global_transform):
+			_try_pierce_target(node, hit_dir)
+
+
+func _find_collision_shape(parent: Node) -> CollisionShape2D:
+	for child: Node in parent.get_children():
+		if child is CollisionShape2D:
+			return child as CollisionShape2D
+	return null
 
 
 func _try_pierce_target(target: Node, hit_dir: Vector2) -> void:
@@ -279,10 +312,10 @@ func _try_pierce_target(target: Node, hit_dir: Vector2) -> void:
 
 	var attack: AttackBase = AttackBase.new()
 	attack.damage = damage
-	attack.knockback_vector = hit_dir * 60.0
+	attack.knockback_vector = Vector2.ZERO if target is BossBase else hit_dir * 60.0
 	hurtbox.signal_hit.emit(attack)
 
-	if target is EntityBase:
+	if target is EntityBase and not (target is BossBase):
 		var entity_target: EntityBase = target as EntityBase
 		if not entity_target.is_invincible:
 			entity_target.apply_impulse(hit_dir * knockback_magnitude, 10.0)

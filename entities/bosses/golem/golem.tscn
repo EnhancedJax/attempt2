@@ -731,6 +731,7 @@ height = 60.0
 collision_layer = 20
 script = ExtResource("2_57rg2")
 state_machine = NodePath("StateMachine")
+is_ally = false
 
 [node name="PointLight2D" type="PointLight2D" parent="." index="0"]
 position = Vector2(0, 1)

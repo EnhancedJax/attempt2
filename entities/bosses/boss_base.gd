@@ -4,6 +4,7 @@ signal signal_boss_health_deducted(value: int, max: int)
 signal signal_boss_health_depleted()
 
 func _ready() -> void:
+	is_ally = false
 	super._ready()
 	Main.register_boss(self)
 
