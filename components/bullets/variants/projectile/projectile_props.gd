@@ -5,7 +5,7 @@ extends BulletProps
 @export var sprite_texture : CompressedTexture2D
 @export var should_rotate : bool = true
 @export var has_shadow : bool = true
-@export var life_time : int = 30
+@export var life_time : float = 30.0
 @export var bullet_pierce_count : int = 0
 @export var bullet_bounce_count : int = 0
 # trailing etc.
