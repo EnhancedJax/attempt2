@@ -58,4 +58,7 @@ func exit() -> void:
 
 
 func _set_invincible(value: bool) -> void:
-	player_hurtbox.set_collision_mask_value(2, !value)
+	if p is Player:
+		(p as Player).set_slide_bullet_dodge(value)
+	elif player_hurtbox != null:
+		player_hurtbox.set_collision_mask_value(2, !value)

@@ -10,12 +10,16 @@ class_name PlayerGrappleSlide extends State
 @export var max_steer_angle_deg: float = 28.0
 ## Smoothing responsiveness for lateral steering input.
 @export var steer_response: float = 10.0
+## Brief bullet-dodge grace window (in seconds) kept after grapple detach momentum.
+@export var post_detach_dodge_grace: float = 0.15
+@export var player_hurtbox: HurtboxComponent
 @export var slide_dust: CPUParticles2D
 
 var target_position: Vector2 = Vector2.ZERO
 var _active: bool = false
 var _last_dir: Vector2 = Vector2.ZERO
 var _steer_lateral: float = 0.0
+var _suppress_exit_grace: bool = false
 
 signal signal_grapple_slide_ended()
 
@@ -31,6 +35,7 @@ func stop_pull(apply_momentum: bool = true) -> void:
 	if not _active:
 		return
 	_active = false
+	_suppress_exit_grace = not apply_momentum
 	if apply_momentum and p != null and _last_dir != Vector2.ZERO:
 		p.apply_impulse(_last_dir * (pull_speed * release_momentum_factor), 9.0)
 	if sm != null and sm.current_state == self:
@@ -41,6 +46,8 @@ func enter() -> void:
 	p = sm.player
 	_active = true
 	_steer_lateral = 0.0
+	_suppress_exit_grace = false
+	_set_bullet_dodge(true, 0.0)
 	p.extra_velocity = Vector2.ZERO
 	p.impulse_velocity = Vector2.ZERO
 	sm.animatedSprite.play("slide")
@@ -98,9 +105,19 @@ func physics_update(delta: float) -> void:
 func exit() -> void:
 	_active = false
 	_steer_lateral = 0.0
+	var grace: float = 0.0 if _suppress_exit_grace else post_detach_dodge_grace
+	_suppress_exit_grace = false
+	_set_bullet_dodge(false, grace)
 	if slide_dust != null:
 		slide_dust.emitting = false
 	signal_grapple_slide_ended.emit()
+
+
+func _set_bullet_dodge(active: bool, grace_duration: float) -> void:
+	if p is Player:
+		(p as Player).set_grapple_bullet_dodge(active, grace_duration)
+	elif player_hurtbox != null:
+		player_hurtbox.set_collision_mask_value(2, not active)
 
 
 func _update_visual_direction() -> void:

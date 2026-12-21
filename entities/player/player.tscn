@@ -806,8 +806,9 @@ player_hurtbox = NodePath("../../HurtboxComponent")
 curve = SubResource("Curve_bectd")
 slide_dust = NodePath("../../SlideDust")
 
-[node name="GrappleSlide" type="Node" parent="StateMachine" index="6" node_paths=PackedStringArray("slide_dust")]
+[node name="GrappleSlide" type="Node" parent="StateMachine" index="6" node_paths=PackedStringArray("player_hurtbox", "slide_dust")]
 script = ExtResource("15_grapple_slide")
+player_hurtbox = NodePath("../../HurtboxComponent")
 slide_dust = NodePath("../../SlideDust")
 
 [node name="Label" type="Label" parent="." index="7"]

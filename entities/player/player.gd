@@ -27,6 +27,9 @@ var self_aim_setting : ggsSetting = preload("res://game_settings/self_aim.tres")
 var _is_impulse_phasing: bool = false
 var _impulse_phase_timer: float = 0.0
 var _impulse_phase_elapsed: float = 0.0
+var _is_slide_dodging: bool = false
+var _is_grapple_dodging: bool = false
+var _grapple_dodge_grace_timer: float = 0.0
 
 # Changed: cache for weapon nodes as an array wherein each slot corresponds to an inventory slot.
 var weapon_nodes: Array[WeaponBase] = []
@@ -81,6 +84,10 @@ func _on_debug_mode_changed() -> void:
 		self.set_collision_mask_value(1, true)
 
 func _physics_process(delta: float) -> void:
+	if _grapple_dodge_grace_timer > 0.0:
+		_grapple_dodge_grace_timer = maxf(0.0, _grapple_dodge_grace_timer - delta)
+		if _grapple_dodge_grace_timer <= 0.0:
+			_sync_bullet_dodge_mask()
 	if _is_impulse_phasing:
 		_impulse_phase_timer -= delta
 		_impulse_phase_elapsed += delta
@@ -277,8 +284,39 @@ func handle_shield_timeout():
 	Main.update_shield_ui(true)
 
 func do_die():
+	clear_bullet_dodge()
 	SoundManager.play('player', 'death')
 	signal_player_death.emit()
+
+
+func set_slide_bullet_dodge(active: bool) -> void:
+	_is_slide_dodging = active
+	_sync_bullet_dodge_mask()
+
+
+func set_grapple_bullet_dodge(active: bool, grace_duration: float = 0.0) -> void:
+	_is_grapple_dodging = active
+	if active:
+		_grapple_dodge_grace_timer = 0.0
+	elif grace_duration > 0.0:
+		_grapple_dodge_grace_timer = maxf(_grapple_dodge_grace_timer, grace_duration)
+	else:
+		_grapple_dodge_grace_timer = 0.0
+	_sync_bullet_dodge_mask()
+
+
+func clear_bullet_dodge() -> void:
+	_is_slide_dodging = false
+	_is_grapple_dodging = false
+	_grapple_dodge_grace_timer = 0.0
+	_sync_bullet_dodge_mask()
+
+
+func _sync_bullet_dodge_mask() -> void:
+	if _hurtbox == null:
+		return
+	var is_dodging: bool = _is_slide_dodging or _is_grapple_dodging or _grapple_dodge_grace_timer > 0.0
+	_hurtbox.set_collision_mask_value(2, not is_dodging)
 
 func pickup_weapon(weapon_id: int) -> int:
 	"""
