@@ -304,21 +304,54 @@ func is_position_on_screen(world_pos: Vector2) -> bool:
 	var screen_pos: Vector2 = viewport.get_canvas_transform() * world_pos
 	return viewport.get_visible_rect().has_point(screen_pos)
 
-func _has_line_of_sight(space_state: PhysicsDirectSpaceState2D, from_pos: Vector2, enemy: Node2D) -> bool:
-	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(from_pos, enemy.global_position, 1)
+func _is_breakable_prop(collider: Object) -> bool:
+	if collider is CollisionObject2D:
+		return (collider as CollisionObject2D).get_collision_layer_value(4)
+	return false
+
+func _has_clear_line_of_sight(space_state: PhysicsDirectSpaceState2D, from_pos: Vector2, enemy: Node2D) -> bool:
+	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(from_pos, enemy.global_position, 1 | 8)
+	var exclude_rids: Array[RID] = []
+	if is_instance_valid(player):
+		exclude_rids.append(player.get_rid())
 	if enemy is CollisionObject2D:
-		query.exclude = [(enemy as CollisionObject2D).get_rid()]
+		exclude_rids.append((enemy as CollisionObject2D).get_rid())
+	query.exclude = exclude_rids
 	var result: Variant = space_state.intersect_ray(query)
 	return result.is_empty() or result.collider == enemy
+
+func _has_line_of_sight(space_state: PhysicsDirectSpaceState2D, from_pos: Vector2, enemy: Node2D) -> bool:
+	var exclude_rids: Array[RID] = []
+	if is_instance_valid(player):
+		exclude_rids.append(player.get_rid())
+	if enemy is CollisionObject2D:
+		exclude_rids.append((enemy as CollisionObject2D).get_rid())
+
+	for _step: int in range(12):
+		var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(from_pos, enemy.global_position, 1)
+		query.exclude = exclude_rids
+		var result: Variant = space_state.intersect_ray(query)
+		if result.is_empty() or result.collider == enemy:
+			return true
+		var hit_collider: Object = result.collider
+		if _is_breakable_prop(hit_collider):
+			exclude_rids.append((hit_collider as CollisionObject2D).get_rid())
+			continue
+		return false
+	return false
 
 func _update_player_autoaim_target() -> void:
 	if is_instance_valid(player):
 		var pos: Vector2 = player.global_position
 		var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
-		var closest_autoaim_enemy: Node2D = null
-		var closest_autoaim_distance: float = INF
-		var closest_los_enemy: Node2D = null
-		var closest_los_distance: float = INF
+		var closest_clear_autoaim_enemy: Node2D = null
+		var closest_clear_autoaim_distance: float = INF
+		var closest_breakable_autoaim_enemy: Node2D = null
+		var closest_breakable_autoaim_distance: float = INF
+		var closest_clear_los_enemy: Node2D = null
+		var closest_clear_los_distance: float = INF
+		var closest_breakable_los_enemy: Node2D = null
+		var closest_breakable_los_distance: float = INF
 		var fallback_enemy: Node2D = null
 		var fallback_distance: float = INF
 		var space_state: PhysicsDirectSpaceState2D = player.get_world_2d().direct_space_state
@@ -343,63 +376,101 @@ func _update_player_autoaim_target() -> void:
 		if player_camera_enemy_target and not enemies.has(player_camera_enemy_target):
 			player_camera_enemy_target = null
 
-		var valid_onscreen_los_enemies: Array[Node2D] = []
+		var valid_clear_onscreen_enemies: Array[Node2D] = []
+		var valid_breakable_onscreen_enemies: Array[Node2D] = []
 		for enemy: Node in enemies:
 			if enemy is CharacterBody2D:
+				if enemy is EntityBase and (enemy as EntityBase).is_dead:
+					continue
 				var enemy_node: Node2D = enemy as Node2D
 				var dist: float = pos.distance_squared_to(enemy_node.global_position)
 				# Store as fallback for camera in case no enemies are in line of sight
 				if dist < fallback_distance:
 					fallback_distance = dist
 					fallback_enemy = enemy_node
-				# Check direct line of sight
-				if _has_line_of_sight(space_state, pos, enemy_node):
-					if dist < closest_los_distance:
-						closest_los_distance = dist
-						closest_los_enemy = enemy_node
-					# Auto-aim also requires the enemy to be on screen
-					var screen_pos: Vector2 = canvas_transform * enemy_node.global_position
-					if viewport_rect.has_point(screen_pos):
-						valid_onscreen_los_enemies.append(enemy_node)
-						if dist < closest_autoaim_distance:
-							closest_autoaim_distance = dist
-							closest_autoaim_enemy = enemy_node
+				var screen_pos: Vector2 = canvas_transform * enemy_node.global_position
+				var is_on_screen: bool = viewport_rect.has_point(screen_pos)
+				# Prefer unobstructed LOS; allow through-breakable LOS as fallback tier
+				if _has_clear_line_of_sight(space_state, pos, enemy_node):
+					if dist < closest_clear_los_distance:
+						closest_clear_los_distance = dist
+						closest_clear_los_enemy = enemy_node
+					if is_on_screen:
+						valid_clear_onscreen_enemies.append(enemy_node)
+						if dist < closest_clear_autoaim_distance:
+							closest_clear_autoaim_distance = dist
+							closest_clear_autoaim_enemy = enemy_node
+				elif _has_line_of_sight(space_state, pos, enemy_node):
+					if dist < closest_breakable_los_distance:
+						closest_breakable_los_distance = dist
+						closest_breakable_los_enemy = enemy_node
+					if is_on_screen:
+						valid_breakable_onscreen_enemies.append(enemy_node)
+						if dist < closest_breakable_autoaim_distance:
+							closest_breakable_autoaim_distance = dist
+							closest_breakable_autoaim_enemy = enemy_node
 
 		# Store previous auto-aim target before updating current target
 		player_autoaim_previous_target = player_autoaim_target
 
-		# Handle auto-aim target switching logic (direct LOS and on screen only, no fallback)
-		if closest_autoaim_enemy:
-			if player_autoaim_target and player_autoaim_target != closest_autoaim_enemy:
+		# Handle auto-aim target switching logic (prefer unobstructed on-screen enemies;
+		# fall back to breakable-occluded on-screen enemies when no unobstructed enemy is visible)
+		var using_clear_tier: bool = closest_clear_autoaim_enemy != null
+		var chosen_autoaim_enemy: Node2D = closest_clear_autoaim_enemy if using_clear_tier else closest_breakable_autoaim_enemy
+		var chosen_autoaim_distance: float = closest_clear_autoaim_distance if using_clear_tier else closest_breakable_autoaim_distance
+
+		if chosen_autoaim_enemy:
+			if player_autoaim_target and player_autoaim_target != chosen_autoaim_enemy:
 				var current_screen_pos: Vector2 = canvas_transform * player_autoaim_target.global_position
-				var is_current_valid: bool = viewport_rect.has_point(current_screen_pos) and _has_line_of_sight(space_state, pos, player_autoaim_target)
+				var current_has_tier_los: bool = (
+					_has_clear_line_of_sight(space_state, pos, player_autoaim_target)
+					if using_clear_tier
+					else _has_line_of_sight(space_state, pos, player_autoaim_target)
+				)
+				var is_current_valid: bool = viewport_rect.has_point(current_screen_pos) and current_has_tier_los
 				if is_current_valid:
 					var current_distance: float = pos.distance_squared_to(player_autoaim_target.global_position)
-					if closest_autoaim_distance < current_distance - ENEMY_SWITCH_MINIMUM_DISTANCE * ENEMY_SWITCH_MINIMUM_DISTANCE:
-						player_autoaim_target = closest_autoaim_enemy
+					if chosen_autoaim_distance < current_distance - ENEMY_SWITCH_MINIMUM_DISTANCE * ENEMY_SWITCH_MINIMUM_DISTANCE:
+						player_autoaim_target = chosen_autoaim_enemy
 				else:
-					player_autoaim_target = closest_autoaim_enemy
+					player_autoaim_target = chosen_autoaim_enemy
 			else:
-				player_autoaim_target = closest_autoaim_enemy
+				player_autoaim_target = chosen_autoaim_enemy
 		else:
 			player_autoaim_target = null
 
-		# Pick a distinct secondary target on screen with direct LOS (for multi-target weapons like Dual Pistols)
+		# Pick a distinct secondary target on screen (prefer unobstructed first, then through-breakables)
 		var best_secondary: Node2D = null
 		var best_secondary_dist: float = INF
-		for candidate: Node2D in valid_onscreen_los_enemies:
+		for candidate: Node2D in valid_clear_onscreen_enemies:
 			if candidate == player_autoaim_target:
 				continue
 			var c_dist: float = pos.distance_squared_to(candidate.global_position)
 			if c_dist < best_secondary_dist:
 				best_secondary_dist = c_dist
 				best_secondary = candidate
+		if best_secondary == null:
+			for candidate: Node2D in valid_breakable_onscreen_enemies:
+				if candidate == player_autoaim_target:
+					continue
+				var c_dist: float = pos.distance_squared_to(candidate.global_position)
+				if c_dist < best_secondary_dist:
+					best_secondary_dist = c_dist
+					best_secondary = candidate
 		player_secondary_autoaim_target = best_secondary
 
-		# Handle camera target switching logic (unchanged: pans towards out-of-LOS and off-screen enemies)
+		# Handle camera target switching logic (unobstructed > through-breakables > fallback)
+		var cam_using_clear: bool = closest_clear_los_enemy != null
+		var closest_los_enemy: Node2D = closest_clear_los_enemy if cam_using_clear else closest_breakable_los_enemy
+		var closest_los_distance: float = closest_clear_los_distance if cam_using_clear else closest_breakable_los_distance
 		if closest_los_enemy:
 			if player_camera_enemy_target and player_camera_enemy_target != closest_los_enemy:
-				if _has_line_of_sight(space_state, pos, player_camera_enemy_target):
+				var current_cam_los: bool = (
+					_has_clear_line_of_sight(space_state, pos, player_camera_enemy_target)
+					if cam_using_clear
+					else _has_line_of_sight(space_state, pos, player_camera_enemy_target)
+				)
+				if current_cam_los:
 					var current_cam_distance: float = pos.distance_squared_to(player_camera_enemy_target.global_position)
 					if closest_los_distance < current_cam_distance - ENEMY_SWITCH_MINIMUM_DISTANCE * ENEMY_SWITCH_MINIMUM_DISTANCE:
 						player_camera_enemy_target = closest_los_enemy
@@ -419,7 +490,7 @@ func get_secondary_target_for_aim(primary_aim_pos: Vector2, primary_target: Node
 	if primary_target == null and is_instance_valid(player_secondary_autoaim_target):
 		return player_secondary_autoaim_target
 
-	# Self-aim or fallback: find a distinct on-screen LOS enemy not right on the primary aim ray
+	# Self-aim or fallback: find a distinct on-screen enemy (prefer unobstructed, then through-breakables)
 	var origin: Vector2 = player.global_position
 	var primary_dir: Vector2 = (primary_aim_pos - origin).normalized()
 	var space_state: PhysicsDirectSpaceState2D = player.get_world_2d().direct_space_state
@@ -430,8 +501,10 @@ func get_secondary_target_for_aim(primary_aim_pos: Vector2, primary_target: Node
 	var canvas_transform: Transform2D = viewport.get_canvas_transform()
 
 	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
-	var best_enemy: Node2D = null
-	var best_dist: float = INF
+	var best_clear_enemy: Node2D = null
+	var best_clear_dist: float = INF
+	var best_breakable_enemy: Node2D = null
+	var best_breakable_dist: float = INF
 	var nearest_on_ray: Node2D = primary_target
 
 	if nearest_on_ray == null and primary_dir.length_squared() > 0.01:
@@ -459,12 +532,15 @@ func get_secondary_target_for_aim(primary_aim_pos: Vector2, primary_target: Node
 		var screen_pos: Vector2 = canvas_transform * enemy_node.global_position
 		if not viewport_rect.has_point(screen_pos):
 			continue
-		if not _has_line_of_sight(space_state, origin, enemy_node):
-			continue
 		var dist_sq: float = origin.distance_squared_to(enemy_node.global_position)
-		if dist_sq < best_dist:
-			best_dist = dist_sq
-			best_enemy = enemy_node
+		if _has_clear_line_of_sight(space_state, origin, enemy_node):
+			if dist_sq < best_clear_dist:
+				best_clear_dist = dist_sq
+				best_clear_enemy = enemy_node
+		elif _has_line_of_sight(space_state, origin, enemy_node):
+			if dist_sq < best_breakable_dist:
+				best_breakable_dist = dist_sq
+				best_breakable_enemy = enemy_node
 
-	return best_enemy
+	return best_clear_enemy if best_clear_enemy != null else best_breakable_enemy
 		
