@@ -52,6 +52,10 @@ func get_tests() -> Array[String]:
 		"test_utility_charges_refill_and_cooldown",
 		"test_arsenal_progress_unlocks_and_loadout",
 		"test_dungeon_graph_builder_invariants",
+		"test_death_cause_framework_formatting",
+		"test_run_stats_and_ad_service_continue",
+		"test_game_over_shaders_compile",
+		"test_game_over_ui_layout_landscape_and_portrait",
 	]
 
 
@@ -403,4 +407,121 @@ func test_dungeon_graph_builder_invariants(ctx: TestContext) -> bool:
 		ctx.assert_true(links_symmetric, "seed %d neighbour links are symmetric" % run_idx)
 		ctx.assert_true(elevator_top_clear, "seed %d ENTRANCE/EXIT have no TOP door" % run_idx)
 		ctx.assert_eq(visited.size(), rooms.size(), "seed %d all rooms reachable from entrance" % run_idx)
+	return true
+
+
+func test_death_cause_framework_formatting(ctx: TestContext) -> bool:
+	var bullet_cause: DeathCause = DeathCause.create("Skeleton", "Pistol", DeathCause.Category.BULLET)
+	ctx.assert_eq(bullet_cause.get_display_text(), "Shot down by Skeleton (Pistol)", "bullet death cause formats source + attack")
+
+	var laser_cause: DeathCause = DeathCause.create("Golem", "Beam Laser", DeathCause.Category.LASER)
+	ctx.assert_eq(laser_cause.get_display_text(), "Vaporized by Golem (Beam Laser)", "laser death cause formats cleanly")
+
+	var contact_cause: DeathCause = DeathCause.create("Golem", "", DeathCause.Category.CONTACT)
+	ctx.assert_eq(contact_cause.get_display_text(), "Crushed by Golem", "contact death cause without attack name")
+
+	var custom_cause: DeathCause = DeathCause.create("Firewall", "Spike", DeathCause.Category.HAZARD, null, "Fried by Server Rack")
+	ctx.assert_eq(custom_cause.get_display_text(), "Fried by Server Rack", "custom_message overrides default formatting")
+
+	var unknown_cause: DeathCause = DeathCause.create_unknown()
+	ctx.assert_eq(unknown_cause.get_display_text(), "Eliminated in the Datacenter", "unknown death cause uses fallback copy")
+
+	var cloned: DeathCause = bullet_cause.duplicate_cause()
+	cloned.source_name = "Modified"
+	ctx.assert_eq(bullet_cause.source_name, "Skeleton", "duplicate_cause isolates copies")
+	return true
+
+
+func test_run_stats_and_ad_service_continue(ctx: TestContext) -> bool:
+	var stats: RunStats = RunStats.new()
+	stats.tick_time(125.7)
+	stats.record_coins_gained(10)
+	stats.record_coins_gained(-5) # spending must not reduce coins_gained
+	stats.record_enemy_killed()
+	stats.record_enemy_killed()
+	stats.record_bullet_shot(14)
+
+	ctx.assert_eq(stats.format_time_played(), "02:05", "time_played formats MM:SS")
+	ctx.assert_eq(stats.coins_gained, 10, "coins_gained tracks positive gains only")
+	ctx.assert_eq(stats.enemies_killed, 2, "enemies_killed increments")
+	ctx.assert_eq(stats.bullets_shot, 14, "bullets_shot increments")
+	ctx.assert_true(stats.can_continue(), "player can continue once per run initially")
+
+	var ad_service: AdService = AdService.new()
+	var tracker: SignalTracker = SignalTracker.new()
+	ad_service.request_continue_ad(func(rewarded: bool) -> void:
+		tracker.count += 1
+		tracker.last_bool = rewarded
+	)
+	ctx.assert_eq(tracker.count, 1, "AdService stub resolves callback synchronously")
+	ctx.assert_true(tracker.last_bool, "AdService stub grants continue reward")
+
+	stats.mark_continue_used()
+	ctx.assert_false(stats.can_continue(), "second continue blocked after 1 continue used")
+
+	stats.reset()
+	ctx.assert_eq(stats.coins_gained, 0, "reset clears coins_gained")
+	ctx.assert_eq(stats.enemies_killed, 0, "reset clears enemies_killed")
+	ctx.assert_eq(stats.bullets_shot, 0, "reset clears bullets_shot")
+	ctx.assert_true(stats.can_continue(), "reset restores continue availability")
+	return true
+
+
+func test_game_over_shaders_compile(ctx: TestContext) -> bool:
+	var shader_paths: Array[String] = [
+		"res://screens/game_over/death_digitalize_screen.gdshader",
+		"res://screens/game_over/revive_shimmer.gdshader",
+	]
+	for path: String in shader_paths:
+		var shader: Shader = load(path) as Shader
+		ctx.assert_not_null(shader, "shader loads: %s" % path)
+		if shader != null:
+			var uniforms: Array = shader.get_shader_uniform_list()
+			ctx.assert_gt(float(uniforms.size()), 0.0, "shader compiles with uniforms: %s" % path)
+	return true
+
+
+func test_game_over_ui_layout_landscape_and_portrait(ctx: TestContext) -> bool:
+	var overlay_scene: PackedScene = load("res://screens/game_over/game_over_overlay.tscn") as PackedScene
+	ctx.assert_not_null(overlay_scene, "game_over_overlay.tscn loads")
+	if overlay_scene == null:
+		return true
+
+	var sizes: Array[Vector2i] = [Vector2i(448, 238), Vector2i(238, 448)]
+	var stats: RunStats = RunStats.new()
+	stats.tick_time(95.0)
+	stats.record_coins_gained(24)
+	stats.record_enemy_killed()
+	stats.record_bullet_shot(42)
+	stats.set_death_cause(DeathCause.create("Golem", "Beam Laser", DeathCause.Category.LASER))
+
+	for vp_size: Vector2i in sizes:
+		var vp: SubViewport = SubViewport.new()
+		vp.size = vp_size
+		ctx.tree.root.add_child(vp)
+
+		var overlay: GameOverOverlay = overlay_scene.instantiate() as GameOverOverlay
+		vp.add_child(overlay)
+		overlay.visible = true
+		overlay.ui_root.visible = true
+		overlay.ui_root.modulate.a = 1.0
+		overlay._populate_ui(stats)
+		overlay._update_responsive_layout()
+		await ctx.wait_frames(2)
+
+		var screen_rect: Rect2 = Rect2(Vector2.ZERO, Vector2(vp_size))
+		for node: Node in overlay.ui_root.find_children("*", "Control", true, false):
+			var ctrl: Control = node as Control
+			if ctrl.is_visible_in_tree():
+				ctx.assert_true(
+					screen_rect.encloses(ctrl.get_global_rect()),
+					"GameOver control %s fits inside %s (rect=%s)" % [overlay.ui_root.get_path_to(ctrl), vp_size, ctrl.get_global_rect()]
+				)
+
+		overlay._focus_primary_button()
+		ctx.assert_not_null(vp.gui_get_focus_owner(), "GameOver primary button grabs focus at %s" % vp_size)
+
+		vp.queue_free()
+		await ctx.wait_frames(1)
+
 	return true

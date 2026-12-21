@@ -47,6 +47,8 @@ func initialize(_bullet_data: Variant, _start_rotation: float):
 		ATTACK.knockback_vector = Vector2(bullet_data.knockback_magnitude, 0)
 		if bullet_data.time_laser_active > 0:
 			ATTACK.damage_tick_interval = bullet_data.damage_tick_interval
+		if not bullet_data.is_player_bullet:
+			ATTACK.death_cause = DeathCause.create("Enemy", "Laser", DeathCause.Category.LASER)
 	
 	# Setup raycast to point right (will be rotated with node)
 	raycast.target_position = Vector2.RIGHT * MAX_DISTANCE
@@ -76,10 +78,12 @@ func initialize(_bullet_data: Variant, _start_rotation: float):
 	line.width = current_width
 	
 	# Set collision layers
+	add_to_group("bullet")
 	if bullet_data.is_player_bullet:
 		self.set_collision_layer_value(3, true)
 		raycast.set_collision_mask_value(3, true) 
 	else:
+		add_to_group("enemy_bullet")
 		self.set_collision_layer_value(2, true)
 		raycast.set_collision_mask_value(2, true)
 	
@@ -421,6 +425,19 @@ func _disable():
 		origin_particle_instance.emitting = false
 	if laser_particle_instance:
 		laser_particle_instance.emitting = false
+
+func set_death_cause(cause: DeathCause) -> void:
+	if ATTACK != null and cause != null:
+		ATTACK.death_cause = cause.duplicate_cause()
+
+
+func force_clear() -> void:
+	_disable()
+	if hit_particle_instance != null:
+		hit_particle_instance.queue_free()
+		hit_particle_instance = null
+	signal_bullet_removed.emit()
+
 
 # External control method
 func laser_stop():

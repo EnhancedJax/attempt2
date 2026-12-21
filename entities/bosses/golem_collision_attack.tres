@@ -1,9 +1,20 @@
-[gd_resource type="Resource" script_class="AttackBase" load_steps=2 format=3 uid="uid://dr2atbs2o2i2t"]
+[gd_resource type="Resource" script_class="AttackBase" load_steps=5 format=3 uid="uid://dr2atbs2o2i2t"]
 
 [ext_resource type="Script" uid="uid://de4sh4ok3rjrr" path="res://weapons/attack_base.gd" id="1_d8f7v"]
+[ext_resource type="Script" path="res://components/death_cause/death_cause.gd" id="2_cause"]
+[ext_resource type="Texture2D" path="res://entities/bosses/golem/profile.png" id="3_icon"]
+
+[sub_resource type="Resource" id="Resource_golem_contact"]
+script = ExtResource("2_cause")
+source_name = "Golem"
+attack_name = "Body Slam"
+category = 3
+icon = ExtResource("3_icon")
+custom_message = ""
 
 [resource]
 script = ExtResource("1_d8f7v")
 damage = 1
 damage_tick_interval = 1.0
+death_cause = SubResource("Resource_golem_contact")
 metadata/_custom_type_script = "uid://de4sh4ok3rjrr"

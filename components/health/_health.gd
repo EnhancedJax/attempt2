@@ -26,7 +26,13 @@ func heal(amount: int):
 	signal_health_healed.emit(health, MAX_HEALTH)
 	_check_dead()
 
+func restore_full() -> void:
+	is_dead = false
+	health = MAX_HEALTH
+	signal_health_healed.emit(health, MAX_HEALTH)
+
 func _check_dead() -> void:
 	if health <= 0:
 		health = 0
+		is_dead = true
 		signal_health_depleted.emit()

@@ -75,6 +75,10 @@ static func _apply_blast_damage(
 		var attack: AttackBase = AttackBase.new()
 		attack.damage = damage
 		attack.knockback_vector = knockback
+		var source_label: String = origin_node.name if origin_node != null else "Explosion"
+		if owner_to_ignore is EntityBase:
+			source_label = (owner_to_ignore as EntityBase).get_display_name()
+		attack.death_cause = DeathCause.create(source_label, "Explosion", DeathCause.Category.EXPLOSION)
 		hurtbox.signal_hit.emit(attack)
 
 		if target_node is EntityBase:

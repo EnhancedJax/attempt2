@@ -1,5 +1,8 @@
 class_name Player extends EntityBase
 
+const COIN_DROP_TEXTURE: Texture2D = preload("res://scenes/coin/Coin.png")
+const REVIVE_SHIMMER_SHADER: Shader = preload("res://screens/game_over/revive_shimmer.gdshader")
+
 # Inventory: each element is the weapon ID. If the same ID appears twice, the player owns two separate instances.
 var weapons : Array[int] = [0]
 var equipped_weapon_index : int = 0
@@ -45,6 +48,11 @@ var is_reloading: bool = false
 var _last_aiming_at : Vector2 = Vector2.ZERO
 var _last_aiming_direction : Vector2 = Vector2.ZERO
 var is_shield_active : bool = true
+var last_hit_death_cause: DeathCause = null
+var _default_invincibility_wait_time: float = 0.6
+var _revive_aura_material: ShaderMaterial = null
+var _pre_revive_sprite_material: Material = null
+var _revive_aura_time: float = 0.0
 
 signal signal_weapon_equipped()
 signal signal_player_death()
@@ -67,7 +75,8 @@ func _ready():
 		if init_util != null and init_util.scene != null:
 			equip_utility(start_util_id)
 	
-	invincibility_timer.timeout.connect(func(): is_invincible = false)
+	_default_invincibility_wait_time = invincibility_timer.wait_time
+	invincibility_timer.timeout.connect(_on_invincibility_timeout)
 	label.visible = false
 	label_timeout.timeout.connect(handle_label_timeout)
 	shield_timer.timeout.connect(handle_shield_timeout)
@@ -114,6 +123,9 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if is_dead:
 		return
+	if _revive_aura_material != null:
+		_revive_aura_time += delta
+		_revive_aura_material.set_shader_parameter("anim_time", _revive_aura_time)
 	super._process(delta)
 	if weapon_node:
 		_handle_weapon_update(delta)
@@ -211,7 +223,7 @@ func _on_weapon_did_reload():
 	label_timeout.start()
 
 func _on_hitbox_hit(attack: AttackBase):
-	if is_invincible:
+	if is_dead or is_invincible:
 		return
 	
 	# Apply knockback force
@@ -228,12 +240,15 @@ func _on_hitbox_hit(attack: AttackBase):
 		#animationPlayer.play("take_attack")
 		SoundManager.play('player', 'shield_crack')
 	else:
+		last_hit_death_cause = attack.death_cause.duplicate_cause() if attack.death_cause != null else null
 		shield_timer.start()
 		_health.take_damage(attack.damage)
 
 	# Start brief invincibility
-	is_invincible = true
-	invincibility_timer.start()
+	if not is_dead:
+		is_invincible = true
+		invincibility_timer.wait_time = _default_invincibility_wait_time
+		invincibility_timer.start()
 	
 
 func _on_health_deducted(health: int, max_health: int):
@@ -299,10 +314,128 @@ func handle_shield_timeout():
 	shield_timer.stop()
 	Main.update_shield_ui(true)
 
-func do_die():
+func do_die() -> void:
+	Main.record_player_death_cause(last_hit_death_cause)
+	cancel_active_utility()
 	clear_bullet_dodge()
+	is_reloading = false
+	reload_progress_bar.visible = false
+	reload_progress_bar.value = 0.0
+	is_just_pressed_fire = false
+	is_holding_down_fire = false
+	shield_timer.stop()
+	invincibility_timer.stop()
+	is_invincible = false
+	_clear_revive_aura()
+	if _hurtbox != null:
+		_hurtbox.set_deferred("monitoring", false)
 	SoundManager.play('player', 'death')
 	signal_player_death.emit()
+
+
+func collect_death_drop_items() -> Array[DeathDropItem]:
+	var items: Array[DeathDropItem] = []
+	for weapon_id: int in weapons:
+		var tex: Texture2D = Lookup.get_weapon_texture(weapon_id)
+		if tex != null:
+			items.append(DeathDropItem.new(tex, 1.0, false))
+
+	if equipped_utility_id >= 0:
+		var util_tex: Texture2D = Lookup.get_utility_texture(equipped_utility_id)
+		if util_tex != null:
+			items.append(DeathDropItem.new(util_tex, 0.95, false))
+
+	var coin_burst_count: int = clampi(Main.coins, 0, 10)
+	for _i: int in range(coin_burst_count):
+		items.append(DeathDropItem.new(COIN_DROP_TEXTURE, 0.9, true, Color(1.0, 0.94, 0.72, 1.0)))
+
+	_append_extra_death_drops(items)
+	return items
+
+
+## Extensible hook for future tokens, passives, or relic drops on death.
+func _append_extra_death_drops(_items: Array[DeathDropItem]) -> void:
+	pass
+
+
+func revive(invincibility_duration: float = 2.5) -> void:
+	is_dead = false
+	last_hit_death_cause = null
+	process_mode = Node.PROCESS_MODE_INHERIT
+	set_process(true)
+	visible = true
+	velocity = Vector2.ZERO
+	extra_velocity = Vector2.ZERO
+	impulse_velocity = Vector2.ZERO
+	is_just_pressed_fire = false
+	is_holding_down_fire = false
+	_can_hold_down_fire = true
+
+	_health.restore_full()
+	is_shield_active = true
+	shield_timer.stop()
+	Main.update_shield_ui(true)
+	Main.update_health_ui()
+
+	if animatedSprite2D != null:
+		animatedSprite2D.visible = true
+		animatedSprite2D.play(&"idle")
+
+	var sm: StateMachine = get_node_or_null("StateMachine") as StateMachine
+	if sm != null:
+		sm.process_mode = Node.PROCESS_MODE_INHERIT
+		if sm.current_state != null:
+			sm.on_child_transition(sm.current_state, "Idle")
+
+	if equipped_weapon_index < weapon_nodes.size() and weapon_nodes[equipped_weapon_index] != null:
+		weapon_node = weapon_nodes[equipped_weapon_index]
+		weapon_node.visible = true
+		_update_ui_ammo()
+	elif equipped_weapon_index < weapons.size():
+		equip_weapon(weapons[equipped_weapon_index])
+
+	if _hurtbox != null:
+		_hurtbox.monitoring = true
+	_sync_bullet_dodge_mask()
+
+	_apply_revive_aura()
+	is_invincible = true
+	invincibility_timer.stop()
+	invincibility_timer.wait_time = maxf(_default_invincibility_wait_time, invincibility_duration)
+	invincibility_timer.start()
+
+
+func _on_invincibility_timeout() -> void:
+	is_invincible = false
+	invincibility_timer.wait_time = _default_invincibility_wait_time
+	_clear_revive_aura()
+
+
+func _apply_revive_aura() -> void:
+	if animatedSprite2D == null:
+		return
+	if _revive_aura_material == null:
+		_pre_revive_sprite_material = animatedSprite2D.material
+	_revive_aura_material = ShaderMaterial.new()
+	_revive_aura_material.shader = REVIVE_SHIMMER_SHADER
+	_revive_aura_material.set_shader_parameter("shimmer_progress", -0.3)
+	_revive_aura_material.set_shader_parameter("aura_strength", 0.72)
+	_revive_aura_material.set_shader_parameter("flash_white", 0.35)
+	_revive_aura_time = 0.0
+	animatedSprite2D.material = _revive_aura_material
+
+	var aura_tween: Tween = create_tween()
+	aura_tween.set_parallel(true)
+	aura_tween.tween_property(_revive_aura_material, "shader_parameter/shimmer_progress", 1.35, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	aura_tween.tween_property(_revive_aura_material, "shader_parameter/flash_white", 0.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	aura_tween.tween_property(_revive_aura_material, "shader_parameter/aura_strength", 0.25, 0.65).set_delay(0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _clear_revive_aura() -> void:
+	if _revive_aura_material != null and animatedSprite2D != null:
+		animatedSprite2D.material = _pre_revive_sprite_material
+	_revive_aura_material = null
+	_pre_revive_sprite_material = null
 
 
 func set_slide_bullet_dodge(active: bool) -> void:

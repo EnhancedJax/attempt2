@@ -3,6 +3,9 @@ class_name EntityBase extends CharacterBody2D
 const FLOATING_NUMBER = preload("res://scenes/misc/floating_number.tscn")
 
 @export var is_ally: bool = true # changes weapon class
+@export_group("Death Cause")
+@export var display_name: String = ""
+@export var death_cause_icon: Texture2D = null
 
 signal signal_death()
 
@@ -87,8 +90,20 @@ func _on_health_deducted(health: int, max_health: int):
 func _on_health_depleted():
 	if not is_dead:
 		is_dead = true
+		if not is_ally and is_in_group("enemies"):
+			Main.record_enemy_killed()
 		signal_death.emit()
 		do_die()
+
+
+func get_display_name() -> String:
+	if not display_name.strip_edges().is_empty():
+		return display_name.strip_edges()
+	return name.capitalize()
+
+
+func build_death_cause(attack_label: String = "", category: DeathCause.Category = DeathCause.Category.UNKNOWN, custom_msg: String = "") -> DeathCause:
+	return DeathCause.create(get_display_name(), attack_label, category, death_cause_icon, custom_msg)
 
 func _on_weapon_did_use(kickback_vector: Vector2):
 	apply_force(kickback_vector)
@@ -111,6 +126,8 @@ func equip_weapon(weapon_id: int) -> Lookup.WeaponType:
 		weapon_node.queue_free()
 	
 	weapon_node = weapon.scene.instantiate()
+	if weapon_node is WeaponBase:
+		(weapon_node as WeaponBase).weapon_display_name = weapon.name
 	weapon_node.connect("signal_weapon_did_use", _on_weapon_did_use)
 	weapon_node.position = weaponOrigin.position
 	weapon_node.visible = false

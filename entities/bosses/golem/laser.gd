@@ -26,6 +26,8 @@ func enter() -> void:
 	current_laser = laser.bullet_scene.instantiate()
 	laser_spawn_point.add_child(current_laser)
 	current_laser.initialize(laser, initial_angle)
+	if p is EntityBase:
+		current_laser.set_death_cause((p as EntityBase).build_death_cause("Beam Laser", DeathCause.Category.LASER))
 	current_laser.signal_bullet_removed.connect(_on_bullet_remove)
 	
 	await get_tree().process_frame

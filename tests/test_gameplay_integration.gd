@@ -9,6 +9,7 @@ func get_tests() -> Array[String]:
 		"test_pickup_manager_spawns_all_pickup_types",
 		"test_player_weapon_pickup_and_ammo_refill",
 		"test_player_damage_shield_and_heal",
+		"test_player_death_game_over_and_continue_revive",
 		"test_pause_and_return_to_menu_resets_state",
 	]
 
@@ -183,6 +184,94 @@ func test_player_damage_shield_and_heal(ctx: TestContext) -> bool:
 	player.pickup_heart(true)
 	ctx.assert_eq(player._health.health, start_hp, "full heart restores 2 HP")
 	player.is_invincible = false
+	return true
+
+
+func test_player_death_game_over_and_continue_revive(ctx: TestContext) -> bool:
+	var main_node: Node = ctx.main_node
+	var player: Player = main_node.player as Player
+	var game_ctrl: Node = main_node.control
+	ctx.assert_not_null(player, "player exists for death/revive test")
+	ctx.assert_not_null(game_ctrl, "game controller exists for death/revive test")
+	if player == null or game_ctrl == null:
+		return true
+
+	var overlay: GameOverOverlay = game_ctrl.get("game_over_overlay") as GameOverOverlay
+	ctx.assert_not_null(overlay, "GameOverOverlay wired on GameLevel")
+	if overlay == null:
+		return true
+
+	# Seed run stats and coins so drop items & stats panel have realistic data.
+	main_node.update_coins(7)
+	main_node.record_enemy_killed()
+	main_node.record_bullet_shot(19)
+	main_node.run_stats.tick_time(63.0)
+
+	# Deal lethal damage with an explicit DeathCause (shield off, not invincible).
+	player.is_invincible = false
+	player.is_shield_active = false
+	var lethal: AttackBase = AttackBase.new()
+	lethal.damage = player._health.MAX_HEALTH + 2
+	lethal.knockback_vector = Vector2.ZERO
+	lethal.death_cause = DeathCause.create("Golem", "Beam Laser", DeathCause.Category.LASER)
+	player._on_hitbox_hit(lethal)
+
+	ctx.assert_true(player.is_dead, "lethal hit marks player is_dead")
+	ctx.assert_true(main_node.is_game_over, "Main.is_game_over set on death")
+	ctx.assert_false(main_node.hud.visible, "HUD hidden immediately on player death")
+	ctx.assert_true(main_node.is_paused, "world paused during death sequence")
+
+	# Wait for death sequence (digitalize + drop + corpse glide + UI reveal) to reach SHOWN.
+	var shown: bool = await ctx.wait_until(func() -> bool:
+		return overlay.phase == GameOverOverlay.Phase.SHOWN
+	, 240)
+	ctx.assert_true(shown, "GameOverOverlay completes death sequence and reaches SHOWN")
+	if not shown:
+		return true
+
+	ctx.assert_eq(overlay.cause_label.text, "Vaporized by Golem (Beam Laser)", "GameOver shows exact death cause")
+	ctx.assert_eq(overlay.coins_value_label.text, str(main_node.run_stats.coins_gained), "GameOver shows coins gained")
+	ctx.assert_eq(overlay.kills_value_label.text, str(main_node.run_stats.enemies_killed), "GameOver shows enemies killed")
+	ctx.assert_eq(overlay.bullets_value_label.text, str(main_node.run_stats.bullets_shot), "GameOver shows bullets shot")
+	ctx.assert_false(overlay.continue_button.disabled, "Continue button enabled on first death")
+
+	# Press Continue (Ad) -> stub resolves immediately -> plays revive animation -> restores live gameplay.
+	overlay.continue_button.pressed.emit()
+	var revived: bool = await ctx.wait_until(func() -> bool:
+		return overlay.phase == GameOverOverlay.Phase.HIDDEN and not player.is_dead
+	, 240)
+	ctx.assert_true(revived, "Continue completes revive sequence and returns player to live combat")
+	if not revived:
+		return true
+
+	ctx.assert_false(main_node.is_game_over, "Main.is_game_over cleared after revive")
+	ctx.assert_false(main_node.is_paused, "world unpaused after revive")
+	ctx.assert_true(main_node.hud.visible, "HUD restored after revive")
+	ctx.assert_eq(player._health.health, player._health.MAX_HEALTH, "player revived with full HP")
+	ctx.assert_true(player.is_shield_active, "player revived with active shield")
+	ctx.assert_true(player.is_invincible, "player revived with post-revive invincibility")
+	ctx.assert_not_null(player.weapon_node, "player retains weapon after revive")
+	ctx.assert_true(player.weapon_node.visible, "player weapon visible after revive")
+	ctx.assert_false(main_node.run_stats.can_continue(), "1 continue limit enforced after revive")
+
+	# Second death should disable Continue button.
+	player.is_invincible = false
+	player.is_shield_active = false
+	player._on_hitbox_hit(lethal)
+	var second_shown: bool = await ctx.wait_until(func() -> bool:
+		return overlay.phase == GameOverOverlay.Phase.SHOWN
+	, 240)
+	ctx.assert_true(second_shown, "second death shows GameOverOverlay")
+	ctx.assert_true(overlay.continue_button.disabled, "Continue button disabled on second death")
+
+	# Cleanly test Replay reloads run and resets stats.
+	overlay.replay_button.pressed.emit()
+	var reloaded: bool = await ctx.wait_until(func() -> bool:
+		return main_node.player != null and is_instance_valid(main_node.player) and not main_node.player.is_dead and main_node.player_room_at != null and not main_node.is_game_over
+	, 240)
+	ctx.assert_true(reloaded, "Replay reloads fresh game run")
+	ctx.assert_eq(main_node.run_stats.enemies_killed, 0, "Replay resets run stats")
+	ctx.assert_true(main_node.run_stats.can_continue(), "Replay restores continue availability")
 	return true
 
 

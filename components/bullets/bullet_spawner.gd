@@ -3,6 +3,7 @@ extends RayCast2D
 
 @export var bullet_props : BulletProps
 @export var bullet_pattern : BulletSpawnPattern
+@export var default_death_cause: DeathCause = null
 
 signal signal_shot()
 signal signal_bullet_removed()
@@ -228,6 +229,12 @@ func _spawn_next_bullet() -> void:
 	
 	# Set position and initialize
 	bullet_instance.initialize(bullet_props, bullet_data.rotation)
+	if bullet_props.is_player_bullet:
+		Main.record_bullet_shot()
+	else:
+		var resolved_cause: DeathCause = _resolve_death_cause()
+		if resolved_cause != null:
+			bullet_instance.set_death_cause(resolved_cause)
 	
 	# Connect signals
 	bullet_instance.signal_bullet_collision.connect(_on_bullet_collision.bind(bullet_instance))
@@ -285,3 +292,30 @@ func _on_bullet_removed(bullet: Bullet) -> void:
 		
 		if active_bullets.is_empty():
 			signal_all_bullets_removed.emit()
+
+
+func _resolve_death_cause() -> DeathCause:
+	if default_death_cause != null:
+		return default_death_cause.duplicate_cause()
+
+	var weapon_name: String = ""
+	var owner_entity: EntityBase = null
+	var cursor: Node = get_parent()
+	while cursor != null:
+		if weapon_name.is_empty() and cursor is WeaponBase:
+			var weapon_node: WeaponBase = cursor as WeaponBase
+			if not weapon_node.weapon_display_name.is_empty():
+				weapon_name = weapon_node.weapon_display_name
+			else:
+				weapon_name = weapon_node.name
+		if cursor is EntityBase:
+			owner_entity = cursor as EntityBase
+			break
+		cursor = cursor.get_parent()
+
+	var category: DeathCause.Category = DeathCause.Category.LASER if bullet_props is LaserBulletProps else DeathCause.Category.BULLET
+	if owner_entity != null:
+		return owner_entity.build_death_cause(weapon_name, category)
+	if not weapon_name.is_empty():
+		return DeathCause.create(weapon_name, "", category)
+	return null

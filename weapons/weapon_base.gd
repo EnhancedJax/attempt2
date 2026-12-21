@@ -18,6 +18,7 @@ signal signal_weapon_did_reload() # to be called by weapon implementation
 @export var bullet_spawner: BulletSpawner
 @export var mag_size: int = -1
 @export var reload_time: float = 0.5
+@export var weapon_display_name: String = ""
 
 @export_group("Ammo")
 ## Total Gungeon-style ammo pool (including the initial loaded magazine). -1 means infinite ammo.

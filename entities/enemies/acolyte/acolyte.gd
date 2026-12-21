@@ -2,6 +2,8 @@ class_name ArcaneAcolyte extends EntityBase
 
 
 func _ready() -> void:
+	if display_name.is_empty():
+		display_name = "Arcane Acolyte"
 	super._ready()
 	equip_weapon(1)
 	$CPUParticles2D.emitting = true

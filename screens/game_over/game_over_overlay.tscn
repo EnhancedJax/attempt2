@@ -1,0 +1,282 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://screens/game_over/game_over_overlay.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://screens/game_over/sfx/death_digitalize_01.wav" id="2_sfx_digi"]
+[ext_resource type="AudioStream" path="res://screens/game_over/sfx/item_drop_bounce.tres" id="3_sfx_bounce"]
+[ext_resource type="AudioStream" path="res://screens/game_over/sfx/gameover_reveal_01.wav" id="4_sfx_reveal"]
+[ext_resource type="AudioStream" path="res://screens/game_over/sfx/ui_confirm.tres" id="5_sfx_confirm"]
+[ext_resource type="AudioStream" path="res://screens/game_over/sfx/item_recall.tres" id="6_sfx_recall"]
+[ext_resource type="AudioStream" path="res://screens/game_over/sfx/revive_shimmer_01.wav" id="7_sfx_revive"]
+
+[node name="GameOverOverlay" type="CanvasLayer" node_paths=PackedStringArray("backdrop", "death_stage", "dropped_props_root", "corpse_proxy", "revive_particles", "ui_root", "content_box", "corpse_anchor", "title_label", "cause_panel", "cause_icon", "cause_label", "stats_grid", "time_value_label", "coins_value_label", "kills_value_label", "bullets_value_label", "buttons_container", "continue_button", "replay_button", "main_menu_button", "sfx_digitalize", "sfx_item_bounce", "sfx_reveal", "sfx_confirm", "sfx_item_recall", "sfx_revive")]
+process_mode = 3
+layer = 9
+visible = false
+script = ExtResource("1_script")
+backdrop = NodePath("DigitalizeBackdrop")
+death_stage = NodePath("DeathStage")
+dropped_props_root = NodePath("DeathStage/DroppedPropsRoot")
+corpse_proxy = NodePath("DeathStage/PlayerCorpseProxy")
+revive_particles = NodePath("DeathStage/ReviveOverlayParticles")
+ui_root = NodePath("UIRoot")
+content_box = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox")
+corpse_anchor = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox/CorpseAnchor")
+title_label = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox/TitleLabel")
+cause_panel = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox/CausePanel")
+cause_icon = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox/CausePanel/CauseRow/CauseIcon")
+cause_label = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox/CausePanel/CauseRow/CauseLabel")
+stats_grid = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid")
+time_value_label = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/TimeCard/VBox/Value")
+coins_value_label = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/CoinsCard/VBox/Value")
+kills_value_label = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/KillsCard/VBox/Value")
+bullets_value_label = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/BulletsCard/VBox/Value")
+buttons_container = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox/ButtonsContainer")
+continue_button = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox/ButtonsContainer/ContinueButton")
+replay_button = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox/ButtonsContainer/ReplayButton")
+main_menu_button = NodePath("UIRoot/MarginContainer/CenterContainer/ContentBox/ButtonsContainer/MainMenuButton")
+sfx_digitalize = NodePath("SfxDigitalize")
+sfx_item_bounce = NodePath("SfxItemBounce")
+sfx_reveal = NodePath("SfxReveal")
+sfx_confirm = NodePath("SfxConfirm")
+sfx_item_recall = NodePath("SfxItemRecall")
+sfx_revive = NodePath("SfxRevive")
+
+[node name="DigitalizeBackdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="UIRoot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="UIRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="CenterContainer" type="CenterContainer" parent="UIRoot/MarginContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="ContentBox" type="VBoxContainer" parent="UIRoot/MarginContainer/CenterContainer"]
+custom_minimum_size = Vector2(204, 0)
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="CorpseAnchor" type="Control" parent="UIRoot/MarginContainer/CenterContainer/ContentBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="UIRoot/MarginContainer/CenterContainer/ContentBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="CausePanel" type="PanelContainer" parent="UIRoot/MarginContainer/CenterContainer/ContentBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="CauseRow" type="HBoxContainer" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/CausePanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="CauseIcon" type="TextureRect" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/CausePanel/CauseRow"]
+visible = false
+texture_filter = 1
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CauseLabel" type="Label" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/CausePanel/CauseRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.88, 0.9, 1)
+theme_override_font_sizes/font_size = 6
+text = "Eliminated in the Datacenter"
+horizontal_alignment = 1
+
+[node name="StatsGrid" type="GridContainer" parent="UIRoot/MarginContainer/CenterContainer/ContentBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 4
+columns = 2
+
+[node name="TimeCard" type="PanelContainer" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/TimeCard"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Caption" type="Label" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/TimeCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.6, 0.72, 1)
+theme_override_font_sizes/font_size = 5
+text = "TIME PLAYED"
+horizontal_alignment = 1
+
+[node name="Value" type="Label" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/TimeCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "00:00"
+horizontal_alignment = 1
+
+[node name="CoinsCard" type="PanelContainer" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/CoinsCard"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Caption" type="Label" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/CoinsCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.6, 0.72, 1)
+theme_override_font_sizes/font_size = 5
+text = "COINS GAINED"
+horizontal_alignment = 1
+
+[node name="Value" type="Label" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/CoinsCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.82, 0.32, 1)
+theme_override_font_sizes/font_size = 8
+text = "0"
+horizontal_alignment = 1
+
+[node name="KillsCard" type="PanelContainer" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/KillsCard"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Caption" type="Label" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/KillsCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.6, 0.72, 1)
+theme_override_font_sizes/font_size = 5
+text = "ENEMIES KILLED"
+horizontal_alignment = 1
+
+[node name="Value" type="Label" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/KillsCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.45, 0.48, 1)
+theme_override_font_sizes/font_size = 8
+text = "0"
+horizontal_alignment = 1
+
+[node name="BulletsCard" type="PanelContainer" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/BulletsCard"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Caption" type="Label" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/BulletsCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.6, 0.72, 1)
+theme_override_font_sizes/font_size = 5
+text = "BULLETS SHOT"
+horizontal_alignment = 1
+
+[node name="Value" type="Label" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/StatsGrid/BulletsCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "0"
+horizontal_alignment = 1
+
+[node name="ButtonsContainer" type="BoxContainer" parent="UIRoot/MarginContainer/CenterContainer/ContentBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="ContinueButton" type="Button" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/ButtonsContainer"]
+custom_minimum_size = Vector2(94, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 6
+text = "▶ CONTINUE [AD]"
+
+[node name="ReplayButton" type="Button" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/ButtonsContainer"]
+custom_minimum_size = Vector2(68, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 6
+text = "REPLAY"
+
+[node name="MainMenuButton" type="Button" parent="UIRoot/MarginContainer/CenterContainer/ContentBox/ButtonsContainer"]
+custom_minimum_size = Vector2(74, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 6
+text = "MAIN MENU"
+
+[node name="DeathStage" type="Node2D" parent="."]
+z_index = 20
+
+[node name="DroppedPropsRoot" type="Node2D" parent="DeathStage"]
+
+[node name="PlayerCorpseProxy" type="AnimatedSprite2D" parent="DeathStage"]
+visible = false
+texture_filter = 1
+
+[node name="ReviveOverlayParticles" type="CPUParticles2D" parent="DeathStage"]
+emitting = false
+one_shot = true
+
+[node name="SfxDigitalize" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_sfx_digi")
+bus = &"Sound"
+
+[node name="SfxItemBounce" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_sfx_bounce")
+max_polyphony = 6
+bus = &"Sound"
+
+[node name="SfxReveal" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_sfx_reveal")
+bus = &"Sound"
+
+[node name="SfxConfirm" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_sfx_confirm")
+max_polyphony = 2
+bus = &"Sound"
+
+[node name="SfxItemRecall" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_sfx_recall")
+max_polyphony = 6
+bus = &"Sound"
+
+[node name="SfxRevive" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_sfx_revive")
+bus = &"Sound"

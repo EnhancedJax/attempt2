@@ -22,6 +22,8 @@ func initialize(_bullet_data: Variant, _start_rotation: float):
 		ATTACK = AttackBase.new()
 		ATTACK.damage = bullet_data.damage
 		ATTACK.knockback_vector = Vector2(bullet_data.knockback_magnitude, 0).rotated(_start_rotation)
+		if not bullet_data.is_player_bullet:
+			ATTACK.death_cause = DeathCause.create("Enemy", "Projectile", DeathCause.Category.BULLET, bullet_data.sprite_texture)
 	
 	# Setup sprite texture
 	if sprite_2d and bullet_data.sprite_texture:
@@ -44,9 +46,11 @@ func initialize(_bullet_data: Variant, _start_rotation: float):
 			shadow_sprite_2d.texture = bullet_data.sprite_texture
 	
 	# Set collision layers
+	add_to_group("bullet")
 	if bullet_data.is_player_bullet:
 		self.set_collision_layer_value(3, true)
 	else:
+		add_to_group("enemy_bullet")
 		self.set_collision_layer_value(2, true)
 	
 	# Set collision mask for walls (layer 1)
@@ -138,6 +142,19 @@ func _physics_process(delta: float) -> void:
 		else:
 			# No more bouncing, handle regular removal
 			_handle_remove()
+
+func set_death_cause(cause: DeathCause) -> void:
+	if ATTACK != null and cause != null:
+		ATTACK.death_cause = cause.duplicate_cause()
+		if ATTACK.death_cause.icon == null and bullet_data != null:
+			ATTACK.death_cause.icon = bullet_data.sprite_texture
+
+
+func force_clear() -> void:
+	remaining_pierce_count = 0
+	remaining_bounce_count = 0
+	_handle_remove()
+
 
 func _disable() -> void:
 	print('[Projectile] Disabling bullet')

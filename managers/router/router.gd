@@ -9,32 +9,39 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("dev_reload"):
-		# Find and reload the "game" route
-		print("[Router] Attempting to reload 'game' route")
-		var game_index = -1
-		for i in range(history.size()):
-			if history[i].name == "game":
-				game_index = i
-				break
-		
-		if game_index != -1:
-			var game_route = history[game_index]
-			# Remove all scenes from the game route up
-			for i in range(game_index, scene_stack.size()):
-				var scene = scene_stack[i]
-				if scene.is_inside_tree():
-					scene.queue_free()
-			
-			# Update stacks
-			scene_stack.resize(game_index)
-			history.resize(game_index)
-			
-			# Recreate the game scene
-			var new_scene = game_route.scene.instantiate()
-			scene_stack.append(new_scene)
-			history.append(game_route)
-			add_child(new_scene)
-			print("[Router] Reloaded 'game' route")
+		reload_game()
+
+
+func reload_game() -> bool:
+	print("[Router] Attempting to reload 'game' route")
+	var game_index: int = -1
+	for i: int in range(history.size()):
+		if history[i].name == "game":
+			game_index = i
+			break
+
+	if game_index == -1:
+		return false
+
+	var game_route: Route = history[game_index]
+	# Remove all scenes from the game route up
+	for i: int in range(game_index, scene_stack.size()):
+		var scene: Node = scene_stack[i]
+		if is_instance_valid(scene) and scene.is_inside_tree():
+			scene.queue_free()
+
+	# Update stacks and reset run state before creating the fresh game scene
+	scene_stack.resize(game_index)
+	history.resize(game_index)
+	Main.reset_game_state()
+
+	# Recreate the game scene
+	var new_scene: Node = game_route.scene.instantiate()
+	scene_stack.append(new_scene)
+	history.append(game_route)
+	add_child(new_scene)
+	print("[Router] Reloaded 'game' route")
+	return true
 
 func navigate(route_name: String) -> bool:
 	print("[Router] Attempting to navigate to route: ", route_name)

@@ -3,6 +3,8 @@ extends EntityBase
 const hit_sound = preload("res://entities/enemies/skeleton/hit.wav")
 
 func _ready():
+	if display_name.is_empty():
+		display_name = "Skeleton"
 	super._ready()
 	equip_weapon(0)
 	$CPUParticles2D.emitting = true

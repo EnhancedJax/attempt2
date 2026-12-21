@@ -13,9 +13,13 @@ extends Control
 @export var enemy_layer: Node2D
 @export var crosshair_layer: CanvasLayer
 @export var player_states: StateMachine
+@export var game_over_overlay: GameOverOverlay
 
 const TELEPORT_BEAM_SCENE: PackedScene = preload("res://scenes/misc/teleport_beam.tscn")
 const TELEPORT_DIGITALIZE_SHADER: Shader = preload("res://entities/player/teleport_digitalize.gdshader")
+const REVIVE_KNOCKBACK_RADIUS: float = 136.0
+const REVIVE_KNOCKBACK_IMPULSE: float = 340.0
+const REVIVE_INVINCIBILITY_DURATION: float = 2.5
 
 var floor_index: int = 0
 var is_transitioning: bool = false
@@ -25,14 +29,22 @@ func _ready() -> void:
 	Main.register_world_root(world_root)
 	Main.register_control(self)
 	Main.signal_teleport_requested.connect(_on_teleport_requested)
+	if is_instance_valid(Main.player) and not Main.player.signal_player_death.is_connected(_on_player_death):
+		Main.player.signal_player_death.connect(_on_player_death)
+	if game_over_overlay != null:
+		game_over_overlay.signal_revive_commit.connect(_on_revive_commit)
+		game_over_overlay.signal_replay_requested.connect(_on_replay_requested)
+		game_over_overlay.signal_main_menu_requested.connect(_on_main_menu_requested)
 	if audio_listener != null:
 		audio_listener.make_current()
 		_sync_audio_listener()
 	_lock_controls()
 	await _load_floor()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_sync_audio_listener()
+	if not is_transitioning:
+		Main.tick_run_time(delta)
 
 func _sync_audio_listener() -> void:
 	if audio_listener == null:
@@ -45,6 +57,8 @@ func _sync_audio_listener() -> void:
 func _exit_tree() -> void:
 	if Main.signal_teleport_requested.is_connected(_on_teleport_requested):
 		Main.signal_teleport_requested.disconnect(_on_teleport_requested)
+	if is_instance_valid(Main.player) and Main.player.signal_player_death.is_connected(_on_player_death):
+		Main.player.signal_player_death.disconnect(_on_player_death)
 	if Main.control == self:
 		Main.reset_game_state()
 
@@ -241,3 +255,118 @@ func _on_teleport_requested(room_id: int) -> void:
 
 	sprite.material = original_material
 	_restore_controls()
+
+
+func _on_player_death() -> void:
+	if Main.is_game_over or game_over_overlay == null or not is_instance_valid(Main.player):
+		return
+	Main.is_game_over = true
+
+	# Immediately hide all HUD elements, touch controls, crosshair, and world interaction label.
+	if hud != null:
+		hud.close_full_map()
+		hud.reset_touch_controls()
+		hud.visible = false
+	if crosshair_layer != null:
+		crosshair_layer.visible = false
+	if is_instance_valid(Main.interaction_label):
+		Main.interaction_label.visible = false
+
+	var drop_items: Array[DeathDropItem] = Main.player.collect_death_drop_items()
+
+	# Freeze the arena immediately with a brief dramatic hit-stop before starting the digitalize wipe.
+	Main.set_paused(true)
+	if MusicManager.is_playing():
+		MusicManager.stop(0.85)
+
+	await get_tree().create_timer(0.08, true, false, true).timeout
+	if not is_instance_valid(self) or not is_instance_valid(Main.player):
+		return
+
+	# Hide world player sprite so GameOverOverlay's crisp corpse proxy owns the spotlight stage.
+	if Main.player.animatedSprite2D != null:
+		Main.player.animatedSprite2D.visible = false
+
+	game_over_overlay.start_death_sequence(Main.player, Main.run_stats, drop_items)
+
+
+func _on_revive_commit() -> void:
+	if not is_instance_valid(Main.player):
+		return
+
+	_clear_active_enemy_bullets()
+	_knockback_nearby_enemies(Main.player.global_position)
+
+	var shockwave: ReviveShockwave = ReviveShockwave.new()
+	if is_instance_valid(enemy_layer):
+		enemy_layer.add_child(shockwave)
+	else:
+		world_root.add_child(shockwave)
+	shockwave.global_position = Main.player.global_position
+	shockwave.play(REVIVE_KNOCKBACK_RADIUS * 0.9, 0.72)
+
+	Main.player.revive(REVIVE_INVINCIBILITY_DURATION)
+	Main.set_paused(false)
+	Main.is_game_over = false
+
+	if hud != null:
+		hud.visible = true
+	if crosshair_layer != null:
+		crosshair_layer.visible = true
+	if is_instance_valid(Main.camera):
+		Main.camera.apply_shake(10.0)
+
+	_resume_bgm_after_revive()
+
+
+func _clear_active_enemy_bullets() -> void:
+	var enemy_bullets: Array[Node] = get_tree().get_nodes_in_group("enemy_bullet")
+	for bullet_node: Node in enemy_bullets:
+		if not is_instance_valid(bullet_node):
+			continue
+		if bullet_node is Bullet:
+			(bullet_node as Bullet).force_clear()
+		else:
+			bullet_node.queue_free()
+
+
+func _knockback_nearby_enemies(origin: Vector2) -> void:
+	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
+	for node: Node in enemies:
+		if not is_instance_valid(node) or not (node is EntityBase):
+			continue
+		var enemy: EntityBase = node as EntityBase
+		if enemy.is_dead:
+			continue
+		var offset: Vector2 = enemy.global_position - origin
+		var dist: float = offset.length()
+		if dist > REVIVE_KNOCKBACK_RADIUS:
+			continue
+		var dir: Vector2 = offset.normalized() if dist > 0.001 else Vector2.RIGHT
+		var falloff: float = lerpf(1.0, 0.45, clampf(dist / REVIVE_KNOCKBACK_RADIUS, 0.0, 1.0))
+		enemy.apply_impulse(dir * REVIVE_KNOCKBACK_IMPULSE * falloff, 7.5)
+
+
+func _resume_bgm_after_revive() -> void:
+	var has_living_boss: bool = false
+	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
+	for node: Node in enemies:
+		if is_instance_valid(node) and node is BossBase and not (node as BossBase).is_dead:
+			has_living_boss = true
+			break
+	var track_name: String = "boss" if has_living_boss else "bgm"
+	MusicManager.play("bgm", track_name, 0.9, true)
+
+
+func _on_replay_requested() -> void:
+	Main.set_paused(false)
+	Main.is_game_over = false
+	Router.reload_game()
+
+
+func _on_main_menu_requested() -> void:
+	Main.set_paused(false)
+	Main.is_game_over = false
+	if MusicManager.is_playing():
+		MusicManager.stop(0.35)
+	Router.navigate("/main_menu")

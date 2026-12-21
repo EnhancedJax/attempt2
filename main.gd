@@ -17,8 +17,11 @@ var is_paused: bool = false
 const ENEMY_SWITCH_MINIMUM_DISTANCE = 64
 var player_room_at: RoomBase = null
 
-var coins = 0
-var IS_DEBUG_MODE : bool = false
+var coins: int = 0
+var IS_DEBUG_MODE: bool = false
+var is_game_over: bool = false
+var run_stats: RunStats = RunStats.new()
+var ad_service: AdService = AdService.new()
 var _base_viewport_size: Vector2i = Vector2i.ZERO
 var _last_enemy_fire_time_ms: int = 0
 var _last_enemy_shooter_id: int = 0
@@ -50,6 +53,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	_update_player_autoaim_target()
 	if Input.is_action_just_pressed("menu"):
+		if is_game_over or (is_instance_valid(player) and player.is_dead):
+			return
 		if hud != null and hud.is_full_map_open():
 			hud.close_full_map()
 		else:
@@ -165,7 +170,30 @@ func show_title_ui(str: String):
 
 func update_coins(amount: int) -> void:
 	coins += amount
-	hud.update_coins(coins)
+	if amount > 0:
+		run_stats.record_coins_gained(amount)
+	if hud != null:
+		hud.update_coins(coins)
+
+
+func record_enemy_killed() -> void:
+	run_stats.record_enemy_killed()
+
+
+func record_bullet_shot(count: int = 1) -> void:
+	run_stats.record_bullet_shot(count)
+
+
+func record_player_death_cause(cause: DeathCause) -> void:
+	run_stats.set_death_cause(cause)
+
+
+func tick_run_time(delta: float) -> void:
+	if is_paused or is_game_over:
+		return
+	if is_instance_valid(player) and player.is_dead:
+		return
+	run_stats.tick_time(delta)
 
 func update_shield_ui(is_active: bool) -> void:
 	hud.update_shield(is_active)
@@ -255,6 +283,8 @@ func reset_game_state() -> void:
 	set_paused(false)
 	Engine.time_scale = 1.0
 	coins = 0
+	is_game_over = false
+	run_stats.reset()
 	interactions.clear()
 	player = null
 	camera = null
