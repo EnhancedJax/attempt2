@@ -11,6 +11,7 @@ size = Vector2(9, 29.25)
 
 [node name="DoorHorizontal" type="StaticBody2D" node_paths=PackedStringArray("door1", "door2")]
 y_sort_enabled = true
+collision_layer = 17
 script = ExtResource("1_gankv")
 door1 = NodePath("ASTop")
 door2 = NodePath("ASBottom")

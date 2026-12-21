@@ -11,6 +11,7 @@ size = Vector2(32, 5)
 
 [node name="DoorVertical" type="StaticBody2D" node_paths=PackedStringArray("door1", "door2")]
 y_sort_enabled = true
+collision_layer = 17
 script = ExtResource("1_hpvv5")
 door1 = NodePath("ASLeft")
 door2 = NodePath("ASRight")

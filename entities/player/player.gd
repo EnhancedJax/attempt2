@@ -27,6 +27,9 @@ var self_aim_setting : ggsSetting = preload("res://game_settings/self_aim.tres")
 var _is_impulse_phasing: bool = false
 var _impulse_phase_timer: float = 0.0
 var _impulse_phase_elapsed: float = 0.0
+var _impulse_last_safe_pos: Vector2 = Vector2.ZERO
+var _impulse_has_safe_pos: bool = false
+var _impulse_phase_travel_dir: Vector2 = Vector2.ZERO
 var _is_slide_dodging: bool = false
 var _is_grapple_dodging: bool = false
 var _grapple_dodge_grace_timer: float = 0.0
@@ -89,11 +92,24 @@ func _physics_process(delta: float) -> void:
 		if _grapple_dodge_grace_timer <= 0.0:
 			_sync_bullet_dodge_mask()
 	if _is_impulse_phasing:
+		if impulse_velocity.length_squared() > 4.0:
+			_impulse_phase_travel_dir = impulse_velocity.normalized()
+		var space_state: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+		if _is_valid_landing_position(space_state, global_position):
+			_impulse_last_safe_pos = global_position
+			_impulse_has_safe_pos = true
+		elif not _is_within_playable_bounds(global_position):
+			_clamp_back_in_bounds()
 		_impulse_phase_timer -= delta
 		_impulse_phase_elapsed += delta
 		var speed_too_low: bool = _impulse_phase_elapsed > 0.14 and impulse_velocity.length() < 28.0
 		if _impulse_phase_timer <= 0.0 or speed_too_low:
 			_end_impulse_phase()
+	elif not is_dead:
+		var dm: DungeonManager = Main.dungeon_manager
+		if dm == null or dm.is_world_point_on_playable_floor(global_position):
+			_impulse_last_safe_pos = global_position
+			_impulse_has_safe_pos = true
 
 func _process(delta: float) -> void:
 	if is_dead:
@@ -526,6 +542,12 @@ func start_impulse_phase(duration: float = 0.42) -> void:
 	_is_impulse_phasing = true
 	_impulse_phase_timer = maxf(_impulse_phase_timer, duration)
 	_impulse_phase_elapsed = 0.0
+	if impulse_velocity.length_squared() > 4.0:
+		_impulse_phase_travel_dir = impulse_velocity.normalized()
+	var space_state: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	if _is_valid_landing_position(space_state, global_position):
+		_impulse_last_safe_pos = global_position
+		_impulse_has_safe_pos = true
 	# Collide only with layer 5 (Boundary + Doors), phasing through in-room walls (layer 1) & Boxes (layer 4).
 	collision_mask = 16
 	animatedSprite2D.modulate = Color(0.62, 0.88, 1.0, 0.65)
@@ -538,31 +560,80 @@ func _end_impulse_phase() -> void:
 	animatedSprite2D.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	collision_mask = 8 if Main.IS_DEBUG_MODE else 9
 
+func _clamp_back_in_bounds() -> void:
+	impulse_velocity = Vector2.ZERO
+	velocity = Vector2.ZERO
+	if _impulse_has_safe_pos:
+		global_position = _impulse_last_safe_pos
+	elif Main.player_room_at != null and is_instance_valid(Main.player_room_at):
+		global_position = Main.player_room_at.get_teleport_position()
+
 func _depenetrate_from_in_room_obstacles() -> void:
 	if _body_collider == null or _body_collider.shape == null:
 		return
 	var space_state: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
-	if not _is_overlapping_obstacles(space_state, global_position):
+	if _is_valid_landing_position(space_state, global_position):
 		return
 
 	var origin: Vector2 = global_position
+	var origin_in_bounds: bool = _is_within_playable_bounds(origin)
+	var travel_dir: Vector2 = _impulse_phase_travel_dir
+	var has_travel_dir: bool = travel_dir.length_squared() > 0.01
+
 	const STEP_PX: float = 4.0
-	const MAX_RADIUS: float = 72.0
-	const ANGLE_STEPS: int = 16
+	const MAX_RADIUS: float = 128.0
+	const ANGLE_STEPS: int = 24
+	const FORWARD_BIAS_PX: float = 10.0
+
+	var best_candidate: Vector2 = Vector2.ZERO
+	var best_score: float = INF
+	var found_radius: float = INF
 
 	var radius: float = STEP_PX
 	while radius <= MAX_RADIUS:
+		# Once we found a valid spot, only check up to FORWARD_BIAS_PX further to allow forward wall-clearing preference.
+		if found_radius < INF and radius > found_radius + FORWARD_BIAS_PX:
+			break
 		for i: int in range(ANGLE_STEPS):
 			var angle: float = (float(i) / float(ANGLE_STEPS)) * TAU
-			var candidate: Vector2 = origin + Vector2(cos(angle), sin(angle)) * radius
-			# Never push through outer map boundary or doors (layer 5).
-			var ray_q: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(origin, candidate, 16)
-			if not space_state.intersect_ray(ray_q).is_empty():
+			var dir_vec: Vector2 = Vector2(cos(angle), sin(angle))
+			var candidate: Vector2 = origin + dir_vec * radius
+			if origin_in_bounds:
+				# Never push through outer map boundary or closed doors (layer 5).
+				var ray_q: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(origin, candidate, 16)
+				if not space_state.intersect_ray(ray_q).is_empty():
+					continue
+			if not _is_valid_landing_position(space_state, candidate):
 				continue
-			if not _is_overlapping_obstacles(space_state, candidate):
-				global_position = candidate
-				return
+			var score: float = radius
+			if has_travel_dir:
+				score -= dir_vec.dot(travel_dir) * FORWARD_BIAS_PX
+			if score < best_score:
+				best_score = score
+				best_candidate = candidate
+				if found_radius == INF:
+					found_radius = radius
 		radius += STEP_PX
+
+	if best_score < INF:
+		global_position = best_candidate
+		return
+
+	_clamp_back_in_bounds()
+
+func _is_within_playable_bounds(test_pos: Vector2) -> bool:
+	var dm: DungeonManager = Main.dungeon_manager
+	if dm == null:
+		return true
+	return dm.is_world_point_in_bounds(test_pos)
+
+func _is_valid_landing_position(space_state: PhysicsDirectSpaceState2D, test_pos: Vector2) -> bool:
+	if _is_overlapping_obstacles(space_state, test_pos):
+		return false
+	var dm: DungeonManager = Main.dungeon_manager
+	if dm != null and not dm.is_world_point_on_playable_floor(test_pos):
+		return false
+	return true
 
 func _is_overlapping_obstacles(space_state: PhysicsDirectSpaceState2D, test_pos: Vector2) -> bool:
 	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
@@ -570,5 +641,5 @@ func _is_overlapping_obstacles(space_state: PhysicsDirectSpaceState2D, test_pos:
 	query.transform = Transform2D(0.0, test_pos + _body_collider.position)
 	query.collision_mask = 1 | 8 | 16
 	query.exclude = [get_rid()]
-	var hits: Array[Dictionary] = space_state.intersect_shape(query, 1)
+	var hits: Variant = space_state.intersect_shape(query, 1)
 	return not hits.is_empty()

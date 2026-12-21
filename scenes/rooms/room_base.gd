@@ -53,6 +53,8 @@ var _shuffled_used_cells : Array[Vector2i] = []
 var _current_doors: Array[Door] = []
 var _cached_wall_cells : Array[Vector2i] = []
 var _boundary_body: StaticBody2D = null
+var _bounds_rect: Rect2i = Rect2i()
+var _exterior_mask: PackedByteArray = PackedByteArray()
 var navigation: RoomNavigation = null
 
 #region Values set by generator
@@ -318,9 +320,12 @@ func _build_outer_boundary_body() -> void:
 				visited[idx] = 1
 				queue.append(nxt)
 
+	_bounds_rect = Rect2i(pad_min_x, pad_min_y, width, height)
+	_exterior_mask = visited
+
 	_boundary_body = StaticBody2D.new()
 	_boundary_body.name = "BoundaryBody"
-	_boundary_body.collision_layer = 16
+	_boundary_body.collision_layer = 16 if visible else 0
 	_boundary_body.collision_mask = 0
 	add_child(_boundary_body)
 
@@ -348,6 +353,21 @@ func _build_outer_boundary_body() -> void:
 			# Matches tileset_level1.tres wall polygon (-8,-12)..(8,4) relative to tile center (+8,+8) => offset (0,-4)
 			col.position = wall_tilemap.map_to_local(cell) + Vector2(0.0, -4.0)
 			_boundary_body.add_child(col)
+
+
+func is_world_point_inside_bounds(world_pos: Vector2) -> bool:
+	if _exterior_mask.is_empty():
+		return false
+	var cell: Vector2i = floor_tilemap.local_to_map(floor_tilemap.to_local(world_pos))
+	if not _bounds_rect.has_point(cell):
+		return false
+	var idx: int = (cell.y - _bounds_rect.position.y) * _bounds_rect.size.x + (cell.x - _bounds_rect.position.x)
+	return _exterior_mask[idx] == 0
+
+
+func is_world_point_on_floor(world_pos: Vector2) -> bool:
+	var cell: Vector2i = floor_tilemap.local_to_map(floor_tilemap.to_local(world_pos))
+	return floor_tilemap.get_cell_source_id(cell) != -1 and wall_tilemap.get_cell_source_id(cell) == -1
 
 # /* ------------ Internals ----------- */
 

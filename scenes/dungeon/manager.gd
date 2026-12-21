@@ -9,12 +9,15 @@ var room_scenes : Array[RoomBase] = []
 var drawer : DungeonCorridorDrawer = null
 
 var _last_enabled_rooms : Array[RoomBase] = []
+var _corridor_boundary_body: StaticBody2D = null
 
 func _ready() -> void:
+	Main.register_dungeon_manager(self)
 	Main.signal_player_room_changed.connect(_on_player_room_changed)
 
 func clear_floor() -> void:
 	_last_enabled_rooms.clear()
+	_clear_corridor_boundary_body()
 	room_scenes.clear()
 	rooms.clear()
 	floor_layer.clear()
@@ -59,7 +62,54 @@ func _on_player_room_changed(room_scene: RoomBase) -> void:
 		if r not in _last_enabled_rooms:
 			r.enable()
 		drawer.draw_room_corridors(r.room_data, room_scenes)
+	_rebuild_corridor_boundary_body()
 	_last_enabled_rooms = scenes_to_enable
+
+func is_world_point_in_bounds(world_pos: Vector2) -> bool:
+	var corridor_cell: Vector2i = floor_layer.local_to_map(floor_layer.to_local(world_pos))
+	if floor_layer.get_cell_source_id(corridor_cell) != -1:
+		return true
+	for room: RoomBase in _last_enabled_rooms:
+		if is_instance_valid(room) and room.is_world_point_inside_bounds(world_pos):
+			return true
+	return false
+
+func is_world_point_on_playable_floor(world_pos: Vector2) -> bool:
+	var corridor_cell: Vector2i = floor_layer.local_to_map(floor_layer.to_local(world_pos))
+	if floor_layer.get_cell_source_id(corridor_cell) != -1 and wall_layer.get_cell_source_id(corridor_cell) == -1:
+		return true
+	for room: RoomBase in _last_enabled_rooms:
+		if is_instance_valid(room) and room.is_world_point_on_floor(world_pos):
+			return true
+	return false
+
+func _clear_corridor_boundary_body() -> void:
+	if is_instance_valid(_corridor_boundary_body):
+		_corridor_boundary_body.queue_free()
+	_corridor_boundary_body = null
+
+func _rebuild_corridor_boundary_body() -> void:
+	_clear_corridor_boundary_body()
+	var used_walls: Array[Vector2i] = wall_layer.get_used_cells()
+	if used_walls.is_empty():
+		return
+
+	var tile_px: int = wall_layer.tile_set.tile_size.x
+	var tile_shape: RectangleShape2D = RectangleShape2D.new()
+	tile_shape.size = Vector2(float(tile_px), float(tile_px))
+
+	_corridor_boundary_body = StaticBody2D.new()
+	_corridor_boundary_body.name = "CorridorBoundaryBody"
+	_corridor_boundary_body.collision_layer = 16
+	_corridor_boundary_body.collision_mask = 0
+	add_child(_corridor_boundary_body)
+
+	for cell: Vector2i in used_walls:
+		var col: CollisionShape2D = CollisionShape2D.new()
+		col.shape = tile_shape
+		# Matches tileset_level1.tres wall polygon (-8,-12)..(8,4) relative to tile center (+8,+8) => offset (0,-4)
+		col.position = wall_layer.map_to_local(cell) + Vector2(0.0, -4.0)
+		_corridor_boundary_body.add_child(col)
 
 # /* --- Registering and deregister --- */
 

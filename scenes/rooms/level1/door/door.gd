@@ -12,6 +12,7 @@ var is_locked: bool = false
 func _ready() -> void:
 	door1.animation = &"top" if is_horizontal else &"front"
 	door2.animation = &"bottom" if is_horizontal else &"front"
+	set_collision(not is_opened)
 
 func call_open_door() -> void:
 	if is_opened or is_locked:
@@ -23,16 +24,18 @@ func call_open_door() -> void:
 	set_collision(false)
 
 func call_close_door() -> void:
+	set_collision(true)
 	if not is_opened:
 		return
 	SoundManager.play("game", "door_close")
 	is_opened = false
-	set_collision(true)
 	door1.play_backwards()
 	door2.play_backwards()
 
 func call_lock_door() -> void:
 	is_locked = true
+	if not is_opened:
+		set_collision(true)
 
 func call_unlock_door() -> void:
 	is_locked = false

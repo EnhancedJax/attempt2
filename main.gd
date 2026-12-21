@@ -6,6 +6,7 @@ var hud : HUD
 var interaction_label : InteractionLabel
 var control : Control
 var world_root : Node2D = null
+var dungeon_manager : DungeonManager = null
 
 var player_autoaim_target : Node2D = null
 var player_autoaim_previous_target : Node2D = null
@@ -83,6 +84,9 @@ func register_control(c : Control) -> void:
 
 func register_world_root(w : Node2D) -> void:
 	world_root = w
+
+func register_dungeon_manager(dm : DungeonManager) -> void:
+	dungeon_manager = dm
 
 func register_boss(boss: BossBase) -> void:
 	hud.register_boss(boss)
@@ -259,6 +263,7 @@ func reset_game_state() -> void:
 	interaction_label = null
 	control = null
 	world_root = null
+	dungeon_manager = null
 	player_room_at = null
 	player_autoaim_target = null
 	player_autoaim_previous_target = null
