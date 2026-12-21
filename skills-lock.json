@@ -57,8 +57,8 @@
       "sourceType": "github"
     },
     "godot-multiplayer": {
-      "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
-      "computedHash": "6d2168614d86290560b1da61df24a96633e32cb433f525fa9113ad827726b571",
+      "commit": "2edd54a2af7234030770e862b155057df79988be",
+      "computedHash": "27311d3eacb01d34b642c50aa9e38b9f602bb539bb77ba90440502d8c36f4613",
       "skillPath": "skills/godot/godot-multiplayer/SKILL.md",
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
@@ -112,11 +112,25 @@
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
+    "music-production": {
+      "commit": "a1ac2f3688aad82f15b09450b843ba782cbcf656",
+      "computedHash": "b2fdc0cf9db63168ee6ffc6bca45c916972147ccff2611d6b84aeb61295677ff",
+      "skillPath": "skills/music-production/SKILL.md",
+      "source": "owoevan-dev/music-skill",
+      "sourceType": "github"
+    },
     "router": {
       "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
       "computedHash": "74096a49ec371c600fd3c65486eb9d075b87a685e9c879a6778538c05b801356",
       "skillPath": "router/SKILL.md",
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "sound-effects": {
+      "commit": "c28bc08c4242a95b73c959f5f8fca47b953f7ab7",
+      "computedHash": "25cc5acf8023cf8ea39a2ec3b44fb7cfe2129aed3c6faabe83b960af856f50b9",
+      "skillPath": "skills/sound-effects/SKILL.md",
+      "source": "owoevan-dev/sfx-skill",
       "sourceType": "github"
     }
   },
