@@ -4,3 +4,4 @@
 .vscode/
 /build/
 /tables/build_info.json
+*.pyc
