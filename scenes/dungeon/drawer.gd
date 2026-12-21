@@ -55,6 +55,9 @@ func draw_room_corridors(room: Dungen.Room, room_scenes: Array[RoomBase]) -> voi
 			var cells: CorridorCells = compute_corridor_cells(room, scene, scene_b.room_data, scene_b)
 			_apply_corridor_cells(cells)
 
+func apply_corridor_cells(cells: CorridorCells) -> void:
+	_apply_corridor_cells(cells)
+
 func _apply_corridor_cells(cells: CorridorCells) -> void:
 	for floor_cell: Vector2i in cells.floor_cells:
 		_draw_floor(floor_cell)

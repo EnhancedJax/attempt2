@@ -41,7 +41,10 @@ func setup(
 ) -> void:
 	_is_enabled = enabled_fow
 	_is_revealed = not enabled_fow
-	_collect_room_lights(room)
+	if room != null:
+		_collect_room_lights(room)
+	else:
+		_room_lights.clear()
 
 	centered = false
 	z_as_relative = false
@@ -66,9 +69,17 @@ func setup(
 	_apply_fog_color()
 
 	_suppress_room_lights()
-	visible = room.visible
+	visible = room.visible if room != null else false
 
-func reveal(entrance_local_center_px: Vector2) -> void:
+func get_max_distance_to_point(local_origin_px: Vector2) -> float:
+	var origin_px: Vector2 = local_origin_px - position
+	return _compute_max_corner_distance(origin_px, _mask_size_px)
+
+func reveal(
+	entrance_local_center_px: Vector2,
+	override_max_radius: float = -1.0,
+	override_duration: float = -1.0
+) -> void:
 	if not _is_enabled or _is_revealed:
 		return
 
@@ -78,7 +89,8 @@ func reveal(entrance_local_center_px: Vector2) -> void:
 		_reveal_tween.kill()
 
 	var origin_px: Vector2 = entrance_local_center_px - position
-	var max_radius: float = _compute_max_corner_distance(origin_px, _mask_size_px)
+	var max_radius: float = override_max_radius if override_max_radius > 0.0 else _compute_max_corner_distance(origin_px, _mask_size_px)
+	var duration: float = override_duration if override_duration > 0.0 else reveal_duration
 
 	if _shader_material != null:
 		_shader_material.set_shader_parameter("origin_px", origin_px)
@@ -91,13 +103,13 @@ func reveal(entrance_local_center_px: Vector2) -> void:
 	_reveal_tween.set_ease(Tween.EASE_OUT)
 
 	if _shader_material != null:
-		_reveal_tween.tween_property(_shader_material, "shader_parameter/progress", 1.0, reveal_duration)
+		_reveal_tween.tween_property(_shader_material, "shader_parameter/progress", 1.0, duration)
 
 	for entry in _room_lights:
 		if is_instance_valid(entry.light):
 			entry.light.enabled = true
 			entry.light.energy = 0.0
-			_reveal_tween.tween_property(entry.light, "energy", entry.original_energy, reveal_duration)
+			_reveal_tween.tween_property(entry.light, "energy", entry.original_energy, duration)
 
 	_reveal_tween.chain().tween_callback(_on_reveal_finished)
 

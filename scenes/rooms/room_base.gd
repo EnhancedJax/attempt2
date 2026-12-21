@@ -224,6 +224,8 @@ func disable() -> void:
 func ensure_revealed_immediate() -> void:
 	if fog_of_war != null:
 		fog_of_war.reveal_immediate()
+	if Main.dungeon_manager != null:
+		Main.dungeon_manager.reveal_corridors_immediate_for_room(self)
 
 func get_teleport_position() -> Vector2:
 	var used_floor: Array[Vector2i] = floor_tilemap.get_used_cells()
@@ -492,17 +494,24 @@ func _setup_entrance_detection() -> void:
 		self.add_child(detector)
 
 func _play_fow_animation(entrance_index: int) -> void:
-	if should_fow and room_state == 0 and fog_of_war != null:
-		var entrance: Vector2i = get("entrances_" + ENTRANCES[entrance_index])
-		var entrance_center: Vector2
-		if entrance_index in [0, 2]:
-			entrance_center = Vector2(
-				float(entrance.x) + float(ENTRANCE_WIDTH) * 0.5,
-				float(entrance.y) + 0.5
-			) * float(tilemap_px)
-		else:
-			entrance_center = Vector2(
-				float(entrance.x) + 0.5,
-				float(entrance.y) + float(ENTRANCE_WIDTH) * 0.5
-			) * float(tilemap_px)
+	if room_state != 0:
+		return
+	var entrance: Vector2i = get("entrances_" + ENTRANCES[entrance_index])
+	var entrance_center: Vector2
+	if entrance_index in [0, 2]:
+		entrance_center = Vector2(
+			float(entrance.x) + float(ENTRANCE_WIDTH) * 0.5,
+			float(entrance.y) + 0.5
+		) * float(tilemap_px)
+	else:
+		entrance_center = Vector2(
+			float(entrance.x) + 0.5,
+			float(entrance.y) + float(ENTRANCE_WIDTH) * 0.5
+		) * float(tilemap_px)
+
+	var entrance_world_pos: Vector2 = to_global(entrance_center)
+	if Main.dungeon_manager != null:
+		var active_room_fow: FogOfWar = fog_of_war if should_fow else null
+		Main.dungeon_manager.reveal_corridors_for_room(self, entrance_world_pos, active_room_fow)
+	elif should_fow and fog_of_war != null:
 		fog_of_war.reveal(entrance_center)
