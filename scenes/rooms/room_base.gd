@@ -53,6 +53,7 @@ var _shuffled_used_cells : Array[Vector2i] = []
 var _current_doors: Array[Door] = []
 var _cached_wall_cells : Array[Vector2i] = []
 var _boundary_body: StaticBody2D = null
+var navigation: RoomNavigation = null
 
 #region Values set by generator
 var room_state : int = 0 # 0: unvisited, 1: visited, 2: cleared
@@ -81,6 +82,8 @@ func _ready() -> void:
 	_calculate_total_enemies()
 	_setup_doors_and_entrances()
 	_build_outer_boundary_body()
+	navigation = RoomNavigation.new()
+	navigation.setup(self)
 
 	Main.signal_debug_mode_changed.connect(_on_debug_mode_changed)
 	_on_debug_mode_changed()
