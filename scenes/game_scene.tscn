@@ -122,6 +122,7 @@ y_sort_enabled = true
 [node name="TileLayer" parent="GameViewportContainer/GameViewport/World" instance=ExtResource("2_7g524")]
 
 [node name="GroundLayer" type="Node2D" parent="GameViewportContainer/GameViewport/World"]
+z_index = -1
 
 [node name="Player" parent="GameViewportContainer/GameViewport/World" instance=ExtResource("2_n6q6o")]
 position = Vector2(-59, -34)
