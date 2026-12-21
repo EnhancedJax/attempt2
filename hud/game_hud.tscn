@@ -142,7 +142,7 @@ _data = {
 &"room_enter": SubResource("Animation_yfofs")
 }
 
-[node name="HUD" type="Control" node_paths=PackedStringArray("minimap_generator", "heart_container", "heart", "weapon_texture", "utility_static_icon", "utility_joystick", "coin_label", "ammo_indicator", "ammo_indicator_bar", "fps_label", "action_texture", "boss_bar", "boss_bar_progress", "action_button", "aim_stick", "display_margin", "control_margin", "full_map", "minimap_toggle_button")]
+[node name="HUD" type="Control" node_paths=PackedStringArray("minimap_generator", "heart_container", "heart", "weapon_texture", "utility_joystick", "coin_label", "ammo_indicator", "ammo_indicator_bar", "fps_label", "action_texture", "boss_bar", "boss_bar_progress", "action_button", "aim_stick", "display_margin", "control_margin", "full_map", "minimap_toggle_button")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -154,7 +154,6 @@ minimap_generator = NodePath("DisplayMargin/MinimapPositioner/Minimap/Clipper/Mi
 heart_container = NodePath("DisplayMargin/HeartPositioner/HeartConainer")
 heart = NodePath("DisplayMargin/HeartPositioner/HeartConainer/Heart")
 weapon_texture = NodePath("ControlMargin/ControlGroup/Swap/MarginContainer/WeaponStaticSprite")
-utility_static_icon = NodePath("ControlMargin/ControlGroup/Swap/UtilityBadgeAnchor/UtilityStaticIcon")
 utility_joystick = NodePath("ControlMargin/ControlGroup/UtilityJoystick")
 coin_label = NodePath("CoinLabel")
 ammo_indicator = NodePath("ControlMargin/AmmoIndicator")
@@ -416,29 +415,6 @@ metadata/_edit_lock_ = true
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 metadata/_edit_lock_ = true
-
-[node name="UtilityBadgeAnchor" type="Control" parent="ControlMargin/ControlGroup/Swap"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="UtilityStaticIcon" type="TextureRect" parent="ControlMargin/ControlGroup/Swap/UtilityBadgeAnchor"]
-visible = false
-texture_filter = 1
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -16.0
-offset_top = -16.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 0
-grow_vertical = 0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
 
 [node name="UtilityJoystick" parent="ControlMargin/ControlGroup" instance=ExtResource("16_utility_joystick")]
 layout_mode = 1

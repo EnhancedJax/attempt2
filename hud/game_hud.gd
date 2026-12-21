@@ -5,7 +5,6 @@ class_name HUD extends Control
 @export var heart_container: HBoxContainer
 @export var heart : Control
 @export var weapon_texture: TextureRect
-@export var utility_static_icon: TextureRect
 @export var utility_joystick: UtilityJoystick
 @export var coin_label: Label
 @export var ammo_indicator : Label 
@@ -261,9 +260,6 @@ func update_equipped_weapon(weapon: Lookup.WeaponType):
 
 func update_equipped_utility(utility: Lookup.UtilityType) -> void:
 	var tex: Texture2D = Lookup.get_utility_texture(-1, utility) if utility != null else null
-	if utility_static_icon != null:
-		utility_static_icon.texture = tex
-		utility_static_icon.visible = tex != null
 	if utility_joystick != null:
 		utility_joystick.set_utility_equipped(utility != null, tex)
 
