@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://tyhop2x8fbi6"
+path="res://.godot/imported/dual_pistols.aseprite-ded7721d9d78b70276d806043245f6ea.res"
+
+[deps]
+
+source_file="res://weapons/ally/dual_pistols/dual_pistols.aseprite"
+dest_files=["res://.godot/imported/dual_pistols.aseprite-ded7721d9d78b70276d806043245f6ea.res"]
+
+[params]
+

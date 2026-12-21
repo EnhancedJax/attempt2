@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://dot7o56mqavd5"
+path="res://.godot/imported/rocket_launcher.aseprite-7709f51720a9136070624c11d0c47fbc.res"
+
+[deps]
+
+source_file="res://weapons/ally/rocket_launcher/rocket_launcher.aseprite"
+dest_files=["res://.godot/imported/rocket_launcher.aseprite-7709f51720a9136070624c11d0c47fbc.res"]
+
+[params]
+

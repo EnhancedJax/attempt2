@@ -7,6 +7,7 @@ class_name DualPistols extends WeaponBase
 @export var secondary_sprite: AnimatedSprite2D
 @export var secondary_spawner: BulletSpawner
 @export var reload_sound_timer: Timer
+@export var animation_player: AnimationPlayer
 
 @export_group("Dual Pistol Tuning")
 ## Alternating fire interval between left and right pistol shots.
@@ -169,4 +170,6 @@ func _on_reload_sound_timeout() -> void:
 
 func _on_weapon_equipped(node: Node2D) -> void:
 	if self == node:
-		SoundManager.play("dual_pistols", "reload_2")
+		SoundManager.play("dual_pistols", "equip")
+		if animation_player != null:
+			animation_player.play(&"equip")

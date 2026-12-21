@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bcg1wdxt184m3"
+path="res://.godot/imported/explosive_rifle.aseprite-5f096d92411738460043cc815b98a0a9.res"
+
+[deps]
+
+source_file="res://weapons/ally/explosive_rifle/explosive_rifle.aseprite"
+dest_files=["res://.godot/imported/explosive_rifle.aseprite-5f096d92411738460043cc815b98a0a9.res"]
+
+[params]
+

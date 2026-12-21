@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bhxbdrhadqa0h" path="res://weapons/ally/double_tap/double_tap.gd" id="1_fkr6v"]
 [ext_resource type="Shader" uid="uid://ctc7jwnjkk8is" path="res://weapons/ally/color_hand.gdshader" id="2_jgdpm"]
-[ext_resource type="Texture2D" uid="uid://qp0ljm0fs7kc" path="res://weapons/ally/firm/firm.png" id="3_qoxgk"]
+[ext_resource type="Texture2D" uid="uid://dnkxrs0i2agqv" path="res://weapons/ally/double_tap/double_tap.png" id="3_qoxgk"]
 [ext_resource type="Script" uid="uid://b7r334bhuu4yk" path="res://addons/resonate/sound_manager/sound_bank.gd" id="4_0sfg2"]
 [ext_resource type="PackedScene" uid="uid://da0l8m01w4qxl" path="res://components/bullets/bullet_spawner.tscn" id="10_ilyc6"]
 [ext_resource type="PackedScene" uid="uid://difktybkx5rre" path="res://components/bullets/shared_hit_particles/basic_sprite.tscn" id="11_yysl5"]
@@ -284,7 +284,7 @@ metadata/_aseprite_wizard_config_ = {
 "only_visible": false,
 "should_round_fps": true,
 "slice": "",
-"source": "res://weapons/ally/firm/firm.aseprite"
+"source": "res://weapons/ally/double_tap/double_tap.aseprite"
 }
 metadata/_aseprite_wizard_source_file_hash_ = "ca2477f56f0bb9b5bb21b83def6a49c3"
 

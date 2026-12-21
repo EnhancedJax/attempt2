@@ -3,6 +3,7 @@ class_name ExplosiveRifle extends WeaponBase
 @export_group("Node References")
 @export var animated_sprite: AnimatedSprite2D
 @export var reload_sound_timer: Timer
+@export var animation_player: AnimationPlayer
 
 @export_group("Feel")
 @export var camera_shake_strength: float = 8.5
@@ -62,6 +63,8 @@ func _on_reload_sound_timeout() -> void:
 func _on_weapon_equipped(node: Node2D) -> void:
 	if self == node:
 		SoundManager.play("explosive_rifle", "equip")
+		if animation_player != null:
+			animation_player.play(&"equip")
 
 
 func _on_shot() -> void:

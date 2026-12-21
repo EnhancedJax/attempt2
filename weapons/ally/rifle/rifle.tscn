@@ -265,7 +265,7 @@ metadata/_aseprite_wizard_config_ = {
 "only_visible": false,
 "should_round_fps": true,
 "slice": "",
-"source": "res://weapons/ally/m15/M15.aseprite"
+"source": "res://weapons/ally/rifle/rifle.aseprite"
 }
 metadata/_aseprite_wizard_source_file_hash_ = "5a78c4ce03335ee147efee7cf8cf78b9"
 

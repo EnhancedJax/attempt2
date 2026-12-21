@@ -2,13 +2,13 @@
 
 importer="aseprite_wizard.plugin.noop"
 type="PackedDataContainer"
-uid="uid://do7ol24fym4iv"
-path="res://.godot/imported/Shotgun.aseprite-ca4bd6d6d9c686748cf267f3cf8d47c7.res"
+uid="uid://cdo51qfchn8n7"
+path="res://.godot/imported/shotgun.aseprite-549f33c9dee9099bad9c8b0992e18827.res"
 
 [deps]
 
-source_file="res://weapons/ally/shotgun/Shotgun.aseprite"
-dest_files=["res://.godot/imported/Shotgun.aseprite-ca4bd6d6d9c686748cf267f3cf8d47c7.res"]
+source_file="res://weapons/ally/shotgun/shotgun.aseprite"
+dest_files=["res://.godot/imported/shotgun.aseprite-549f33c9dee9099bad9c8b0992e18827.res"]
 
 [params]
 

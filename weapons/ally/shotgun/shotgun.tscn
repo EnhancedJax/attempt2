@@ -203,7 +203,7 @@ time_between_fire = 0.5
 continous_shoot_position = false
 metadata/_custom_type_script = "uid://d1ylqbvjqhtj8"
 
-[node name="Gun" type="Node2D" node_paths=PackedStringArray("bullet_spawner")]
+[node name="Shotgun" type="Node2D" node_paths=PackedStringArray("bullet_spawner")]
 y_sort_enabled = true
 script = ExtResource("2_p0o1h")
 kickback = 300.0
@@ -236,7 +236,7 @@ metadata/_aseprite_wizard_config_ = {
 "only_visible": false,
 "should_round_fps": true,
 "slice": "",
-"source": "res://weapons/ally/shotgun/Shotgun.aseprite"
+"source": "res://weapons/ally/shotgun/shotgun.aseprite"
 }
 metadata/_aseprite_wizard_source_file_hash_ = "646e68607317b270105c3131fa4f70d0"
 

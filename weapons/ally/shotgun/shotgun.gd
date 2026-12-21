@@ -1,7 +1,5 @@
 extends WeaponBase
 
-var ATTACK = BulletType.new()
-
 func _ready() -> void:
 	mag_size = 6
 	mag_count = mag_size
@@ -30,12 +28,12 @@ func handle_finish_reload() -> void:
 	SoundManager.play("shotgun", "cycle")
 	$AnimatedSprite2D.play('idle')
 
-func _on_weapon_equipped(node: Node2D):
+func _on_weapon_equipped(node: Node2D) -> void:
 	if self == node:
 		$AnimatedSprite2D/AnimationPlayer.play("equip")
 		SoundManager.play("shotgun", "cycle")
 
-func _on_shot():
+func _on_shot() -> void:
 	$AnimatedSprite2D.play('idle')
 	#$Sprite2D/AnimationPlayer.play("RESET")
 	$AnimatedSprite2D.play('shot')

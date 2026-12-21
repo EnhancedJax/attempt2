@@ -1,8 +1,7 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://weapons/ally/dual_pistols/dual_pistols.gd" id="1_script"]
 [ext_resource type="Shader" uid="uid://ctc7jwnjkk8is" path="res://weapons/ally/color_hand.gdshader" id="2_shader"]
-[ext_resource type="Texture2D" path="res://weapons/ally/dual_pistols/pistol_sheet.png" id="3_sheet"]
 [ext_resource type="PackedScene" uid="uid://da0l8m01w4qxl" path="res://components/bullets/bullet_spawner.tscn" id="4_spawner"]
 [ext_resource type="Script" uid="uid://dyy3wgjoku8xv" path="res://components/bullets/variants/projectile/projectile_props.gd" id="5_proj_props"]
 [ext_resource type="Texture2D" path="res://weapons/ally/dual_pistols/dual_bullet.png" id="6_bullet_tex"]
@@ -12,7 +11,8 @@
 [ext_resource type="Script" uid="uid://d3sjvr8ju7j8h" path="res://addons/resonate/sound_manager/sound_event_resource.gd" id="10_event"]
 [ext_resource type="AudioStream" path="res://weapons/ally/dual_pistols/shot.wav" id="11_shot"]
 [ext_resource type="AudioStream" path="res://weapons/ally/dual_pistols/reload_1.wav" id="12_rel1"]
-[ext_resource type="AudioStream" path="res://weapons/ally/dual_pistols/reload_2.wav" id="13_rel2"]
+[ext_resource type="AudioStream" uid="uid://bwalvfn58n7ne" path="res://weapons/ally/dual_pistols/reload_2.wav" id="13_rel2"]
+[ext_resource type="AudioStream" uid="uid://b3u2r6v15fwm1" path="res://weapons/ally/dual_pistols/equip.wav" id="14_equip"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hand"]
 shader = ExtResource("2_shader")
@@ -21,70 +21,75 @@ shader_parameter/hand_color_1 = Color(0.914, 0.678, 0.49, 1)
 shader_parameter/og_color_2 = Color(0.87, 0, 1, 1)
 shader_parameter/hand_color_2 = Color(0.73, 0.43, 0.34, 1)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_f0"]
-atlas = ExtResource("3_sheet")
+[sub_resource type="PortableCompressedTexture2D" id="PortableCompressedTexture2D_cjnyy"]
+_data = PackedByteArray("AAADAAUAAAABAAAAYAAAAEAAAAB0AQAAUklGRmwBAABXRUJQVlA4TF8BAAAvX8APEGdgIJKMfyQRSAqpxBFDAPORlAQAgvCH7bxgB9GbZiUBgDb8JPRPQZIrUfMjyLapy/yRzvIAAMj//Ug8Qc9oWg7fTbqkrctW4NkIwM22N5Hk49MxuILJtoTNjgpAHVO0UMKGG23KoGx6uAY4264s6T/GJKL/Dty2cSR6ezvnnhF+yZlKFnCNeWs3ufM0RQXXyC1RIUchS2kTqlG8nTO9MxVxnD5fMHOPUI3ifG7wiJnZUy2l9AnWyINRUvFsxGq6DGt4j+y0+uDyxmoqgWr4iS1BPer0ghqg9zAAtSGuATQb9NkIwRqQhP+27CZ3rqlk4RVEhRxNUXm5ZqYijoLq0SY4uINHzMye0+cLZu4RHtwqqXiqqkefXj74TqsPLm/Eqrr88sFjC/2nG6umNBzcqTUMQKyb9aWDNxuE1GxvOPgbcAd/PVgMkIAIvcRr89ZuFiAJrwfzBfixJQAA")
+size_override = Vector2(96, 64)
+keep_compressed_buffer = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pj1k2"]
+atlas = SubResource("PortableCompressedTexture2D_cjnyy")
 region = Rect2(0, 0, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_f1"]
-atlas = ExtResource("3_sheet")
+[sub_resource type="AtlasTexture" id="AtlasTexture_huwvw"]
+atlas = SubResource("PortableCompressedTexture2D_cjnyy")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r3xc5"]
+atlas = SubResource("PortableCompressedTexture2D_cjnyy")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bvxgs"]
+atlas = SubResource("PortableCompressedTexture2D_cjnyy")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l2a1x"]
+atlas = SubResource("PortableCompressedTexture2D_cjnyy")
 region = Rect2(32, 0, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_f2"]
-atlas = ExtResource("3_sheet")
+[sub_resource type="AtlasTexture" id="AtlasTexture_d335k"]
+atlas = SubResource("PortableCompressedTexture2D_cjnyy")
 region = Rect2(64, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_f3"]
-atlas = ExtResource("3_sheet")
-region = Rect2(96, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_f4"]
-atlas = ExtResource("3_sheet")
-region = Rect2(128, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_f5"]
-atlas = ExtResource("3_sheet")
-region = Rect2(160, 0, 32, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_pistol"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_f0")
+"texture": SubResource("AtlasTexture_pj1k2")
 }],
-"loop": false,
+"loop": 0,
 "name": &"idle",
 "speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_f3")
+"texture": SubResource("AtlasTexture_huwvw")
 }, {
 "duration": 1.5,
-"texture": SubResource("AtlasTexture_f4")
+"texture": SubResource("AtlasTexture_r3xc5")
 }, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_f5")
+"duration": 1.0714285,
+"texture": SubResource("AtlasTexture_bvxgs")
 }, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_f0")
+"duration": 1.0714285,
+"texture": SubResource("AtlasTexture_pj1k2")
 }],
-"loop": false,
+"loop": 0,
 "name": &"reload",
-"speed": 14.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_f1")
+"texture": SubResource("AtlasTexture_l2a1x")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_f2")
+"texture": SubResource("AtlasTexture_d335k")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_f0")
+"texture": SubResource("AtlasTexture_pj1k2")
 }],
-"loop": false,
+"loop": 0,
 "name": &"shot",
-"speed": 22.0
+"speed": 23.0
 }]
 
 [sub_resource type="Resource" id="Resource_bullet_props"]
@@ -137,7 +142,124 @@ volume = -4.0
 pitch = 1.0
 streams = Array[AudioStream]([ExtResource("13_rel2")])
 
-[node name="DualPistols" type="Node2D" node_paths=PackedStringArray("primary_pivot", "secondary_pivot", "primary_sprite", "secondary_sprite", "secondary_spawner", "reload_sound_timer", "bullet_spawner")]
+[sub_resource type="Resource" id="Resource_ev_equip"]
+script = ExtResource("10_event")
+name = "equip"
+bus = ""
+volume = -6.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("14_equip")])
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("PrimaryPivot/AnimatedSprite2D:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("PrimaryPivot/AnimatedSprite2D:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("SecondaryPivot/AnimatedSprite2D:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("SecondaryPivot/AnimatedSprite2D:scale")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_equip"]
+resource_name = "equip"
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("PrimaryPivot/AnimatedSprite2D:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.18),
+"transitions": PackedFloat32Array(0.35, 1),
+"update": 0,
+"values": [-0.85, 0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("PrimaryPivot/AnimatedSprite2D:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.18),
+"transitions": PackedFloat32Array(0.4, 1, 1),
+"update": 0,
+"values": [Vector2(0.7, 0.7), Vector2(1.08, 1.08), Vector2(1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("SecondaryPivot/AnimatedSprite2D:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.03, 0.18),
+"transitions": PackedFloat32Array(1, 0.35, 1),
+"update": 0,
+"values": [0.85, 0.85, 0.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("SecondaryPivot/AnimatedSprite2D:scale")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.03, 0.14, 0.18),
+"transitions": PackedFloat32Array(1, 0.4, 1, 1),
+"update": 0,
+"values": [Vector2(0.7, 0.7), Vector2(0.7, 0.7), Vector2(1.08, 1.08), Vector2(1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_dual"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"equip": SubResource("Animation_equip")
+}
+
+[node name="DualPistols" type="Node2D" node_paths=PackedStringArray("primary_pivot", "secondary_pivot", "primary_sprite", "secondary_sprite", "secondary_spawner", "reload_sound_timer", "animation_player", "bullet_spawner")]
 y_sort_enabled = true
 script = ExtResource("1_script")
 primary_pivot = NodePath("PrimaryPivot")
@@ -146,6 +268,7 @@ primary_sprite = NodePath("PrimaryPivot/AnimatedSprite2D")
 secondary_sprite = NodePath("SecondaryPivot/AnimatedSprite2D")
 secondary_spawner = NodePath("SecondaryPivot/SecondarySpawner")
 reload_sound_timer = NodePath("ReloadSoundTimer")
+animation_player = NodePath("AnimationPlayer")
 fire_interval = 0.105
 camera_shake_strength = 3.2
 kickback = 25.0
@@ -168,6 +291,22 @@ position = Vector2(9, 2)
 sprite_frames = SubResource("SpriteFrames_pistol")
 animation = &"idle"
 offset = Vector2(2, -1)
+metadata/_aseprite_wizard_interface_config_ = {
+"layer_section": true,
+"pending_changes": {}
+}
+metadata/_aseprite_wizard_config_ = {
+"embed_tex": true,
+"layers": [],
+"o_ex_p": "",
+"o_folder": "",
+"o_name": "",
+"only_visible": false,
+"should_round_fps": true,
+"slice": "",
+"source": "res://weapons/ally/dual_pistols/dual_pistols.aseprite"
+}
+metadata/_aseprite_wizard_source_file_hash_ = "c06d737c312467a0d679238312f8d463"
 
 [node name="SecondarySpawner" parent="SecondaryPivot" instance=ExtResource("4_spawner")]
 position = Vector2(0, 0)
@@ -186,6 +325,22 @@ position = Vector2(10, 2)
 sprite_frames = SubResource("SpriteFrames_pistol")
 animation = &"idle"
 offset = Vector2(2, -1)
+metadata/_aseprite_wizard_interface_config_ = {
+"layer_section": true,
+"pending_changes": {}
+}
+metadata/_aseprite_wizard_config_ = {
+"embed_tex": true,
+"layers": [],
+"o_ex_p": "",
+"o_folder": "",
+"o_name": "",
+"only_visible": false,
+"should_round_fps": true,
+"slice": "",
+"source": "res://weapons/ally/dual_pistols/dual_pistols.aseprite"
+}
+metadata/_aseprite_wizard_source_file_hash_ = "c06d737c312467a0d679238312f8d463"
 
 [node name="PrimarySpawner" parent="PrimaryPivot" instance=ExtResource("4_spawner")]
 position = Vector2(0, 0)
@@ -196,7 +351,12 @@ bullet_pattern = SubResource("Resource_pattern")
 [node name="SoundBank" type="Node" parent="."]
 script = ExtResource("9_bank")
 label = "dual_pistols"
-events = Array[ExtResource("10_event")]([SubResource("Resource_ev_shot"), SubResource("Resource_ev_rel1"), SubResource("Resource_ev_rel2")])
+events = Array[ExtResource("10_event")]([SubResource("Resource_ev_shot"), SubResource("Resource_ev_rel1"), SubResource("Resource_ev_rel2"), SubResource("Resource_ev_equip")])
 
 [node name="ReloadSoundTimer" type="Timer" parent="."]
 one_shot = true
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_dual")
+}

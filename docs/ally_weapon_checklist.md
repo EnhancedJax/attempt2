@@ -9,7 +9,7 @@
                 - export the aseprite file to be directly used in Godot (do NOT export to .png)
             - use AsepriteWizard to embed frames directly into the scene
             - paint main/lit hand pixels #AC00C6 (og_color_1 → #E9AD7D) and shaded hand pixels #DE00FF (og_color_2 → #BA6E57, exact match — not #DF00FF) at full opacity. No outline for hand. sizes 4x4 max, few pixels to describe holding position / holding magazine etc.
-        4. static.png (HUD, shop, and floor pickup icon)
+        4. static.png (HUD, shop, and floor pickup icon. must be a DIAGONAL orientation of the weapon, towards NE, not a straight-on view)
         6. SFX .wav files
         7. Data registration — add an entry to [player_weapon_data.json](file:///Users/jax/Documents/Github/attempt2/tables/player_weapon_data.json) with `"name"`, `"desc"`, `"rarity"`, and `"code_name"`.
     - .aseprite sprite sheet animations: 

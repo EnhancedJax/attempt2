@@ -1,8 +1,7 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://weapons/ally/rocket_launcher/rocket_launcher.gd" id="1_script"]
 [ext_resource type="Shader" uid="uid://ctc7jwnjkk8is" path="res://weapons/ally/color_hand.gdshader" id="2_shader"]
-[ext_resource type="Texture2D" path="res://weapons/ally/rocket_launcher/rocket_launcher.png" id="3_sheet"]
 [ext_resource type="PackedScene" uid="uid://da0l8m01w4qxl" path="res://components/bullets/bullet_spawner.tscn" id="4_spawner"]
 [ext_resource type="Script" path="res://components/bullets/variants/explosive/explosive_bullet_props.gd" id="5_ex_props"]
 [ext_resource type="Texture2D" path="res://weapons/ally/rocket_launcher/rocket.png" id="6_rocket_tex"]
@@ -11,7 +10,8 @@
 [ext_resource type="Script" uid="uid://d3sjvr8ju7j8h" path="res://addons/resonate/sound_manager/sound_event_resource.gd" id="9_event"]
 [ext_resource type="AudioStream" path="res://weapons/ally/rocket_launcher/shot.wav" id="10_shot"]
 [ext_resource type="AudioStream" path="res://weapons/ally/rocket_launcher/explode.wav" id="11_explode"]
-[ext_resource type="AudioStream" path="res://weapons/ally/rocket_launcher/reload.wav" id="12_reload"]
+[ext_resource type="AudioStream" uid="uid://f42xpy8gs4qm" path="res://weapons/ally/rocket_launcher/reload.wav" id="12_reload"]
+[ext_resource type="AudioStream" uid="uid://ucpp470bv83l" path="res://weapons/ally/rocket_launcher/equip.wav" id="13_equip"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hand"]
 shader = ExtResource("2_shader")
@@ -20,78 +20,83 @@ shader_parameter/hand_color_1 = Color(0.914, 0.678, 0.49, 1)
 shader_parameter/og_color_2 = Color(0.87, 0, 1, 1)
 shader_parameter/hand_color_2 = Color(0.73, 0.43, 0.34, 1)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_f0"]
-atlas = ExtResource("3_sheet")
+[sub_resource type="PortableCompressedTexture2D" id="PortableCompressedTexture2D_7ho0u"]
+_data = PackedByteArray("AAADAAUAAAABAAAAeAAAAEAAAADWAQAAUklGRs4BAABXRUJQVlA4TMIBAAAvd8APEH+gJgCQhnWBGo4QhjLUHkG8DaI2ktSGjDrof6hHmfdeqQsURZIaoYBCD8oRcr555Y6DhCDbphDzJ7zDAwCA/P+UhK8Sy5PidiJbzfzoH6pdfMDC4RybBCiLArjZNiluRumYfV0ookyxOdYUYBIVoG3hdAX40WZipiacsStwF2wLlsaMQUT/HbiNpEhZpjsvvAJ+T4YSMurw6rCc18hwDnj4gVmtYx9UOw4JjoCF0VtbI1pPEhGtER13VGtJDaF7wgDAwBilUkKk80IIkRLi5mQJIJfKawjdg1ez3Bhm43N3YZh7UVIWilJK6Ut5N9ZmRxpC92jvkIsp+b49tTvwi9bUKTqGU6tjDAnPuCzomEO8rL1KFsb+Xc0gkZDjE4p4HfQAgIVxDl6j5JREdhEBXgcTNMBZKYMAPMzb9p9oKOHrWTim69e31Dr2gWlBjgW11taI1pNERGtEdeBZesiw9FCVSgmRzgshREqIJgDLcv7IsJw/vlrj8by7GUVLykJRSil9KduzGJZZDMt4rHy+74plGSLDMkRVq2MMCU+7jGVh+dD6vcTLnUhIfXOvZHENXqME8GaWoAEfw/L7NQA=")
+size_override = Vector2(120, 64)
+keep_compressed_buffer = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_214su"]
+atlas = SubResource("PortableCompressedTexture2D_7ho0u")
+region = Rect2(0, 32, 40, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7a4be"]
+atlas = SubResource("PortableCompressedTexture2D_7ho0u")
 region = Rect2(0, 0, 40, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_f1"]
-atlas = ExtResource("3_sheet")
+[sub_resource type="AtlasTexture" id="AtlasTexture_i70ls"]
+atlas = SubResource("PortableCompressedTexture2D_7ho0u")
+region = Rect2(40, 32, 40, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j3648"]
+atlas = SubResource("PortableCompressedTexture2D_7ho0u")
+region = Rect2(80, 32, 40, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_glus7"]
+atlas = SubResource("PortableCompressedTexture2D_7ho0u")
 region = Rect2(40, 0, 40, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_f2"]
-atlas = ExtResource("3_sheet")
+[sub_resource type="AtlasTexture" id="AtlasTexture_4cmtq"]
+atlas = SubResource("PortableCompressedTexture2D_7ho0u")
 region = Rect2(80, 0, 40, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_f3"]
-atlas = ExtResource("3_sheet")
-region = Rect2(120, 0, 40, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_f4"]
-atlas = ExtResource("3_sheet")
-region = Rect2(160, 0, 40, 32)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_f5"]
-atlas = ExtResource("3_sheet")
-region = Rect2(200, 0, 40, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_launcher"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_f3")
+"texture": SubResource("AtlasTexture_214su")
 }],
-"loop": false,
+"loop": 0,
 "name": &"empty",
 "speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_f0")
+"texture": SubResource("AtlasTexture_7a4be")
 }],
-"loop": false,
+"loop": 0,
 "name": &"idle",
 "speed": 10.0
 }, {
 "frames": [{
-"duration": 2.0,
-"texture": SubResource("AtlasTexture_f3")
+"duration": 1.7142857,
+"texture": SubResource("AtlasTexture_214su")
 }, {
-"duration": 2.0,
-"texture": SubResource("AtlasTexture_f4")
+"duration": 1.7142857,
+"texture": SubResource("AtlasTexture_i70ls")
 }, {
-"duration": 2.0,
-"texture": SubResource("AtlasTexture_f5")
+"duration": 1.8571428,
+"texture": SubResource("AtlasTexture_j3648")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_f0")
+"texture": SubResource("AtlasTexture_7a4be")
 }],
-"loop": false,
+"loop": 0,
 "name": &"reload",
-"speed": 4.0
+"speed": 3.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_f1")
+"texture": SubResource("AtlasTexture_glus7")
 }, {
-"duration": 1.5,
-"texture": SubResource("AtlasTexture_f2")
+"duration": 1.5060241,
+"texture": SubResource("AtlasTexture_4cmtq")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_f3")
+"texture": SubResource("AtlasTexture_214su")
 }],
-"loop": false,
+"loop": 0,
 "name": &"shot",
-"speed": 12.0
+"speed": 13.0
 }]
 
 [sub_resource type="Gradient" id="Gradient_backblast"]
@@ -165,10 +170,80 @@ volume = -2.0
 pitch = 1.0
 streams = Array[AudioStream]([ExtResource("12_reload")])
 
-[node name="RocketLauncher" type="Node2D" node_paths=PackedStringArray("animated_sprite", "backblast_particles", "reload_sound_timer", "bullet_spawner")]
+[sub_resource type="Resource" id="Resource_ev_equip"]
+script = ExtResource("9_event")
+name = "equip"
+bus = ""
+volume = -5.0
+pitch = 1.0
+streams = Array[AudioStream]([ExtResource("13_equip")])
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_equip"]
+resource_name = "equip"
+length = 0.26
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.26),
+"transitions": PackedFloat32Array(0.45, 1),
+"update": 0,
+"values": [0.85, 0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.26),
+"transitions": PackedFloat32Array(0.45, 1),
+"update": 0,
+"values": [Vector2(0.75, 0.75), Vector2(1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_launcher"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"equip": SubResource("Animation_equip")
+}
+
+[node name="RocketLauncher" type="Node2D" node_paths=PackedStringArray("animated_sprite", "animation_player", "backblast_particles", "reload_sound_timer", "bullet_spawner")]
 y_sort_enabled = true
 script = ExtResource("1_script")
 animated_sprite = NodePath("AnimatedSprite2D")
+animation_player = NodePath("AnimatedSprite2D/AnimationPlayer")
 backblast_particles = NodePath("BackblastParticles")
 reload_sound_timer = NodePath("ReloadSoundTimer")
 launch_shake_strength = 11.0
@@ -187,6 +262,27 @@ position = Vector2(9, 2)
 sprite_frames = SubResource("SpriteFrames_launcher")
 animation = &"idle"
 offset = Vector2(2, -2)
+metadata/_aseprite_wizard_interface_config_ = {
+"layer_section": true,
+"pending_changes": {}
+}
+metadata/_aseprite_wizard_config_ = {
+"embed_tex": true,
+"layers": [],
+"o_ex_p": "",
+"o_folder": "",
+"o_name": "",
+"only_visible": false,
+"should_round_fps": true,
+"slice": "",
+"source": "res://weapons/ally/rocket_launcher/rocket_launcher.aseprite"
+}
+metadata/_aseprite_wizard_source_file_hash_ = "9c9e46eb16d47061c361b94cd55349d3"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="AnimatedSprite2D"]
+libraries = {
+&"": SubResource("AnimationLibrary_launcher")
+}
 
 [node name="BackblastParticles" type="CPUParticles2D" parent="."]
 position = Vector2(-8, 0)
@@ -209,7 +305,7 @@ color_ramp = SubResource("Gradient_backblast")
 [node name="SoundBank" type="Node" parent="."]
 script = ExtResource("8_bank")
 label = "rocket_launcher"
-events = Array[ExtResource("9_event")]([SubResource("Resource_ev_shot"), SubResource("Resource_ev_explode"), SubResource("Resource_ev_reload")])
+events = Array[ExtResource("9_event")]([SubResource("Resource_ev_shot"), SubResource("Resource_ev_explode"), SubResource("Resource_ev_reload"), SubResource("Resource_ev_equip")])
 
 [node name="ReloadSoundTimer" type="Timer" parent="."]
 one_shot = true

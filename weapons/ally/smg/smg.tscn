@@ -2,17 +2,16 @@
 
 [ext_resource type="Script" uid="uid://bj6mgqud2cr5c" path="res://weapons/ally/smg/smg.gd" id="1_hatw7"]
 [ext_resource type="Shader" uid="uid://ctc7jwnjkk8is" path="res://weapons/ally/color_hand.gdshader" id="3_n0s6x"]
-[ext_resource type="Texture2D" uid="uid://bms11lqmae4lx" path="res://weapons/ally/smg/smg.png" id="4_8qhk7"]
 [ext_resource type="Script" uid="uid://b7r334bhuu4yk" path="res://addons/resonate/sound_manager/sound_bank.gd" id="5_foqwn"]
 [ext_resource type="Script" uid="uid://d3sjvr8ju7j8h" path="res://addons/resonate/sound_manager/sound_event_resource.gd" id="6_mdvrd"]
-[ext_resource type="AudioStream" uid="uid://chk7br650rjjr" path="res://weapons/ally/firm/shot.wav" id="7_2wc4p"]
-[ext_resource type="AudioStream" uid="uid://bo1d4nn0g26ui" path="res://weapons/ally/firm/rack.wav" id="8_ig6u6"]
-[ext_resource type="AudioStream" uid="uid://i2tne4sem7yn" path="res://weapons/ally/firm/reload_1.wav" id="9_oew47"]
-[ext_resource type="AudioStream" uid="uid://dx88ugl6ka6jp" path="res://weapons/ally/firm/reload_2.wav" id="10_p053d"]
+[ext_resource type="AudioStream" uid="uid://cu526hofi6rxv" path="res://weapons/ally/smg/shot.wav" id="7_2wc4p"]
+[ext_resource type="AudioStream" uid="uid://xip6tfesmsl8" path="res://weapons/ally/smg/rack.wav" id="8_ig6u6"]
+[ext_resource type="AudioStream" uid="uid://ddde2g1y7d4mn" path="res://weapons/ally/smg/reload_1.wav" id="9_oew47"]
+[ext_resource type="AudioStream" uid="uid://spf66cdsl2u8" path="res://weapons/ally/smg/reload_2.wav" id="10_p053d"]
 [ext_resource type="PackedScene" uid="uid://da0l8m01w4qxl" path="res://components/bullets/bullet_spawner.tscn" id="11_6br2k"]
 [ext_resource type="PackedScene" uid="uid://difktybkx5rre" path="res://components/bullets/shared_hit_particles/basic_sprite.tscn" id="11_r0lh6"]
 [ext_resource type="Script" uid="uid://dyy3wgjoku8xv" path="res://components/bullets/variants/projectile/projectile_props.gd" id="12_r0lh6"]
-[ext_resource type="Texture2D" uid="uid://cins8k8r442gt" path="res://weapons/ally/firm/firm_bullet.png" id="13_oa66a"]
+[ext_resource type="Texture2D" uid="uid://ub0f3devi2jc" path="res://weapons/ally/smg/smg_bullet.png" id="13_oa66a"]
 [ext_resource type="Script" uid="uid://d1ylqbvjqhtj8" path="res://components/bullets/patterns/pattern_points.gd" id="14_fkdtn"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_okj6a"]
@@ -22,85 +21,90 @@ shader_parameter/hand_color_1 = Color(0.914, 0.678, 0.49, 1)
 shader_parameter/og_color_2 = Color(0.87, 0, 1, 1)
 shader_parameter/hand_color_2 = Color(0.73, 0.43, 0.34, 1)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_8qhk7"]
-atlas = ExtResource("4_8qhk7")
+[sub_resource type="PortableCompressedTexture2D" id="PortableCompressedTexture2D_yea60"]
+_data = PackedByteArray("AAADAAUAAAABAAAAkAAAAGAAAAD6AgAAUklGRvICAABXRUJQVlA4TOYCAAAvj8AXEIegJpKt5kh9ztAhAEH471GADUVtpEDzXAOrAJCAfykoORRFktSMiEvvaAL/VvDACwFB0XTPBeD/XwxsC6DlBWTqqRuAkhXQi+vcAbSzu0qQaNtOFUnIqQ7pjmn9/88VsBYRnfesiP47cCPJiboHZoEL1eQ3pD+Zhmb9k9hoHb/zUpqUFFAJF0b4Coy4SVU8NBSdRUNYeeeoaduQyM+Ka3XQsWz28QmoBghczUX6HhPLzcy3TXxMtDbDeAM6PImbiUjM1MeS1qOHEqGUgtT5CWjV8Mi9g4xY8y4WMChjXQ+dGcazqWItoboOUwrlJBaHx3ccyloK1aW0oDGXPjSxVNxHy05j5dTu44AFKsCaK6d6gEAQqbEaTrexcMp6kms/SFOEWsyS9/0ocWV4VBChjwVqqgTl6uQMxoJ0yjneoLTHfe1zITKs1KsBUNegu0HJOaWAJs1l1+bKuds1jO7n81wJUSf0eYlalChc9TzGlUhkxMYaSildLq57P1JDiaxBiVDS5UYsVKM7HAFmqDSPgTng039MDA/DiT0EJ+98f05UxcW1seidOWlthuFm5tsmDnBfTqGUgtR5Z+TenMa6Hjpzx3hfTmUther2l+SgvDenVL4KsOZcf4kH4GwxS9733NyP7s4JpDtyhgCXnNP0nM/0vESdh3lNEFfys5Q6+5NUvqa9Pl+vebWjRgrXx/fna+ZmekF9fk88TIhe077mLZqH1QXDr2Pjk/j18XHoWer1ehqlPwBenmbNj9EQzzn72EhwCedSa5nsq3QWjeesfamebJu4NhaAeM5lmWsjquJiZr5t4lXxnLOtNcNwaYxcxLnM9NsFqfMuFlzEOc0CQlkLfSSESzinahhrKTS7O4E6F3BOVughKsCa95wQJeVwzsludkIbq+T9UEKdPUdzMp1SqxorI67kQM5UOScTkLpgVTtqEMiZUsM57xO8aaZEcqaGc/I3C1GiOacXXMD5F6sT")
+size_override = Vector2(144, 96)
+keep_compressed_buffer = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hvmfd"]
+atlas = SubResource("PortableCompressedTexture2D_yea60")
 region = Rect2(0, 0, 48, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_6br2k"]
-atlas = ExtResource("4_8qhk7")
+[sub_resource type="AtlasTexture" id="AtlasTexture_4dv7m"]
+atlas = SubResource("PortableCompressedTexture2D_yea60")
 region = Rect2(48, 0, 48, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_r0lh6"]
-atlas = ExtResource("4_8qhk7")
+[sub_resource type="AtlasTexture" id="AtlasTexture_fbltk"]
+atlas = SubResource("PortableCompressedTexture2D_yea60")
 region = Rect2(96, 0, 48, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_oa66a"]
-atlas = ExtResource("4_8qhk7")
+[sub_resource type="AtlasTexture" id="AtlasTexture_nkcg6"]
+atlas = SubResource("PortableCompressedTexture2D_yea60")
 region = Rect2(0, 32, 48, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_fkdtn"]
-atlas = ExtResource("4_8qhk7")
+[sub_resource type="AtlasTexture" id="AtlasTexture_q83ko"]
+atlas = SubResource("PortableCompressedTexture2D_yea60")
 region = Rect2(48, 32, 48, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_c5f2k"]
-atlas = ExtResource("4_8qhk7")
+[sub_resource type="AtlasTexture" id="AtlasTexture_msyod"]
+atlas = SubResource("PortableCompressedTexture2D_yea60")
 region = Rect2(96, 32, 48, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_s4d3d"]
-atlas = ExtResource("4_8qhk7")
+[sub_resource type="AtlasTexture" id="AtlasTexture_lb54i"]
+atlas = SubResource("PortableCompressedTexture2D_yea60")
 region = Rect2(0, 64, 48, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_63tmi"]
-atlas = ExtResource("4_8qhk7")
+[sub_resource type="AtlasTexture" id="AtlasTexture_an3kf"]
+atlas = SubResource("PortableCompressedTexture2D_yea60")
 region = Rect2(48, 64, 48, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_27cb6"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_8qhk7")
+"texture": SubResource("AtlasTexture_hvmfd")
 }],
-"loop": true,
+"loop": 0,
 "name": &"idle",
 "speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_8qhk7")
+"texture": SubResource("AtlasTexture_hvmfd")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_6br2k")
+"texture": SubResource("AtlasTexture_4dv7m")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_r0lh6")
+"texture": SubResource("AtlasTexture_fbltk")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_oa66a")
+"texture": SubResource("AtlasTexture_nkcg6")
 }, {
 "duration": 4.0,
-"texture": SubResource("AtlasTexture_fkdtn")
+"texture": SubResource("AtlasTexture_q83ko")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_c5f2k")
+"texture": SubResource("AtlasTexture_msyod")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_s4d3d")
+"texture": SubResource("AtlasTexture_lb54i")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_8qhk7")
+"texture": SubResource("AtlasTexture_hvmfd")
 }],
-"loop": false,
+"loop": 0,
 "name": &"reload",
 "speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_63tmi")
+"texture": SubResource("AtlasTexture_an3kf")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_8qhk7")
+"texture": SubResource("AtlasTexture_hvmfd")
 }],
-"loop": false,
+"loop": 0,
 "name": &"shot",
 "speed": 10.0
 }]
@@ -230,8 +234,12 @@ time_between_fire = 0.095
 continous_shoot_position = false
 metadata/_custom_type_script = "uid://d1ylqbvjqhtj8"
 
-[node name="Smg" type="Node2D" node_paths=PackedStringArray("bullet_spawner")]
+[node name="Smg" type="Node2D" node_paths=PackedStringArray("animated_sprite", "animation_player", "reload_timer_2", "reload_timer_3", "bullet_spawner")]
 script = ExtResource("1_hatw7")
+animated_sprite = NodePath("AnimatedSprite2D")
+animation_player = NodePath("AnimatedSprite2D/AnimationPlayer")
+reload_timer_2 = NodePath("ReloadSound2Timer")
+reload_timer_3 = NodePath("ReloadSound3Timer")
 bullet_spawner = NodePath("BulletSpawner")
 mag_size = 30
 reload_time = 1.0
@@ -253,7 +261,7 @@ metadata/_aseprite_wizard_interface_config_ = {
 "pending_changes": {}
 }
 metadata/_aseprite_wizard_config_ = {
-"embed_tex": false,
+"embed_tex": true,
 "layers": [],
 "o_ex_p": "",
 "o_folder": "",
@@ -273,7 +281,7 @@ libraries = {
 
 [node name="SoundBank" type="Node" parent="."]
 script = ExtResource("5_foqwn")
-label = "firm"
+label = "smg"
 events = Array[ExtResource("6_mdvrd")]([SubResource("Resource_6ktr4"), SubResource("Resource_7jfy5"), SubResource("Resource_5giwu"), SubResource("Resource_gi5sp")])
 metadata/_custom_type_script = "uid://b7r334bhuu4yk"
 

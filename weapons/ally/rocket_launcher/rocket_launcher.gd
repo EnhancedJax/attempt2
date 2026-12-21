@@ -2,6 +2,7 @@ class_name RocketLauncher extends WeaponBase
 
 @export_group("Node References")
 @export var animated_sprite: AnimatedSprite2D
+@export var animation_player: AnimationPlayer
 @export var backblast_particles: CPUParticles2D
 @export var reload_sound_timer: Timer
 
@@ -71,7 +72,9 @@ func _on_reload_sound_timeout() -> void:
 
 func _on_weapon_equipped(node: Node2D) -> void:
 	if self == node:
-		SoundManager.play("rocket_launcher", "reload")
+		SoundManager.play("rocket_launcher", "equip")
+		if animation_player != null:
+			animation_player.play(&"equip")
 		_sync_idle_animation()
 
 
