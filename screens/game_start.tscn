@@ -62,7 +62,7 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
-[node name="GameStart" type="Control" node_paths=PackedStringArray("unlock_summary_label", "settings_button", "start_run_button", "slot1_button", "slot1_icon", "slot1_name", "slot2_button", "slot2_icon", "slot2_name", "util_slot_button", "util_slot_icon", "util_slot_name", "inspector_icon", "inspector_name", "inspector_rarity", "inspector_desc", "inspector_progress_box", "inspector_progress_label", "equip_primary_button", "equip_secondary_button", "locked_hint_label", "main_split", "left_column", "weapons_tab_button", "utilities_tab_button", "item_grid")]
+[node name="GameStart" type="Control" node_paths=PackedStringArray("unlock_summary_label", "build_info_label", "settings_button", "start_run_button", "slot1_button", "slot1_icon", "slot1_name", "slot2_button", "slot2_icon", "slot2_name", "util_slot_button", "util_slot_icon", "util_slot_name", "inspector_icon", "inspector_name", "inspector_rarity", "inspector_desc", "inspector_progress_box", "inspector_progress_label", "equip_primary_button", "equip_secondary_button", "locked_hint_label", "main_split", "left_column", "weapons_tab_button", "utilities_tab_button", "item_grid")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -71,6 +71,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_start_script")
 unlock_summary_label = NodePath("Margin/RootVBox/Header/TitleBox/UnlockSummary")
+build_info_label = NodePath("Margin/RootVBox/Header/TitleBox/BuildInfoLabel")
 settings_button = NodePath("Margin/RootVBox/Header/ActionBox/SettingsButton")
 start_run_button = NodePath("Margin/RootVBox/Header/ActionBox/StartRunButton")
 slot1_button = NodePath("Margin/RootVBox/MainSplit/LeftColumn/LoadoutPanel/LoadoutVBox/SlotsRow/Slot1Button")
@@ -133,6 +134,13 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.64, 0.76, 1)
 theme_override_font_sizes/font_size = 6
 text = "UNLOCKED 3 / 14 (FIND 5x TO UNLOCK)"
+
+[node name="BuildInfoLabel" type="Label" parent="Margin/RootVBox/Header/TitleBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.54, 0.66, 0.85)
+theme_override_font_sizes/font_size = 5
+text = "BUILD #0"
 
 [node name="ActionBox" type="HBoxContainer" parent="Margin/RootVBox/Header"]
 layout_mode = 2

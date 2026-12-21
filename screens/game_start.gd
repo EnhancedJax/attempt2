@@ -32,9 +32,11 @@ const COLOR_EMERALD: Color = Color(0.32, 0.86, 0.56, 1.0)
 const COLOR_CYAN: Color = Color(0.36, 0.84, 0.96, 1.0)
 const COLOR_MUTED: Color = Color(0.62, 0.60, 0.72, 1.0)
 const COLOR_BORDER_IDLE: Color = Color(0.26, 0.24, 0.36, 1.0)
+const BUILD_INFO_PATH: String = "res://tables/build_info.json"
 
 @export_group("Header")
 @export var unlock_summary_label: Label
+@export var build_info_label: Label
 @export var settings_button: Button
 @export var start_run_button: Button
 
@@ -104,6 +106,35 @@ func _ready() -> void:
 
 	_update_responsive_layout()
 	_refresh_all()
+	_update_build_info()
+
+
+func _update_build_info() -> void:
+	if build_info_label == null:
+		return
+	if not OS.is_debug_build():
+		build_info_label.visible = false
+		return
+
+	var build_number: String = "dev"
+	var build_time: String = ""
+	if FileAccess.file_exists(BUILD_INFO_PATH):
+		var file: FileAccess = FileAccess.open(BUILD_INFO_PATH, FileAccess.READ)
+		if file != null:
+			var content: String = file.get_as_text()
+			var json: JSON = JSON.new()
+			if json.parse(content) == OK and json.data is Dictionary:
+				var data: Variant = json.data
+				var raw_number: Variant = data.get("build_number", "dev")
+				var raw_time: Variant = data.get("build_time", "")
+				build_number = str(raw_number)
+				build_time = str(raw_time)
+
+	if build_time.is_empty():
+		build_info_label.text = "BUILD #%s" % [build_number]
+	else:
+		build_info_label.text = "BUILD #%s  %s" % [build_number, build_time]
+	build_info_label.visible = true
 
 
 func _process(delta: float) -> void:
